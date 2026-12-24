@@ -67,8 +67,13 @@ To run the model on your own computer instead, set `LLM_PROVIDER=huggingface` in
 
 ## Versions
 
-Every version is listed in `CHANGELOG.md`. New work goes on its own branch and reaches `main` when it is approved.
-The branch `version-1.0.0` keeps the first version as it was.
+Every version is listed in `CHANGELOG.md`. New work goes on its own branch, named after what it adds, and reaches `main`
+when it is approved. These branches keep each version as it was:
+
+| Branch | Version | What it contains |
+|---|---|---|
+| `eb2-niw-assessment` | 1.0.0 | The EB-2 NIW profile check, assessment and plan |
+| `visa-types-and-checklists` | 1.1.0 | The O-1, EB-1, EB-2, EB-3, H-1B and L-1 checklists |
 
 ## Folders
 
