@@ -24,6 +24,14 @@ class Applicant(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
 
 
+class Checklist(Base):
+    """The checklist answers for one visa type. A new table, so databases from version 1.0.0 keep working."""
+    __tablename__ = "checklists"
+    visa: Mapped[str] = mapped_column(String(50), primary_key=True)
+    answers: Mapped[dict] = mapped_column(JSON, default=dict)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
+
+
 class Assessment(Base):
     """One finished check, kept so that progress can be compared over time."""
     __tablename__ = "assessments"

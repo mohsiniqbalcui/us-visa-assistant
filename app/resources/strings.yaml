@@ -1,7 +1,7 @@
 # strings.yaml: the words on every screen, kept apart from the code like strings.xml.
 # The questions, gaps and rule texts are in questionnaire.yaml.
 app:
-  name: EB-2 NIW profile check
+  name: US visa assistant
   disclaimer: This is information, not legal advice. It cannot predict or promise a decision by USCIS or an embassy. Check important steps with a US immigration attorney.
 nav:
   home: Overview
@@ -9,6 +9,7 @@ nav:
   documents: Your documents
   assessment: Assessment
   plan: Plan
+  visas: Visa types
   ask: Ask about the rules
 levels:
   strong: Strong evidence
@@ -36,6 +37,9 @@ home:
   step_profile: Answer the questions
   step_documents: Add your resume and proof
   step_assessment: Run the assessment
+  other_visas: Looking for O-1, EB-1, EB-3, H-1B or L-1?
+  other_visas_text: Compare the visa types and go through a checklist for each one.
+  open_visas: See all visa types
   progress: "{done} of {total} required answers given"
   files: "Documents added: {count}"
   no_files: No documents yet
@@ -170,6 +174,8 @@ plan:
 ask:
   title: Ask about the rules
   intro: Answers come only from the official sources in this app.
+  visa: Which visa type is this about?
+  every_visa: All visa types
   question: Your question
   example: For example, what does national importance mean?
   use_resume: Also compare with my documents
@@ -180,6 +186,67 @@ ask:
   rejected: The AI answer did not pass the quality check, so it is not shown. These are the closest passages.
   resume_passages: Closest passages in your documents
   open_source: Open the official page
+visas:
+  title: Visa types
+  intro: Compare the employment visas, then check what you have and what is missing. A checklist shows the official requirements. It cannot tell you how an officer will decide.
+  situation: What describes you best?
+  every: Show every visa type
+  pick: Choose a visa type
+  table:
+    name: Visa type
+    kind: Kind
+    files: Who files
+    job_offer: US job offer
+    labor: Labor certification
+    stay: How long
+  full_check: This visa type has its own detailed check in this app, with a profile, an assessment and a plan.
+  open_full_check: Start the EB-2 NIW profile
+  checklist: Your checklist
+  checklist_help: Answer what is true today. Some points are up to the employer, so ask them.
+  saved: Your answers are saved on this computer.
+  visit: Your answers are kept only for this visit, so download the checklist before you leave.
+  need_all: Every point is needed.
+  need_some: "At least {count} needed."
+  need_instead: The first point can replace all the others.
+  answers:
+    none: not answered
+    "no": "No"
+    "yes": Yes, no document yet
+    doc: Yes, with a document
+  proof: "Proof: {proof}"
+  result: Where you stand
+  states:
+    not_started:
+      title: Not started
+      text: Answer the points above to see what is missing.
+    missing:
+      title: Something required is missing
+      text: On your answers, at least one required part is not met today. The steps below show what to work on. Another visa type may also fit better.
+    open:
+      title: Some points are still open
+      text: Answer the remaining points to complete the checklist.
+    claimed:
+      title: Requirements met on your answers, documents still missing
+      text: Your answers cover every part, but an officer needs documents. Collect the ones below.
+    documented:
+      title: Every part has documents
+      text: Your checklist is complete on your answers. The quality of the evidence still decides, so have a US immigration attorney test it before anyone files.
+  group_count: "{title}: {met} met, {need} needed, {proven} with a document"
+  group_instead: "{title}: covered by a major award"
+  next: What to do next
+  step_missing: "Missing: {item}. Proof: {proof}"
+  step_more: "{group}: {count} more needed"
+  step_document: "Add a document: {item}. Proof: {proof}"
+  download: Download the checklist
+  report_title: "{name}: checklist"
+  line: The waiting line
+  line_help: "Dates from the {month} Visa Bulletin by country of birth. Your place in line must be earlier than the date shown. USCIS says each month which of the two dates it uses for people already in the United States."
+  line_country: Born in
+  line_final: Final action date
+  line_filing: Date for filing
+  line_open: Open the Visa Bulletin
+  sources: Official sources
+  ask: Ask a question about this visa type
 report:
   title: EB-2 NIW profile report
   ai: "Fixed rules set the levels. Explanations were written by an AI model ({model}) and checked for sources and forbidden promises."

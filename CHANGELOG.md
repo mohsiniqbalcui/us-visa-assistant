@@ -1,0 +1,13 @@
+# Changelog
+
+## 1.1.0
+
+- New page "Visa types" with EB-1A, EB-1B, EB-1C, EB-2 with a job offer, EB-3 (skilled worker, professional, other worker),
+  O-1A, O-1B (arts, film and television), H-1B, L-1A and L-1B, next to EB-2 NIW.
+- Each one has its facts, a checklist from the regulations, the next steps, the waiting line, official links and a download.
+- "Ask about the rules" can search one visa type or all of them.
+- The EB-2 NIW questions, rules and results are the same as in 1.0.0. Saved answers keep working.
+
+## 1.0.0
+
+- EB-2 NIW profile check with documents, assessment and plan.

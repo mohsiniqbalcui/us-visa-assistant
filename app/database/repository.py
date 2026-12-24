@@ -3,7 +3,7 @@ from sqlalchemy import create_engine, delete, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
-from app.database.models import Applicant, Assessment, Base
+from app.database.models import Applicant, Assessment, Base, Checklist
 
 
 class Repository:
@@ -36,6 +36,18 @@ class Repository:
             db.add(Assessment(applicant_id=applicant_id, readiness=state["readiness"], levels=levels))
             db.commit()
 
+    def load_checklist(self, visa: str) -> dict:
+        """The saved answers for one visa type, or none."""
+        with Session(self.engine) as db:
+            row = db.get(Checklist, visa)
+            return dict(row.answers) if row else {}
+
+    def save_checklist(self, visa: str, answers: dict) -> None:
+        """Create or replace the answers for one visa type."""
+        with Session(self.engine) as db:
+            db.merge(Checklist(visa=visa, answers=dict(answers)))
+            db.commit()
+
     def history(self) -> list[dict]:
         """Earlier results, newest first."""
         with Session(self.engine) as db:
@@ -43,8 +55,9 @@ class Repository:
             return [{"when": r.created_at, "readiness": r.readiness, "levels": r.levels} for r in rows]
 
     def delete_everything(self) -> None:
-        """Remove the profile and every result from this computer."""
+        """Remove the profile, the checklists and every result from this computer."""
         with Session(self.engine) as db:
             db.execute(delete(Assessment))
             db.execute(delete(Applicant))
+            db.execute(delete(Checklist))
             db.commit()

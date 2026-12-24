@@ -37,6 +37,12 @@ def show() -> None:
             st.page_link(session.pages[page], label=text(f"home.step_{page}"))
             st.caption(note)
 
+    # People who need another visa type go to the checklists.
+    with st.container(border=True):
+        st.markdown(f"**{text('home.other_visas')}**")
+        st.write(text("home.other_visas_text"))
+        st.page_link(session.pages["visas"], label=text("home.open_visas"))
+
     if len(history) > 1:
         with st.expander(text("home.history")):
             st.table([{text("home.history_when"): h["when"].strftime("%d %b %Y"),

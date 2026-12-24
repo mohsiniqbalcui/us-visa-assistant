@@ -2,7 +2,7 @@
 import streamlit as st
 
 from app.resources import text
-from app.ui import assessment, ask, common, dashboard, documents, plan, profile
+from app.ui import assessment, ask, common, dashboard, documents, plan, profile, visas
 
 
 def main() -> None:
@@ -15,10 +15,11 @@ def main() -> None:
         st.Page(documents.show, title=text("nav.documents"), icon=":material/description:", url_path="documents"),
         st.Page(assessment.show, title=text("nav.assessment"), icon=":material/fact_check:", url_path="assessment"),
         st.Page(plan.show, title=text("nav.plan"), icon=":material/event_note:", url_path="plan"),
+        st.Page(visas.show, title=text("nav.visas"), icon=":material/checklist:", url_path="visas"),
         st.Page(ask.show, title=text("nav.ask"), icon=":material/forum:", url_path="ask"),
     ]
     # Pages link to each other through this list.
-    st.session_state.pages = dict(zip(("home", "profile", "documents", "assessment", "plan", "ask"), pages))
+    st.session_state.pages = dict(zip(("home", "profile", "documents", "assessment", "plan", "visas", "ask"), pages))
     chosen = st.navigation(pages)
     common.consent_box()
     chosen.run()

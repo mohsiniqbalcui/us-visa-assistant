@@ -1,6 +1,10 @@
-# EB-2 NIW profile check (MVP)
+# US visa assistant (MVP)
 
 Shows applicants their strong points, what is missing, and whether to prepare a filing or build the profile first.
+
+- **EB-2 NIW** has the full check: questions, documents, assessment and a dated plan.
+- **EB-1A, EB-1B, EB-1C, EB-2 with a job offer, EB-3, O-1, H-1B and L-1** have facts, an official checklist, the next steps and a download.
+
 It is information, not legal advice, and it never predicts a decision.
 
 ## Run it on your Mac
@@ -54,6 +58,18 @@ answers -> intake -> documents -> eligibility -> evidence -> research -> prongs 
 
 To run the model on your own computer instead, set `LLM_PROVIDER=huggingface` in `.env`. It is slower and less accurate.
 
+## Visa types
+
+- `app/resources/visas.yaml` holds every visa type with its facts, checklist and Visa Bulletin dates. To add one, add an entry
+  there and its official sources in `knowledge_base` with a `visas:` line. The screens need no change.
+- `app/domain/checklist.py` counts the answers. No AI is involved, and a complete checklist never means that a petition will succeed.
+- The search keeps the visa types apart, so the EB-2 NIW assessment never uses a rule of another visa.
+
+## Versions
+
+Every version is listed in `CHANGELOG.md`. New work goes on its own branch and reaches `main` when it is approved.
+The branch `version-1.0.0` keeps the first version as it was.
+
 ## Folders
 
 | Folder | What is in it | In a KMM app |
@@ -62,7 +78,7 @@ To run the model on your own computer instead, set `LLM_PROVIDER=huggingface` in
 | `app/agents`, `app/workflows` | The agents and the LangGraph workflow | `commonMain` use cases |
 | `app/rag`, `app/llm`, `app/database`, `app/services` | Search, models, storage, files and the report | data layer |
 | `app/ui` | Streamlit screens | the UI for each platform |
-| `app/resources` | `strings.yaml`, `questionnaire.yaml`, `colors.yaml` | `strings.xml`, `colors.xml` |
+| `app/resources` | `strings.yaml`, `questionnaire.yaml`, `visas.yaml`, `colors.yaml` | `strings.xml`, `colors.xml` |
 | `app/prompts` | Instructions for the LLM | resources |
 | `knowledge_base` | Official sources with their origin | resources |
 | `tests` | Run with `.venv/bin/python -m pytest` | `commonTest` |
@@ -75,5 +91,6 @@ The point cut-offs, the "half of the strong points need a document" rule, the si
 ## Keep it up to date
 
 - `knowledge_base` holds excerpts checked on 24 December 2026. The app warns when a source it uses was checked over 45 days ago.
-- The Visa Bulletin note in `questionnaire.yaml` and in `knowledge_base/visa_bulletins` changes every month.
+- The Visa Bulletin dates in `questionnaire.yaml`, in `visas.yaml` and in `knowledge_base/visa_bulletins` change every month.
+- The H-1B note in `visas.yaml` depends on a running court case about the 100,000 dollar payment.
 - Groq retires models. If the app says the model was not found, set `GROQ_MODEL` from https://console.groq.com/docs/models.

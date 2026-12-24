@@ -3,7 +3,7 @@ import hashlib
 from pathlib import Path
 
 from app.rag.chunking import Chunk, chunk_resume
-from app.rag.faiss_store import FaissStore
+from app.rag.faiss_store import DEFAULT_VISA, FaissStore
 from app.rag.ingestion import load_guidance, source_files
 
 # Below this similarity a resume passage is not shown as a match. Our guess, tuned by hand.
@@ -33,9 +33,13 @@ class GuidanceIndex:
             digest.update(path.name.encode() + path.read_bytes())
         return digest.hexdigest()
 
-    def search(self, query: str, k: int = 5, collections: set[str] | None = None) -> list[tuple[Chunk, float]]:
-        """The passages closest in meaning to the question."""
-        return self.store.search(self.embedder.encode([query])[0], k, collections)
+    def search(self, query: str, k: int = 5, collections: set[str] | None = None,
+               visa: str | None = DEFAULT_VISA) -> list[tuple[Chunk, float]]:
+        """The passages closest in meaning to the question.
+
+        They come from one visa type, so the rules of different visas never mix. None searches all of them.
+        """
+        return self.store.search(self.embedder.encode([query])[0], k, collections, visa)
 
 
 class ResumeIndex:

@@ -1,0 +1,393 @@
+# visas.yaml: every visa type, its facts and its checklist. In a KMM app this becomes shared string resources.
+# The checklist items follow the regulations in knowledge_base, in simpler words.
+#
+# How a checklist works:
+# - "need: all" means every item in the group is required. "need: 3" means at least 3 of them.
+# - "instead" is one item that can replace the whole group, such as a major award.
+# - "&name" marks a group and "*name" uses it again, so shared wording exists only once.
+# - "full_check: true" marks the visa type that has its own detailed assessment in this app.
+# - "line" is the row of the monthly Visa Bulletin at the end of this file.
+kinds:
+  green_card: Green card
+  temporary: Temporary work visa
+families:
+  ability: I have national or international recognition in my field
+  skill: I have a job offer for my skills, degree or work experience
+  company: My company wants to move me to its US office
+  interest: My work matters to the United States and I have no US employer
+
+visas:
+- id: eb2_niw
+  name: EB-2 NIW, national interest waiver
+  kind: green_card
+  family: interest
+  about: For people with an advanced degree or exceptional ability whose planned work is important to the United States.
+  files: You can file for yourself
+  job_offer: Not needed
+  labor: Not needed
+  stay: Permanent
+  line: eb2
+  full_check: true
+
+- id: eb1a
+  name: EB-1A, extraordinary ability
+  kind: green_card
+  family: ability
+  about: For people at the very top of their field in science, art, education, business or sport.
+  files: You can file for yourself
+  job_offer: Not needed
+  labor: Not needed
+  stay: Permanent
+  line: eb1
+  note: Meeting 3 items is only the first step. The officer then looks at all the evidence together and decides whether you are among the small percentage at the very top of your field. If an item does not fit your occupation, comparable evidence may be possible.
+  groups:
+  - title: Your record
+    need: 3
+    instead:
+      id: major_award
+      text: I won a major award that is recognized around the world
+      proof: Award certificate and proof of how well known the award is
+    items:
+    - {id: awards, text: I won national or international prizes for excellence in my field, proof: "Certificates, selection rules and the number of entrants"}
+    - {id: members, text: I belong to associations that only accept people with outstanding achievements, proof: Membership letter and the admission rules}
+    - {id: press, text: Major media or professional publications wrote about me and my work, proof: "The articles with title, date and author"}
+    - {id: judge, text: "I judged the work of others, for example as a reviewer or on a panel", proof: Invitations and confirmation that you did the review}
+    - {id: contributions, text: I made original contributions of major significance in my field, proof: "Expert letters, citations, patents and proof that others use the work"}
+    - {id: articles, text: I wrote scholarly articles in professional publications or major media, proof: The articles and their citation record}
+    - {id: exhibitions, text: My work was shown at artistic exhibitions, proof: Programs and catalogs}
+    - {id: leading, text: I had a leading or critical role at organizations with a distinguished reputation, proof: Letters about your role and proof of the reputation}
+    - {id: salary, text: My pay is high compared with others in my field, proof: Pay records and wage data for the same job}
+    - {id: commercial, text: I had commercial success in the performing arts, proof: Box office or sales records}
+  - title: Your plans
+    need: all
+    items:
+    - {id: acclaim, text: My national or international recognition has continued over time, proof: Evidence from different years up to now}
+    - {id: continue, text: I will continue to work in this field in the United States, proof: "Letters from employers, contracts or a detailed plan"}
+
+- id: eb1b
+  name: EB-1B, outstanding professor or researcher
+  kind: green_card
+  family: ability
+  about: For professors and researchers who are recognized internationally in one academic field.
+  files: Your US employer
+  job_offer: "Needed: tenured, tenure-track or permanent research position"
+  labor: Not needed
+  stay: Permanent
+  line: eb1
+  note: If an item does not fit your field, comparable evidence may be possible.
+  groups:
+  - title: Your recognition
+    need: 2
+    items:
+    - {id: awards, text: I received major prizes for outstanding achievement in my academic field, proof: Certificates and selection rules}
+    - {id: members, text: I belong to academic associations that require outstanding achievements, proof: Membership letter and the admission rules}
+    - {id: press, text: Others wrote about my work in professional publications, proof: "The articles with title, date and author"}
+    - {id: judge, text: I judged the work of others in my field, proof: Review invitations and confirmations}
+    - {id: contributions, text: I made original research contributions, proof: "Expert letters, citations and proof of use"}
+    - {id: articles, text: I wrote scholarly books or articles in journals with international circulation, proof: Publication list and the articles}
+  - title: Experience and job
+    need: all
+    items:
+    - {id: years3, text: I have at least 3 years of teaching or research in this field, proof: Letters from employers that describe the duties}
+    - {id: offer, text: "A US university offers me a tenured, tenure-track or permanent research job, or a private employer offers me a permanent research job", proof: The offer letter}
+    - {id: employer, text: "If the employer is private, it has at least 3 full-time researchers and documented achievements. For a university, answer yes", proof: Staff list and the achievements}
+    - {id: pay, text: The employer can show that it can pay the offered wage, proof: "Annual reports, federal tax returns or audited financial statements"}
+
+- id: eb1c
+  name: EB-1C, multinational manager or executive
+  kind: green_card
+  family: company
+  about: For managers and executives who move to a US company that is related to their employer abroad.
+  files: Your US employer
+  job_offer: "Needed: manager or executive position"
+  labor: Not needed
+  stay: Permanent
+  line: eb1
+  note: Leading a team is not enough by itself. A first-line supervisor only counts as a manager if the people supervised are professionals.
+  groups:
+  - title: You and the companies
+    need: all
+    items:
+    - {id: year_abroad, text: "I worked abroad for the company for at least 1 year as a manager or executive, within the 3 years before the filing or before I came to work for it in the US", proof: "Employment letter, pay records and organization charts"}
+    - {id: related, text: "The US company is the same employer, or its parent, subsidiary or affiliate", proof: Ownership records of both companies}
+    - {id: us_year, text: The US company has done business for at least 1 year, proof: "Tax returns, contracts and invoices"}
+    - {id: role, text: The US job is mainly managing or directing and not doing the daily work, proof: Job offer with detailed duties and an organization chart}
+    - {id: pay, text: The US company can show that it can pay the offered wage, proof: "Annual reports, federal tax returns or audited financial statements"}
+
+- id: eb2_perm
+  name: EB-2 with a job offer
+  kind: green_card
+  family: skill
+  about: For people with an advanced degree or exceptional ability who have a permanent US job offer.
+  files: Your US employer
+  job_offer: Needed
+  labor: Needed, except for Schedule A occupations such as nurses and physical therapists
+  stay: Permanent
+  line: eb2
+  note: Both you and the job must reach the EB-2 level. A master's degree does not help if the job only asks for a bachelor's.
+  groups:
+  - title: Your qualification
+    need: 1
+    items:
+    - {id: advanced, text: I have a US master's degree or higher or a foreign equivalent, proof: Degree and transcripts with a credential evaluation}
+    - {id: bachelor5, text: I have a bachelor's degree and at least 5 years of progressive experience after it in the same specialty, proof: Degree and letters from employers that show the growing duties}
+    - {id: exceptional, text: "I can document at least 3 of the 6 exceptional ability items: a degree in the area, 10 years of experience, a license, high pay, association membership, recognition", proof: One document for each item}
+  - title: The job
+    need: all
+    items:
+    - {id: offer, text: "A US employer offers me a permanent, full-time job", proof: The offer letter}
+    - {id: job_level, text: The job itself requires an advanced degree or exceptional ability, proof: The job requirements in the labor certification}
+    - {id: labor, text: "The Department of Labor approved the labor certification, or the job is in Schedule A", proof: The approved Form ETA-9089 or the Schedule A application}
+    - {id: requirements, text: I met every requirement of the job by the priority date, proof: "Degree, licenses and employer letters dated before that day"}
+    - {id: pay, text: The employer can show that it can pay the offered wage, proof: "Annual reports, federal tax returns or audited financial statements"}
+
+- id: eb3_skilled
+  name: EB-3 skilled worker
+  kind: green_card
+  family: skill
+  about: For jobs that need at least 2 years of training or experience, with a permanent US job offer.
+  files: Your US employer
+  job_offer: Needed
+  labor: Needed, except for Schedule A occupations such as nurses and physical therapists
+  stay: Permanent
+  line: eb3
+  note: What the job requires decides the category, not how skilled you are.
+  groups:
+  - title: You
+    need: all
+    items:
+    - {id: years2, text: I have at least 2 years of training or experience for this work, proof: "Letters with name, address, title and a description of the work"}
+    - {id: requirements, text: I met every requirement of the job by the priority date, proof: "Certificates, licenses and employer letters dated before that day"}
+  - title: The job
+    need: all
+    items:
+    - {id: job_level, text: The job requires at least 2 years of training or experience, proof: The job requirements in the labor certification}
+    - {id: offer, text: "A US employer offers me a permanent, full-time job that is not seasonal", proof: The offer letter}
+    - {id: labor, text: "The Department of Labor approved the labor certification, or the job is in Schedule A", proof: The approved Form ETA-9089 or the Schedule A application}
+    - {id: pay, text: The employer can show that it can pay the offered wage, proof: "Annual reports, federal tax returns or audited financial statements"}
+
+- id: eb3_professional
+  name: EB-3 professional
+  kind: green_card
+  family: skill
+  about: For jobs that need a bachelor's degree, with a permanent US job offer.
+  files: Your US employer
+  job_offer: Needed
+  labor: Needed, except for Schedule A occupations such as nurses and physical therapists
+  stay: Permanent
+  line: eb3
+  note: Experience cannot replace the bachelor's degree here. Without the degree, look at EB-3 skilled worker.
+  groups:
+  - title: You
+    need: all
+    items:
+    - {id: bachelor, text: I have a US bachelor's degree or a foreign equivalent, proof: Degree and transcripts with a credential evaluation}
+    - {id: requirements, text: I met every requirement of the job by the priority date, proof: "Degree, licenses and employer letters dated before that day"}
+  - title: The job
+    need: all
+    items:
+    - {id: job_level, text: The occupation normally requires a bachelor's degree and the job asks for one, proof: The job requirements in the labor certification}
+    - {id: offer, text: "A US employer offers me a permanent, full-time job", proof: The offer letter}
+    - {id: labor, text: "The Department of Labor approved the labor certification, or the job is in Schedule A", proof: The approved Form ETA-9089 or the Schedule A application}
+    - {id: pay, text: The employer can show that it can pay the offered wage, proof: "Annual reports, federal tax returns or audited financial statements"}
+
+- id: eb3_other
+  name: EB-3 other worker
+  kind: green_card
+  family: skill
+  about: For permanent jobs that need less than 2 years of training or experience.
+  files: Your US employer
+  job_offer: Needed
+  labor: Needed
+  stay: Permanent
+  line: eb3_other
+  note: The waiting line for this group is longer than for the other EB-3 groups in most countries.
+  groups:
+  - title: You and the job
+    need: all
+    items:
+    - {id: requirements, text: "I met every requirement of the job by the priority date, if it has any", proof: Letters from employers or trainers}
+    - {id: offer, text: "A US employer offers me a permanent, full-time job that is not seasonal", proof: The offer letter}
+    - {id: labor, text: The Department of Labor approved the labor certification, proof: The approved Form ETA-9089}
+    - {id: pay, text: The employer can show that it can pay the offered wage, proof: "Annual reports, federal tax returns or audited financial statements"}
+
+- id: o1a
+  name: O-1A, extraordinary ability
+  kind: temporary
+  family: ability
+  about: For people at the very top of their field in science, education, business or sport.
+  files: "A US employer or agent. You cannot file for yourself"
+  job_offer: Needed, or a US agent with planned work
+  labor: Not needed
+  stay: Up to 3 years, then extensions
+  note: Meeting 3 items does not settle the case. The officer looks at all the evidence together. If an item does not fit your occupation, comparable evidence may be possible.
+  groups:
+  - title: Your record
+    need: 3
+    instead:
+      id: major_award
+      text: "I won a major award that is recognized around the world, such as the Nobel Prize"
+      proof: Award certificate and proof of how well known the award is
+    items:
+    - {id: awards, text: I won national or international prizes for excellence in my field, proof: "Certificates, selection rules and the number of entrants"}
+    - {id: members, text: I belong to associations that only accept people with outstanding achievements, proof: Membership letter and the admission rules}
+    - {id: press, text: Major media or professional publications wrote about me and my work, proof: "The articles with title, date and author"}
+    - {id: judge, text: "I judged the work of others, for example as a reviewer or on a panel", proof: Invitations and confirmation that you did the review}
+    - {id: contributions, text: I made original contributions of major significance in my field, proof: "Expert letters, citations, patents and proof that others use the work"}
+    - {id: articles, text: I wrote scholarly articles in professional journals or major media, proof: The articles and their citation record}
+    - {id: critical, text: I had a critical or essential job at organizations with a distinguished reputation, proof: Letters about your role and proof of the reputation}
+    - {id: salary, text: My pay is or will be high for my field, proof: Contracts and wage data for the same job}
+  - &o1_petition
+    title: The petition
+    need: all
+    items:
+    - {id: petitioner, text: A US employer or US agent will file for me, proof: A signed contract or a summary of the spoken agreement}
+    - {id: event, text: There is planned work in my field with start and end dates, proof: Description of the work and the itinerary}
+    - {id: opinion, text: A peer group or an expert in my field will write an advisory opinion, proof: The written opinion}
+
+- id: o1b_arts
+  name: O-1B, arts
+  kind: temporary
+  family: ability
+  about: "For artists, designers, performers, chefs and other creative workers who are well known in their field."
+  files: "A US employer or agent. You cannot file for yourself"
+  job_offer: Needed, or a US agent with planned work
+  labor: Not needed
+  stay: Up to 3 years, then extensions
+  note: The standard for the arts is distinction, which means being prominent in the field. Meeting 3 items does not settle the case. If an item does not fit your occupation, comparable evidence may be possible.
+  groups:
+  - &o1b_record
+    title: Your record
+    need: 3
+    instead:
+      id: major_award
+      text: "I won or was nominated for a significant award, such as an Academy Award, an Emmy or a Grammy"
+      proof: Award or nomination notice
+    items:
+    - {id: lead_event, text: I had and will have a lead or starring part in productions or events with a distinguished reputation, proof: "Reviews, advertisements and contracts"}
+    - {id: press, text: Reviews or articles show national or international recognition of my work, proof: "The articles with title, date and author"}
+    - {id: lead_org, text: "I had and will have a lead, starring or critical role for organizations with a distinguished reputation", proof: Articles or letters about your role}
+    - {id: success, text: My work had major commercial or critical success, proof: "Ratings, box office or sales records in the press"}
+    - {id: recognition, text: "Organizations, critics, government agencies or experts recognized my achievements", proof: Letters that show who the writer is and how they know your work}
+    - {id: salary, text: My pay is or will be high for my field, proof: Contracts and wage data for the same job}
+  - *o1_petition
+
+- id: o1b_film
+  name: O-1B, film and television
+  kind: temporary
+  family: ability
+  about: For people with a record of extraordinary achievement in film or television.
+  files: "A US employer or agent. You cannot file for yourself"
+  job_offer: Needed, or a US agent with planned work
+  labor: Not needed
+  stay: Up to 3 years, then extensions
+  note: The standard here is higher than for the other arts. Meeting 3 items does not settle the case, because the officer looks at all the evidence together.
+  groups:
+  - *o1b_record
+  - title: The petition
+    need: all
+    items:
+    - {id: petitioner, text: A US employer or US agent will file for me, proof: A signed contract or a summary of the spoken agreement}
+    - {id: event, text: There is planned work in film or television with start and end dates, proof: Description of the work and the itinerary}
+    - {id: opinion, text: Both a labor union and a management organization in the industry will write an advisory opinion, proof: The two written opinions}
+
+- id: h1b
+  name: H-1B, specialty occupation
+  kind: temporary
+  family: skill
+  about: For jobs that need a bachelor's degree or higher in a directly related field.
+  files: Your US employer
+  job_offer: Needed
+  labor: "No labor certification, but the employer files a Labor Condition Application"
+  stay: Up to 3 years, normally 6 years in total
+  note: >-
+    Most employers must first register you and win a place in the yearly selection. Higher wage levels get more entries.
+    Universities are exempt from the yearly limit. A payment of 100,000 dollars for some H-1B petitions was blocked by a
+    court in 2026. USCIS says it follows the order but will collect the payment if the order is lifted, so check the
+    USCIS page before you plan.
+  groups:
+  - title: Your qualification
+    need: 1
+    items:
+    - {id: us_degree, text: I have a US bachelor's degree or higher that the job requires, proof: Degree and transcripts}
+    - {id: foreign_degree, text: I have a foreign degree that equals the US degree the job requires, proof: Degree and transcripts with a credential evaluation}
+    - {id: license, text: I have a full state license for the occupation in the state where I will work, proof: The license}
+    - {id: experience, text: "My education, training and growing experience equal such a degree, and my expertise is recognized", proof: Expert evaluation and employer letters}
+  - title: The job
+    need: 1
+    items:
+    - {id: normal, text: The occupation normally requires a degree in a directly related field, proof: Official occupation descriptions}
+    - {id: industry, text: Similar US companies normally require such a degree for this job, proof: Job advertisements from similar companies}
+    - {id: employer_rule, text: The employer normally requires such a degree for this job, proof: The employer's past hiring records}
+    - {id: complex, text: The duties are so specialized or complex that they normally need such a degree, proof: Detailed description of the duties}
+  - title: The employer's steps
+    need: all
+    items:
+    - {id: offer, text: A US employer has a real job offer for me, proof: The offer letter or contract}
+    - {id: cap, text: "My registration was selected, or the employer or I do not fall under the yearly limit", proof: The selection notice or proof of the exemption}
+    - {id: lca, text: The Department of Labor certified the Labor Condition Application, proof: The certified Form ETA-9035}
+
+- id: l1a
+  name: L-1A, manager or executive transfer
+  kind: temporary
+  family: company
+  about: For managers and executives who move from an office abroad to a related US office.
+  files: Your US employer
+  job_offer: "Needed: transfer within the same group of companies"
+  labor: Not needed
+  stay: "Up to 3 years, 7 years in total. New office: 1 year first"
+  note: For a new US office, the company must also show the premises, your year as a manager or executive, and that the office can support such a job within one year.
+  groups:
+  - &l1_company
+    title: The companies
+    need: all
+    items:
+    - {id: related, text: "The US company is the parent, branch, subsidiary or affiliate of my employer abroad", proof: Ownership records of both companies}
+    - {id: business, text: The group does business in the United States and in at least one other country, proof: "Tax returns, contracts and invoices"}
+  - title: You and the job
+    need: all
+    items:
+    - {id: year_abroad, text: I worked full time for the company abroad for 1 continuous year within the last 3 years, proof: Employment letter and pay records}
+    - {id: past_role, text: "That job was managerial, executive or needed specialized knowledge", proof: Description of the duties and an organization chart}
+    - {id: role, text: The US job is mainly managing or directing and not doing the daily work, proof: Detailed duties and an organization chart}
+
+- id: l1b
+  name: L-1B, specialized knowledge transfer
+  kind: temporary
+  family: company
+  about: For employees who know the company's own products or processes and move to a related US office.
+  files: Your US employer
+  job_offer: "Needed: transfer within the same group of companies"
+  labor: Not needed
+  stay: "Up to 3 years, 5 years in total. New office: 1 year first"
+  note: If you will work mainly at another company's site, that company must not control your work, and the placement must not be labor for hire.
+  groups:
+  - *l1_company
+  - title: You and the job
+    need: all
+    items:
+    - {id: year_abroad, text: I worked full time for the company abroad for 1 continuous year within the last 3 years, proof: Employment letter and pay records}
+    - {id: past_role, text: "That job was managerial, executive or needed specialized knowledge", proof: Description of the duties}
+    - {id: knowledge, text: "I have special knowledge of the company's products, services or methods, or advanced knowledge of its processes", proof: Letter that explains the knowledge and how long it takes to learn}
+    - {id: role, text: The US job needs this knowledge, proof: Detailed duties of the US job}
+
+# The waiting line. Update every month from the Visa Bulletin, together with knowledge_base/visa_bulletins.
+# final = the final action date, filing = the date for filing.
+bulletin:
+  month: January 2027
+  valid_until: '2027-01-31'
+  url: https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-january-2027.html
+  countries: {other: Most countries, china: Mainland China, india: India, mexico: Mexico, philippines: Philippines}
+  lines:
+    eb1:
+      final: {other: No line, china: 1 Oct 2023, india: 1 Jun 2023, mexico: No line, philippines: No line}
+      filing: {other: No line, china: 1 Jul 2024, india: 1 Jul 2024, mexico: No line, philippines: No line}
+    eb2:
+      final: {other: 1 Jan 2026, china: 1 Apr 2022, india: 1 Mar 2014, mexico: 1 Jan 2026, philippines: 1 Jan 2026}
+      filing: {other: 15 Aug 2026, china: 1 Jan 2023, india: 15 Jan 2015, mexico: 15 Aug 2026, philippines: 15 Aug 2026}
+    eb3:
+      final: {other: 15 Aug 2024, china: 22 Jun 2023, india: 22 May 2014, mexico: 15 Aug 2024, philippines: 15 Nov 2023}
+      filing: {other: 1 Nov 2024, china: 1 Apr 2024, india: 15 Jan 2015, mexico: 1 Nov 2024, philippines: 1 Jan 2024}
+    eb3_other:
+      final: {other: 1 Jun 2022, china: 1 Oct 2019, india: 22 May 2014, mexico: 1 Jun 2022, philippines: 1 Jan 2022}
+      filing: {other: 1 Sep 2022, china: 1 Oct 2020, india: 15 Jan 2015, mexico: 1 Sep 2022, philippines: 1 Jun 2022}

@@ -26,7 +26,7 @@ import streamlit as st
 from app.ui import {name}, common
 common.start_session()
 home = st.Page(lambda: None, title="x", url_path="x")
-st.session_state.pages = dict.fromkeys(("home", "profile", "documents", "assessment", "plan", "ask"), home)
+st.session_state.pages = dict.fromkeys(("home", "profile", "documents", "assessment", "plan", "visas", "ask"), home)
 st.navigation([home])
 {name}.show()
 """
@@ -47,7 +47,7 @@ def open_screen(name, answers=None, documents=(), result=None):
     return app
 
 
-@pytest.mark.parametrize("name", ["dashboard", "profile", "documents", "assessment", "plan", "ask"])
+@pytest.mark.parametrize("name", ["dashboard", "profile", "documents", "assessment", "plan", "visas", "ask"])
 def test_empty_screens_open(name):
     open_screen(name)
 
@@ -82,6 +82,33 @@ def test_assessment_then_plan(answers):
     plan.multiselect[0].select("record").run()
     assert not plan.exception
     assert common.repository().history()
+
+
+def test_every_visa_type_opens():
+    app = open_screen("visas")
+    # The second box chooses the visa type.
+    for number in range(len(app.selectbox[1].options)):
+        app.selectbox[1].select_index(number).run()
+        assert not app.exception, app.exception
+
+
+def test_a_checklist_is_saved_and_changes_the_result():
+    app = open_screen("visas")
+    app.selectbox[1].set_value("eb3_other").run()
+    for item in ("requirements", "offer", "labor"):
+        app.radio(key=f"c_eb3_other_{item}").set_value("doc").run()
+    app.radio(key="c_eb3_other_pay").set_value("no").run()
+    assert "Something required is missing" in "".join(m.value for m in app.markdown)
+    assert common.repository().load_checklist("eb3_other")["pay"] == "no"
+    # A second click on the same point counts too.
+    app.radio(key="c_eb3_other_pay").set_value("doc").run()
+    assert common.repository().load_checklist("eb3_other")["pay"] == "doc"
+    # Switching to another visa type and back keeps the answers.
+    app.selectbox[1].set_value("h1b").run()
+    app.selectbox[1].set_value("eb3_other").run()
+    assert app.radio(key="c_eb3_other_offer").value == "doc"
+    common.repository().delete_everything()
+    assert common.repository().load_checklist("eb3_other") == {}
 
 
 def test_question_without_a_model_shows_sources():

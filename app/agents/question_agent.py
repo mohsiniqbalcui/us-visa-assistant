@@ -2,13 +2,17 @@
 from app.agents import prompt
 from app.agents.assessment_agent import check
 from app.domain.models import GroundedAnswer
+from app.rag.faiss_store import DEFAULT_VISA
 from app.rag.retrieval import LEGAL
 from app.services.cv_parser import hide_contact_details
 
 
-def answer(question: str, guidance, resume, llm, share_resume: bool) -> dict:
-    """Search first, then let the model write an answer from what was found, then check it."""
-    hits = [c for c, _ in guidance.search(question, k=5, collections=LEGAL | {"visa_bulletins"})]
+def answer(question: str, guidance, resume, llm, share_resume: bool, visa: str | None = DEFAULT_VISA) -> dict:
+    """Search first, then let the model write an answer from what was found, then check it.
+
+    visa limits the search to one visa type. None searches all of them.
+    """
+    hits = [c for c, _ in guidance.search(question, k=5, collections=LEGAL | {"visa_bulletins"}, visa=visa)]
     mine = [c for c, _ in resume.search(question, k=3)] if share_resume else []
     found = {"sources": [c.to_dict() for c in hits], "resume": [c.to_dict() for c in mine], "answer": "", "status": "search_only"}
     if llm is None:
