@@ -1,0 +1,50 @@
+"""The only place that talks to the database."""
+from sqlalchemy import create_engine, delete, select
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
+
+from app.database.models import Applicant, Assessment, Base
+
+
+class Repository:
+    def __init__(self, url: str = "sqlite://"):
+        # Without an address the data stays in memory. All threads then have to share one connection.
+        memory = {"poolclass": StaticPool, "connect_args": {"check_same_thread": False}} if url == "sqlite://" else {}
+        self.engine = create_engine(url, **memory)
+        Base.metadata.create_all(self.engine)
+
+    def load_profile(self) -> dict:
+        """The saved profile, or an empty one. This version keeps one profile per computer."""
+        with Session(self.engine) as db:
+            row = db.scalars(select(Applicant)).first()
+            return {"answers": dict(row.answers), "occupation": row.occupation, "endeavor": row.endeavor} if row \
+                else {"answers": {}, "occupation": "", "endeavor": ""}
+
+    def save_profile(self, profile: dict) -> int:
+        """Create or replace the saved profile."""
+        with Session(self.engine) as db:
+            row = db.scalars(select(Applicant)).first() or Applicant()
+            row.answers, row.occupation, row.endeavor = dict(profile["answers"]), profile["occupation"], profile["endeavor"]
+            db.add(row)
+            db.commit()
+            return row.id
+
+    def save_assessment(self, applicant_id: int, state: dict) -> None:
+        """Keep only the labels. Document text and quotes are not stored."""
+        levels = {area: value["level"] for area, value in state["result"]["areas"].items()}
+        with Session(self.engine) as db:
+            db.add(Assessment(applicant_id=applicant_id, readiness=state["readiness"], levels=levels))
+            db.commit()
+
+    def history(self) -> list[dict]:
+        """Earlier results, newest first."""
+        with Session(self.engine) as db:
+            rows = db.scalars(select(Assessment).order_by(Assessment.id.desc()).limit(20))
+            return [{"when": r.created_at, "readiness": r.readiness, "levels": r.levels} for r in rows]
+
+    def delete_everything(self) -> None:
+        """Remove the profile and every result from this computer."""
+        with Session(self.engine) as db:
+            db.execute(delete(Assessment))
+            db.execute(delete(Applicant))
+            db.commit()

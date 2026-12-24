@@ -1,0 +1,194 @@
+# strings.yaml: the words on every screen, kept apart from the code like strings.xml.
+# The questions, gaps and rule texts are in questionnaire.yaml.
+app:
+  name: EB-2 NIW profile check
+  disclaimer: This is information, not legal advice. It cannot predict or promise a decision by USCIS or an embassy. Check important steps with a US immigration attorney.
+nav:
+  home: Overview
+  profile: Your profile
+  documents: Your documents
+  assessment: Assessment
+  plan: Plan
+  ask: Ask about the rules
+levels:
+  strong: Strong evidence
+  partial: Developing evidence
+  weak: Evidence gap
+  none: Not checked
+readiness:
+  not_assessed:
+    title: Not yet assessed
+    text: Answer the questions in Your profile, then run the assessment.
+  develop:
+    title: Profile development recommended
+    text: At least one required part is not strong yet. Work through the plan before you file.
+  attorney:
+    title: Attorney review recommended
+    text: The three prongs look strong on your answers, but at least one legal question needs an immigration attorney.
+  ready:
+    title: Potentially ready for attorney-led filing preparation
+    text: All four required parts look strong on your answers and documents. An immigration attorney should now test the evidence itself.
+home:
+  title: See where your EB-2 NIW profile stands
+  intro: Find your strong points, see what is missing, and decide whether to prepare a filing or build your profile first.
+  loading: Loading the search model. The first start downloads about 90 MB.
+  steps: What to do
+  step_profile: Answer the questions
+  step_documents: Add your resume and proof
+  step_assessment: Run the assessment
+  progress: "{done} of {total} required answers given"
+  files: "Documents added: {count}"
+  no_files: No documents yet
+  last_result: Last result
+  no_result: Not run yet
+  history: Earlier results
+  history_when: Date
+  history_result: Result
+  status: How the app is set up
+  llm_on: "AI explanations: {name}"
+  llm_off: "AI explanations are off. Add GROQ_API_KEY to the .env file, or to Secrets if the app is hosted, and restart the app. The rules, the search and the plan work without it."
+  search_on: "Search by meaning: {name}, with FAISS"
+  search_off: "The embedding model could not be loaded, so the search matches words instead of meaning. Connect to the internet and restart the app."
+  sources: "{count} official sources, last checked {date}"
+  delete_title: Delete my data
+  delete_saved: Your answers and results are saved only on this computer. Documents are forgotten when you close or reload the page.
+  delete_visit: Your answers, results and documents are kept only for this visit. They are forgotten when you close or reload the page.
+  delete_confirm: I want to delete my answers and results. This cannot be undone.
+  delete_button: Delete everything
+consent:
+  label: "I agree to send text to {name}"
+  help: "The AI features send your answers, the description of your work and document text to Groq, a hosted service. E-mail addresses, links and phone numbers are removed first, but names and employers are not. Without your agreement nothing is sent."
+  local: "The AI model runs inside this app. Nothing is sent to another AI service."
+profile:
+  title: Your profile
+  intro: Choose what is true today, not what you hope to have.
+  saved: Your answers are saved on this computer as you go.
+  visit: Your answers are kept only for this visit, so download the report before you leave.
+  occupation: What occupation will you work in?
+  occupation_example: For example, software engineer
+  endeavor: Describe the work you plan to do in the United States
+  endeavor_help: Name the project, the problem it solves, who benefits, and how you will do it. USCIS calls this the proposed endeavor.
+  choose: Choose one
+  many: Tick all that apply, or none.
+  left: "{count} required answers are still open: {names}"
+  complete: All required answers are given. Add your documents or run the assessment.
+documents:
+  title: Your documents
+  intro: The app splits each document into short passages, turns them into numbers with the embedding model and compares them with the official guidance.
+  privacy: This happens inside the app. The passages stay in memory for this visit and are never saved. E-mail addresses, links and phone numbers are removed first.
+  kind: What are you adding?
+  kind_resume: My resume
+  kind_proof: Proof, such as a degree, letter, article or contract
+  resume_note: A resume helps to find your strong points. It does not count as proof, because it is your own word.
+  upload: Choose a PDF, Word or text file
+  add: Add document
+  added: "{name} was added. Passages: {count}."
+  none: No documents yet. Start with your resume.
+  passages: "Passages: {count}"
+  read_ai: Read with AI
+  reading: Reading the document
+  read_done: "Facts with a matching quote: {count}."
+  read_dropped: "Left out because the quote is not in the document: {count}."
+  read_cut: The document is long, so only the first part was read.
+  read_empty: The AI found nothing that fits the questions.
+  supports: Which of your claims does this document prove?
+  supports_help: Tick only what the document really shows. The app cannot check whether a document is genuine.
+  remove: Remove
+  matches: What your documents say about each point
+  matches_help: Similar meaning is not proof. These matches never change your result.
+  no_match: Nothing similar found.
+  similarity: "Similarity {score}"
+  related_rule: Related guidance
+document_errors:
+  too_big: The file is larger than 10 MB. Export a smaller version and add that.
+  locked: The PDF has a password. Save a copy without one and add that.
+  wrong_type: This file type does not work here. Use PDF, Word (.docx) or text.
+  unreadable: The file could not be opened. Export it again as a PDF and add that.
+  no_text: No text was found. If this is a scan, make a searchable PDF first.
+assessment:
+  title: Assessment
+  intro: Fixed rules decide the level of each part. The AI only explains the result and has to cite official sources.
+  run: Run the assessment
+  again: Run it again
+  missing: "Not yet assessed. These answers are still open: {names}"
+  running: Checking your profile
+  finished: Assessment finished
+  changed: Your answers or documents changed after this result. Run it again.
+  areas: The four required parts
+  score: "{score} of {max} points"
+  not_documented: Your answers are strong here, but fewer than half of the strong points have a document. That keeps this part at developing evidence.
+  how: How this was decided
+  uscis: USCIS guidance
+  guess: Our guess
+  sources: Sources
+  strengths: Your strong points
+  no_strengths: No strong points show yet. The plan shows where to begin.
+  evidence: Your evidence
+  attorney: Ask an attorney about these points
+  contradictions: Answers that do not fit together
+  questions: Questions that can bring out stronger evidence
+  rejected: "Some AI text did not pass the quality check and is not shown: {areas}."
+  stale: "These sources were last checked more than 45 days ago. Look for changes before you rely on them: {names}."
+  download: Download the report
+  line: Your place in the visa line
+  line_old: "This note is from the {month} Visa Bulletin and is out of date. Open the current bulletin."
+steps:
+  intake: Answers complete
+  documents: Documents collected
+  eligibility: EB-2 rules and contradictions checked
+  evidence: Resume compared with the guidance
+  research: Official passages found
+  prongs: Three prongs assessed
+  quality: Quality check done
+  roadmap: Plan written
+evidence_table:
+  claim: Claim
+  status: Status
+  files: Documents
+  passage: Passage
+  rule: Related guidance
+evidence_status:
+  document: Document added, not verified
+  resume: Only in your resume
+  reported: Only your own answer
+plan:
+  title: Your plan
+  intro: Start at the top. The most serious gaps come first within each period.
+  first_run: Run the assessment first. The plan is built from its result.
+  guess: The periods are our own guesses, not USCIS figures.
+  wait: "Rough time to close the main gaps: {months} months"
+  no_wait: No gap shows that calls for waiting. Have an attorney test the evidence.
+  month: "Within {months} months"
+  document_title: "Add a document for: {claim}"
+  document_action: You answered strongly here, but no document is linked. Add one that an officer could check.
+  empty: No open steps.
+  what_if: What if you closed some gaps?
+  what_if_help: Pick the points you could improve. The same rules run again as if each one were strong and documented. This is not a prediction.
+  what_if_pick: Points to improve
+  now: Today
+  then: After these improvements
+ask:
+  title: Ask about the rules
+  intro: Answers come only from the official sources in this app.
+  question: Your question
+  example: For example, what does national importance mean?
+  use_resume: Also compare with my documents
+  send: Get an answer
+  searching: Searching the official sources
+  search_only: AI explanations are off, so these are the closest official passages.
+  not_covered: The sources in this app do not answer this. These are the closest passages.
+  rejected: The AI answer did not pass the quality check, so it is not shown. These are the closest passages.
+  resume_passages: Closest passages in your documents
+  open_source: Open the official page
+report:
+  title: EB-2 NIW profile report
+  ai: "Fixed rules set the levels. Explanations were written by an AI model ({model}) and checked for sources and forbidden promises."
+  no_ai: Fixed rules set the levels. No AI model was used.
+ai_errors:
+  bad_key: Groq did not accept the key. Check GROQ_API_KEY in the .env file or in Secrets and restart the app.
+  busy: The free Groq limit is used up for now. Wait a minute and try again.
+  no_model: The AI model was not found. Set another one in the .env file and restart the app.
+  offline: The AI service could not be reached. Check your internet connection and try again.
+  failed: The AI service returned an error. Try again in a moment.
+  bad_reply: The AI answer could not be read. Try again.
+  shown: "{reason} The result below comes from the fixed rules."

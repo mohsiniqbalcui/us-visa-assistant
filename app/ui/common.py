@@ -1,0 +1,120 @@
+"""Things every screen shares: services, session data and small display helpers."""
+import os
+
+import streamlit as st
+from streamlit.errors import StreamlitSecretNotFoundError
+
+from app.config import Settings, load_settings
+from app.database.repository import Repository
+from app.llm.model_factory import make_llm
+from app.rag.embeddings import make_embedder
+from app.rag.retrieval import GuidanceIndex, ResumeIndex
+from app.resources import color, load, text
+
+
+@st.cache_resource
+def settings() -> Settings:
+    """Read .env on a computer, or the Secrets box when the app is hosted on Streamlit."""
+    try:
+        for name, value in st.secrets.items():
+            if isinstance(value, str):
+                os.environ.setdefault(name, value)
+    except StreamlitSecretNotFoundError:
+        pass  # normal on a computer, where .env is used
+    return load_settings()
+
+
+@st.cache_resource(show_spinner=text("home.loading"))
+def guidance() -> GuidanceIndex:
+    """Load the embedding model and the official sources once for the whole app."""
+    return GuidanceIndex(make_embedder(settings().embedding_model), settings().knowledge_dir, settings().index_dir)
+
+
+@st.cache_resource
+def saved_repository() -> Repository:
+    """The database file on this computer."""
+    return Repository(settings().database_url)
+
+
+def repository() -> Repository:
+    """The saved database, or one in memory for this visitor only, so visitors never see each other's data."""
+    if settings().save_data:
+        return saved_repository()
+    if "repository" not in st.session_state:
+        st.session_state.repository = Repository()
+    return st.session_state.repository
+
+
+def place() -> str:
+    """Picks the wording that tells people where their data is."""
+    return "saved" if settings().save_data else "visit"
+
+
+@st.cache_resource
+def model():
+    return make_llm(settings())
+
+
+def words() -> dict:
+    """The questionnaire texts."""
+    return load("questionnaire")
+
+
+def start_session() -> None:
+    """Prepare the data for this visit. Documents and their index live only here."""
+    if "profile" not in st.session_state:
+        st.session_state.profile = repository().load_profile()
+        st.session_state.documents = []
+        st.session_state.resume = ResumeIndex(guidance().embedder)
+        st.session_state.result = None
+        st.session_state.consent = False
+
+
+def allowed_model():
+    """The model, but only if it is local or the person agreed to send text to it."""
+    llm = model()
+    return llm if llm and (not llm.external or st.session_state.consent) else None
+
+
+def consent_box() -> None:
+    """Ask in the sidebar before anything is sent to a hosted model."""
+    llm = model()
+    if llm is None:
+        return
+    with st.sidebar:
+        if llm.external:
+            # The key differs from the stored value, because Streamlit forgets widget keys.
+            st.session_state.consent = st.checkbox(text("consent.label", name="Groq"), value=st.session_state.consent, key="consent_box")
+            st.caption(text("consent.help"))
+        else:
+            st.caption(text("consent.local"))
+
+
+def safe(value: str) -> str:
+    """Show text from documents and models as plain words, without links, images or formulas."""
+    for mark in "\\`*_{}[]<>()#+-.!|~$:":
+        value = value.replace(mark, "\\" + mark)
+    return value.replace("\n", "  \n")
+
+
+def label(level: str) -> str:
+    """A colored label for one level. Only our own words and colors go into this HTML."""
+    return (f"<span style='background:{color('status.' + level)};color:{color('on_status.' + level)};"
+            f"padding:2px 10px;border-radius:4px;font-weight:600;white-space:nowrap'>{text('levels.' + level)}</span>")
+
+
+def show_label(level: str) -> None:
+    st.markdown(label(level), unsafe_allow_html=True)
+
+
+def show_source(chunk: dict) -> None:
+    """One official passage with its origin."""
+    source = chunk["source"]
+    with st.expander(f"{source['short_title']}, {chunk['section']}"):
+        st.markdown(safe(chunk["text"]))
+        st.link_button(text("ask.open_source"), source["url"])
+
+
+def question_names(ids: list[str]) -> str:
+    """The question texts for a list of question ids."""
+    return " ".join(q["text"] for q in words()["questions"] if q["id"] in ids)

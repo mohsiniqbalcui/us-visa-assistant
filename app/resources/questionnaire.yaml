@@ -1,0 +1,470 @@
+# questionnaire.yaml: every question, strength, gap and rule text the applicant reads.
+# Carried over from the earlier profile check page. In a KMM app this becomes shared string resources.
+steps:
+- name: Education
+  title: Your education and occupation
+- name: Your work
+  title: The work you plan to do in the United States
+- name: Track record
+  title: What you have done so far
+- name: The waiver
+  title: Why the job offer should be waived
+questions:
+- id: degree
+  step: 0
+  many: false
+  when: null
+  text: What is your highest degree?
+  help: Use the US equivalent if you studied abroad.
+  options:
+  - value: doctorate
+    label: Doctorate
+  - value: masters
+    label: Master's
+  - value: bachelors
+    label: Bachelor's
+  - value: none
+    label: No bachelor's degree
+- id: years
+  step: 0
+  many: false
+  when: null
+  text: How many years of growing responsibility do you have in your specialty since your bachelor's degree?
+  help: A bachelor's plus 5 such years counts like a master's.
+  options:
+  - value: under5
+    label: Under 5
+  - value: 5to9
+    label: 5 to 9
+  - value: 10plus
+    label: 10 or more
+  - value: na
+    label: Does not apply
+- id: fit
+  step: 0
+  many: false
+  when: null
+  text: How well do your education and experience match the work you plan to do?
+  help: null
+  options:
+  - value: same
+    label: Same field
+  - value: related
+    label: Related field
+  - value: different
+    label: Different field
+- id: profession
+  step: 0
+  many: false
+  when: null
+  text: Does that occupation normally need at least a bachelor's degree?
+  help: What counts is the occupation, not your own degree. An engineer does. A baker usually does not.
+  options:
+  - value: 'yes'
+    label: 'Yes'
+  - value: unsure
+    label: Not sure
+  - value: 'no'
+    label: 'No'
+- id: stem
+  step: 0
+  many: false
+  when: null
+  text: Is the work in science, technology, engineering or mathematics?
+  help: Critical technologies include areas such as AI, semiconductors, biotechnology and advanced energy.
+  options:
+  - value: critical
+    label: Yes, in a critical or emerging technology
+  - value: other
+    label: Yes, another STEM area
+  - value: 'no'
+    label: 'No'
+- id: exceptional
+  step: 0
+  many: true
+  when: needs_exceptional
+  text: Which of these could you prove with documents?
+  help: You see this because the degree route is not clear from your answers. The other route, exceptional ability,
+    needs at least 3 of these 6.
+  options:
+  - value: record
+    label: A degree, diploma or certificate in the area
+  - value: ten
+    label: Letters showing 10 years of full-time experience
+  - value: license
+    label: A license or certification for the occupation
+  - value: salary
+    label: Pay that shows exceptional ability
+  - value: member
+    label: Membership in professional associations
+  - value: recognition
+    label: Recognition from peers, government or professional bodies
+- id: specific
+  step: 1
+  many: false
+  when: null
+  text: How specifically can you describe your planned work?
+  help: USCIS wants the specific work, which it calls the proposed endeavor, and not only the occupation.
+  options:
+  - value: projects
+    label: Specific projects, goals and expected effects
+  - value: area
+    label: A general area, such as "work in cybersecurity"
+  - value: title
+    label: Only a job title
+- id: reach
+  step: 1
+  many: false
+  when: null
+  text: Who would benefit if it works?
+  help: null
+  options:
+  - value: nation
+    label: A whole field, or the country
+  - value: region
+    label: A region, with a significant economic effect there
+  - value: employer
+    label: Mainly one employer or its clients
+  - value: teaching
+    label: Mainly the students in my own classroom
+  - value: unsure
+    label: Not sure yet
+- id: proof
+  step: 1
+  many: false
+  when: null
+  text: What shows that this work matters nationally?
+  help: null
+  options:
+  - value: independent
+    label: Independent documents, such as government reports, studies or adoption by others
+  - value: own
+    label: Mostly my own explanation
+  - value: none
+    label: Nothing yet
+- id: record
+  step: 2
+  many: true
+  when: null
+  text: Which of these do you have for related work?
+  help: null
+  options:
+  - value: articles
+    label: Published articles that others cite
+  - value: patents
+    label: Patents or copyrights
+  - value: media
+    label: Media reports about you or your work
+  - value: grants
+    label: Awards or grants
+  - value: used
+    label: Proof that others use your work
+  - value: investment
+    label: Outside investment, or a place in an accelerator
+  - value: growth
+    label: Revenue or US jobs you helped create
+- id: plan
+  step: 2
+  many: false
+  when: null
+  text: Do you have a written plan for the work?
+  help: null
+  options:
+  - value: detailed
+    label: Detailed, with documents behind the numbers
+  - value: draft
+    label: A draft
+  - value: none
+    label: No plan yet
+- id: progress
+  step: 2
+  many: false
+  when: null
+  text: How far along is the work?
+  help: null
+  options:
+  - value: results
+    label: Under way with results
+  - value: started
+    label: First steps taken
+  - value: idea
+    label: Still an idea
+- id: interest
+  step: 2
+  many: false
+  when: null
+  text: Have customers, users, investors or institutions shown interest?
+  help: null
+  options:
+  - value: written
+    label: Yes, in writing
+  - value: informal
+    label: Only in conversation
+  - value: none
+    label: Not yet
+- id: letters
+  step: 2
+  many: false
+  when: null
+  text: Who could write detailed letters about your work?
+  help: null
+  options:
+  - value: independent
+    label: Outside experts who know my work, with evidence to back them
+  - value: colleagues
+    label: Only colleagues or employers
+  - value: none
+    label: Nobody yet
+- id: waiver
+  step: 3
+  many: true
+  when: null
+  text: Which reasons for waiving the job offer apply to you?
+  help: Normally an employer must offer the job and test the US labor market first.
+  options:
+  - value: self
+    label: I will work for my own business, so no employer can sponsor me
+  - value: unique
+    label: My knowledge goes well beyond the normal minimum for the job
+  - value: urgent
+    label: The work is time-sensitive, such as public health or safety
+  - value: benefit
+    label: The US would benefit even if other qualified workers were available
+  - value: jobs
+    label: It could create US jobs or large economic impact
+  - value: agency
+    label: A US government agency would support it in a letter
+  - value: shortage
+    label: There is a shortage of workers in my occupation
+- id: birth
+  step: 3
+  many: false
+  when: null
+  text: Where were you born?
+  help: This does not change your result. It only changes the waiting-line note.
+  options:
+  - value: india
+    label: India
+  - value: china
+    label: Mainland China
+  - value: other
+    label: Another country
+- id: history
+  step: 3
+  many: true
+  when: null
+  text: Does any of this apply to you?
+  help: These points need a lawyer's reading. The app only flags them.
+  options:
+  - value: denied
+    label: An immigrant petition or visa was refused or withdrawn before
+  - value: status
+    label: I overstayed, worked without permission or had a status problem in the US
+  - value: j1
+    label: I held a J-1 visa and may owe two years at home
+  - value: other
+    label: Another legal question, such as a criminal record
+areas:
+  eb2:
+    name: EB-2 eligibility
+    q: Do you qualify for the EB-2 category at all?
+  p1:
+    name: Importance of the work
+    q: Does the work have real merit and national importance?
+  p2:
+    name: You are well positioned
+    q: Are you the person who can move it forward?
+  p3:
+    name: Worth waiving the job offer
+    q: Does skipping the job offer benefit the United States?
+strengths:
+  eb2Degree: You appear to qualify for EB-2 through an advanced degree or its equivalent.
+  eb2Exceptional: You can document four or more of the six exceptional ability items.
+  specific: You can describe specific projects and goals, not only a job title.
+  reach: The benefit reaches beyond one employer.
+  proof: Independent documents support the importance of the work.
+  fit: Your education and experience are in the same field as the planned work.
+  plan: You have a detailed plan with documents behind it.
+  progress: The work is under way and has results.
+  interest: Others have shown interest in writing.
+  letters: Outside experts who know your work can write for you.
+  record: Your track record has three or more kinds of evidence.
+  stem: You hold an advanced degree and the work is in a critical technology. USCIS treats a closely tied STEM degree
+    as an especially positive factor.
+  waiver: You have at least two reasons for waiving the job offer.
+gaps:
+  eb2None:
+    title: You do not clearly qualify for EB-2 yet.
+    action: Reach 5 years of progressive experience in your specialty after a bachelor's degree, finish a master's
+      degree, or document at least 3 of the 6 exceptional ability items.
+    time: months to years
+  occupationNo:
+    title: The occupation does not normally need a bachelor's degree.
+    action: Reframe the work around a professional occupation you would really do, or use the exceptional ability
+      route.
+    time: weeks to months
+  occupationUnsure:
+    title: It is unclear whether the occupation needs a bachelor's degree.
+    action: Collect job postings and the US Labor Department description of the occupation to show the usual entry
+      requirement.
+    time: weeks
+  exceptionalEdge:
+    title: You only just reach 3 of the 6 exceptional ability items.
+    action: Add a fourth item and show expertise well above what is normal in your field. USCIS weighs quality after
+      counting.
+    time: months
+  specific:
+    title: The planned work is not specific enough.
+    action: Write one page naming the projects, the goals, who benefits and how you will do the work.
+    time: weeks
+  reach:
+    title: The benefit stays mostly with one employer.
+    action: Show a wider effect, such as others adopting or licensing the work. If you cannot, choose a different
+      endeavor.
+    time: months
+  reachTeaching:
+    title: Classroom teaching alone is generally not nationally important.
+    action: Build something that reaches further, such as a curriculum, training model or research that other schools
+      use.
+    time: months to years
+  reachUnsure:
+    title: You are not sure who benefits.
+    action: Name the field, region or group that gains, and find one outside source that says the problem matters.
+    time: weeks
+  proof:
+    title: The importance rests on your own word.
+    action: Collect government reports, studies, contracts or adoption figures that are about your specific work,
+      not only your industry.
+    time: weeks
+  fit:
+    title: Your background does not fully match the planned work.
+    action: Tie your past projects to the plan one by one, and fill the largest skill gap with a project or course.
+    time: months
+  plan:
+    title: Your plan is missing or still a draft.
+    action: Write a plan with steps, budget, funding and timeline, and attach a document behind each number.
+    time: weeks
+  progress:
+    title: The work has little progress to show.
+    action: Finish one visible step, such as a pilot, prototype, paper or first client, and keep the records.
+    time: months
+  interest:
+    title: Nobody has put their interest in writing.
+    action: Ask likely users, customers, partners or funders for a signed letter that says what they would do.
+    time: weeks to months
+  letters:
+    title: You lack detailed letters from outside experts.
+    action: Find experts beyond your employer who know your work first-hand. Ask for specific examples, and back
+      each with evidence.
+    time: months
+  record:
+    title: Your track record has few kinds of evidence.
+    action: Add the kinds that suit your field, such as publications, patents, grants, press, or proof that others
+      use your work.
+    time: months to years
+  waiver:
+    title: There are too few reasons to waive the job offer.
+    action: Explain why the normal labor certification process does not fit you, and what the US gains even if other
+      workers are available.
+    time: weeks
+  shortage:
+    title: A worker shortage does not count by itself.
+    action: Replace it with a reason about you and your specific work.
+    time: weeks
+rules:
+  eb2:
+  - basis: uscis
+    text: An advanced degree, or a bachelor's plus 5 progressive years in the specialty, in an occupation that needs
+      a bachelor's degree. Otherwise at least 3 of 6 exceptional ability items.
+  - basis: guess
+    text: Four or more exceptional ability items is strong, and exactly three is partly there.
+  p1:
+  - basis: uscis
+    text: The work must be specific and reach beyond one employer. Classroom teaching alone is generally not enough.
+  - basis: guess
+    text: 5 or 6 points is strong, and 3 or 4 is partly there.
+  p2:
+  - basis: uscis
+    text: Education, record of success, a plan, progress, and interest from others all count. An advanced STEM degree
+      tied to a critical technology is especially positive.
+  - basis: guess
+    text: 9 of 12 points is strong, with a plan and some track record. 5 to 8 is partly there. The STEM degree adds
+      1 point.
+  p3:
+  - basis: uscis
+    text: Officers look at this after the first two prongs are met. A labor shortage alone does not satisfy it.
+  - basis: guess
+    text: Two reasons is strong, and one is partly there. The STEM combination counts as one reason.
+attorney_flags:
+  occupationUnsure: It is not clear that your occupation counts as a profession that needs a bachelor's degree.
+  exceptional: You would rely on the exceptional ability route, which officers judge on quality as well as on the
+    number of items.
+  denied: You had an earlier refusal or withdrawal.
+  status: You had a possible status problem in the United States.
+  j1: A J-1 two-year home requirement may apply.
+  other: You named another legal question.
+contradictions:
+  degreeYears: You said you have a degree, but that years since your bachelor's degree do not apply.
+  noDegreeYears: You said you have no bachelor's degree, but you gave years since one.
+  resultsNoPlan: You said the work already has results, but there is no written plan.
+  reachNoProof: You said the work benefits a field, region or country, but nothing shows that yet.
+  specificShort: You said you can describe specific projects, but the description of your work is empty or very
+    short.
+  selfEmployer: You said you will work for your own business, but also that mainly one employer benefits.
+  cvDegree: The degree found in your resume does not match your answer.
+claims:
+  eb2:
+    label: EB-2 qualification
+    look_for: Degree, university education, master's or bachelor's qualification and years of professional experience
+    guidance: advanced degree or bachelor's degree plus five years of progressive experience
+  specific:
+    label: Specific planned work
+    look_for: Specific future project, goal or proposed work with expected results
+    guidance: proposed endeavor should describe the specific projects and goals
+  reach:
+    label: Reach beyond one employer
+    look_for: Work used by millions of people, across an industry, region or country
+    guidance: broader implications for a field, a region, or the public at large beyond a specific employer
+  proof:
+    label: Independent proof of importance
+    look_for: Government report, independent study, adoption or licensing by other companies
+    guidance: widespread interest in adoption or licensing of the technology
+  fit:
+    label: Background matches the work
+    look_for: Professional skills, specialization and job responsibilities in the field
+    guidance: education, skills, knowledge, and record of success in related efforts
+  record:
+    label: Track record
+    look_for: Published articles, citations, patents, awards, grants, press coverage or measurable results
+    guidance: published articles, patents, citation history, awards or grants
+  plan:
+    label: Written plan
+    look_for: Business plan, proposal, roadmap or budget for future work
+    guidance: detailed proposal or plan for future activities
+  progress:
+    label: Progress so far
+    look_for: Launched, delivered or completed a product, pilot or prototype with results
+    guidance: progress towards achieving the proposed endeavor
+  interest:
+    label: Interest from others
+    look_for: Customers, users, investors, partners or funding for the work
+    guidance: interest or support from potential customers, users, investors
+  letters:
+    label: Expert letters
+    look_for: Recommendation, reference or letter from an expert about the work
+    guidance: letters from experts with first-hand knowledge of the person's achievements
+  waiver:
+    label: Reasons to waive the job offer
+    look_for: Founder, own business, job creation, urgent public health or national security work, rare expertise
+    guidance: factors in favor of waiving the job offer and labor certification
+visa_line:
+  month: January 2027
+  valid_until: '2027-01-31'
+  india: For people born in India, EB-2 final action in the January 2027 Visa Bulletin is at 1 March 2014. The line
+    is very long.
+  china: For people born in mainland China, EB-2 final action in the January 2027 Visa Bulletin is at 1 April 2022.
+    The line is several years long.
+  other: For most other countries, EB-2 final action in the January 2027 Visa Bulletin is at 1 January 2026, about
+    a year back.
+  all: Your place in line normally starts on the day a petition is properly filed, so waiting has a cost too. That
+    place only helps if the petition is approved. Discuss this trade-off with an attorney.

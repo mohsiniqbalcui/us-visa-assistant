@@ -1,0 +1,34 @@
+"""Tables for the first version. SQLAlchemy lets the same tables move to PostgreSQL later."""
+from datetime import datetime, timezone
+
+from sqlalchemy import JSON, DateTime, ForeignKey, String, Text
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+
+def now() -> datetime:
+    """The current time in UTC."""
+    return datetime.now(timezone.utc)
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Applicant(Base):
+    """One profile. It holds no name, e-mail address or passport data."""
+    __tablename__ = "applicants"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    answers: Mapped[dict] = mapped_column(JSON, default=dict)
+    occupation: Mapped[str] = mapped_column(String(255), default="")
+    endeavor: Mapped[str] = mapped_column(Text, default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
+
+
+class Assessment(Base):
+    """One finished check, kept so that progress can be compared over time."""
+    __tablename__ = "assessments"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    applicant_id: Mapped[int] = mapped_column(ForeignKey("applicants.id"))
+    readiness: Mapped[str] = mapped_column(String(50))
+    levels: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

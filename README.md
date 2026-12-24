@@ -1,0 +1,79 @@
+# EB-2 NIW profile check (MVP)
+
+Shows applicants their strong points, what is missing, and whether to prepare a filing or build the profile first.
+It is information, not legal advice, and it never predicts a decision.
+
+## Run it on your Mac
+
+1. Open Terminal and go to this folder: `cd "/Users/mohsiniqbal/Agentic ai visa asstant"`
+2. Run `bash run.sh`. The first start installs the libraries and downloads the embedding model, so it takes a few minutes.
+3. The app opens at http://localhost:8501. Press Control + C in Terminal to stop it.
+
+To turn on the AI explanations, get a key at https://console.groq.com/keys, put it after `GROQ_API_KEY=` in the file `.env`
+and start the app again. Files that start with a dot are hidden in Finder, so open it with `open -e .env`.
+
+You need Python 3.11 to 3.14 and macOS 14 or newer.
+
+## Run it in Google Colab
+
+1. Open https://colab.research.google.com, choose Upload, and pick `colab/run_in_colab.ipynb`.
+2. Add your key under Secrets (the key icon) as `GROQ_API_KEY`.
+3. Choose Runtime > Run all and select `us-visa-assistant.zip` when asked. Then open the link from step 4.
+
+The link is public while the notebook runs. Colab forgets everything when it stops.
+
+## Host it on Streamlit Community Cloud
+
+1. Create a **private** GitHub repository and upload the contents of `us-visa-assistant.zip`. `.env` is not in the zip. Never upload it.
+2. At https://share.streamlit.io choose Create app and pick the repository, the branch and `streamlit_app.py`.
+3. Under Advanced settings choose Python 3.12 and paste this into Secrets, with your own key:
+
+       GROQ_API_KEY = "your key"
+
+4. Choose Deploy. Invite people with the Share button.
+
+An app from a private repository can be opened only by people you invite. From a public repository, anyone with the link can
+open it, upload a resume and use up your Groq limit. Do not add `SAVE_DATA` there: without it, each visitor's data stays in
+memory for that visit only.
+
+## How it works
+
+```
+answers -> intake -> documents -> eligibility -> evidence -> research -> prongs -> quality check -> plan
+                                                                           ^            |
+                                                                           +-- once ----+
+```
+
+- **LangGraph** runs the agents in `app/workflows/niw_graph.py`. Only the prong agent uses the LLM there.
+- **Fixed rules** in `app/domain/rules.py` set every level. The LLM explains the result and cannot change it.
+- **all-MiniLM-L6-v2** (Sentence Transformers) turns the official guidance and the uploaded resume into vectors.
+- **FAISS** compares them. The guidance index is saved in `data/index`. The resume index stays in memory for the visit.
+- **Groq** writes explanations, reads documents and answers questions, after the person agrees. The quality check removes text
+  that cites a source it was not given, or that promises a decision.
+- **SQLite** stores answers and results on your computer. PostgreSQL can come later by changing `DATABASE_URL` and adding its driver.
+
+To run the model on your own computer instead, set `LLM_PROVIDER=huggingface` in `.env`. It is slower and less accurate.
+
+## Folders
+
+| Folder | What is in it | In a KMM app |
+|---|---|---|
+| `app/domain` | Rules, plan and data shapes, with no screens or network | `commonMain` domain |
+| `app/agents`, `app/workflows` | The agents and the LangGraph workflow | `commonMain` use cases |
+| `app/rag`, `app/llm`, `app/database`, `app/services` | Search, models, storage, files and the report | data layer |
+| `app/ui` | Streamlit screens | the UI for each platform |
+| `app/resources` | `strings.yaml`, `questionnaire.yaml`, `colors.yaml` | `strings.xml`, `colors.xml` |
+| `app/prompts` | Instructions for the LLM | resources |
+| `knowledge_base` | Official sources with their origin | resources |
+| `tests` | Run with `.venv/bin/python -m pytest` | `commonTest` |
+
+## What is a guess
+
+The point cut-offs, the "half of the strong points need a document" rule, the similarity limit for resume matches and the
+3 to 18 month periods are our own guesses, not USCIS rules. Have an immigration attorney review them before other people rely on the app.
+
+## Keep it up to date
+
+- `knowledge_base` holds excerpts checked on 24 December 2026. The app warns when a source it uses was checked over 45 days ago.
+- The Visa Bulletin note in `questionnaire.yaml` and in `knowledge_base/visa_bulletins` changes every month.
+- Groq retires models. If the app says the model was not found, set `GROQ_MODEL` from https://console.groq.com/docs/models.

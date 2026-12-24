@@ -1,0 +1,18 @@
+# Theme values are the same as "theme" in app/resources/colors.yaml.
+[theme]
+base = "light"
+primaryColor = "#2342c8"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f1f3fb"
+textColor = "#121a3a"
+
+[server]
+maxUploadSize = 10
+# The file watcher trips over the model libraries. Restart the app after a code change.
+fileWatcherType = "none"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

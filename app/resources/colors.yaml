@@ -1,0 +1,18 @@
+# colors.yaml: every color in one place, like color.xml in an Android project.
+# "theme" is repeated in .streamlit/config.toml, because Streamlit reads its theme only from there.
+# A test checks that both files agree.
+theme:
+  primary: "#2342c8"
+  background: "#ffffff"
+  surface: "#f1f3fb"
+  text: "#121a3a"
+status:            # background of each level label
+  strong: "#d5efe0"
+  partial: "#ffedc7"
+  weak: "#ffdcd6"
+  none: "#e4e7f2"
+on_status:         # text on each level label
+  strong: "#0d4a2b"
+  partial: "#5a3c00"
+  weak: "#7a1c10"
+  none: "#3a4263"
