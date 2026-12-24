@@ -1,5 +1,10 @@
 # US visa assistant (MVP)
 
+**Try it live:** https://us-visa-assistant-nd9ihnawuzgcx6sy4aseba.streamlit.app/
+
+The live app is for testing. Anyone with the link can open it, so use made-up details and not your real resume.
+If it is asleep, choose the button to wake it and wait a few minutes.
+
 Shows applicants their strong points, what is missing, and whether to prepare a filing or build the profile first.
 
 - **EB-2 NIW** has the full check: questions, documents, assessment and a dated plan.
@@ -9,7 +14,7 @@ It is information, not legal advice, and it never predicts a decision.
 
 ## Run it on your Mac
 
-1. Open Terminal and go to this folder: `cd "/Users/mohsiniqbal/Agentic ai visa asstant"`
+1. Download the code, open Terminal and go to its folder, for example `cd ~/Downloads/us-visa-assistant`
 2. Run `bash run.sh`. The first start installs the libraries and downloads the embedding model, so it takes a few minutes.
 3. The app opens at http://localhost:8501. Press Control + C in Terminal to stop it.
 
@@ -28,7 +33,7 @@ The link is public while the notebook runs. Colab forgets everything when it sto
 
 ## Host it on Streamlit Community Cloud
 
-1. Create a **private** GitHub repository and upload the contents of `us-visa-assistant.zip`. `.env` is not in the zip. Never upload it.
+1. Use this repository, or your own copy of it. Never upload `.env`, because it holds your key. The Secrets box below is the place for it.
 2. At https://share.streamlit.io choose Create app and pick the repository, the branch and `streamlit_app.py`.
 3. Under Advanced settings choose Python 3.12 and paste this into Secrets, with your own key:
 
