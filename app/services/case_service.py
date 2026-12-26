@@ -1,8 +1,9 @@
-"""One candidate's case: runs the check, and finds the official text for each point."""
+"""One candidate's case: runs the check, finds the official text for each point, and scores it."""
 from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
 
+from app.domain import match_score
 from app.rag.ingestion import read_source
 from app.resources import load
 from app.services.checklist_service import all_visas
@@ -15,7 +16,7 @@ def criteria() -> dict:
 
 
 def paths() -> dict:
-    """The visas that the checker covers. EB-1A and O-1A take their groups from visas.yaml, so they exist only once."""
+    """The visas that are compared. EB-1A and O-1A take their groups from visas.yaml, so they exist only once."""
     visas = all_visas()
     return {key: {**path, "name": visas[key]["name"], "groups": path.get("groups") or visas[key]["groups"]}
             for key, path in load("criteria")["paths"].items()}
@@ -43,3 +44,9 @@ def official_text(folder: Path, file: str, start: str) -> dict:
 def sources_for(criterion: str, folder: Path) -> dict[str, dict]:
     """The official passage for one point, for each visa that uses it."""
     return {visa: official_text(folder, file, start) for visa, (file, start) in criteria()[criterion]["sources"].items()}
+
+
+def scores(findings: list[dict]) -> dict:
+    """The separate scores by visa, and next to them the combined one."""
+    separate = match_score.score_all(paths(), findings)
+    return {"separate": separate, "combined": match_score.combined(separate)}

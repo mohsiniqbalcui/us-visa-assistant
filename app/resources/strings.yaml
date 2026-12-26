@@ -14,6 +14,7 @@ nav:
   applicants: For applicants
   reviewers: For employers and law firms
   evidence: Evidence check
+  comparison: Visa comparison
 levels:
   strong: Strong evidence
   partial: Developing evidence
@@ -44,7 +45,7 @@ home:
   other_visas_text: Compare the visa types and go through a checklist for each one.
   open_visas: See all visa types
   case_review: Checking a candidate's file?
-  case_review_text: Compare each resume claim with the documents.
+  case_review_text: Compare each resume claim with the documents, and see a match score for three visas.
   open_case_review: Open the evidence check
   progress: "{done} of {total} required answers given"
   files: "Documents added: {count}"
@@ -268,7 +269,7 @@ ai_errors:
   bad_reply: The AI answer could not be read. Try again.
   shown: "{reason} The result below comes from the fixed rules."
 
-# ---------- Case review: evidence check ----------
+# ---------- Case review: evidence check and visa comparison ----------
 evidence:
   title: Evidence check
   intro: Every claim in the resume is compared with the documents and marked as proven, weak or missing. Fixed rules set the mark. The AI may add claims and raise doubts, but it cannot change a mark.
@@ -321,3 +322,25 @@ evidence:
   ai_off: No AI was used. The marks come from the fixed rules only.
   dropped: "AI claims left out because the quote is not in the resume: {count}."
   unused: "These documents support no claim that was found: {names}. Check whether the resume leaves something out."
+  next: Go to
+comparison:
+  title: Visa comparison
+  intro: The same evidence is counted against three visas. Each visa has its own score.
+  first_run: Run the evidence check first. The scores are built from its result.
+  separate: Match score for each visa
+  score: "{score} of 100"
+  not_a_chance: A match score shows how much of a visa's list has evidence. It is not a chance of approval.
+  parts: "Parts fully proven: {done} of {total}"
+  left_open: "Points a person has to judge, not in the score: {count}"
+  combined: Combined match score
+  combined_help: The plain average of the separate scores. A candidate needs only one visa, so the separate scores matter more.
+  table: Evidence by visa
+  point: Point
+  not_used: Not used
+  no_claim: Not claimed
+  details: How each score is made
+  group: "{title}: {proven} proven, {need} needed"
+  how: "Our guess: a proven point counts fully, a weak point half, and a missing one nothing. Each part of a visa's list counts the same."
+  for_a_person: Points that a person has to judge
+  for_a_person_help: No document settles these by itself, so they are not in the score.
+  niw_note: This score uses only the documents. The Assessment page also uses the applicant's answers, so the two can differ.

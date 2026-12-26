@@ -10,7 +10,8 @@ Shows applicants their strong points, what is missing, and whether to prepare a 
 - **EB-2 NIW** has the full check: questions, documents, assessment and a dated plan.
 - **EB-1A, EB-1B, EB-1C, EB-2 with a job offer, EB-3, O-1, H-1B and L-1** have facts, an official checklist, the next steps and a download.
 
-- **For employers and law firms:** an evidence check of a candidate's file. Try it with one of the 20 made-up candidates.
+- **For employers and law firms:** an evidence check of a candidate's file and a match score for
+  three visas. Try it with one of the 20 made-up candidates.
 
 It is information, not legal advice, and it never predicts a decision.
 
@@ -75,6 +76,8 @@ resume + documents -> claim agent -> proof agent -> second opinion agent
 - **Proof agent** compares each claim with the documents, without any AI. "Proven" needs a document from somebody else that
   names the candidate, has the same numbers and years, and has the kind of proof the rule asks for.
 - **Second opinion agent** lets the LLM look for mistakes. It can raise a doubt and never changes a mark.
+- **Match scores** are separate for each visa. The combined score is their plain average and stands apart. A score counts
+  evidence and is not a chance of approval. Points that need a person's judgement are listed and not scored.
 
 The words and official passages are in `app/resources/criteria.yaml`. The agents are connected in `app/workflows/evidence_graph.py`.
 
@@ -111,7 +114,7 @@ when it is approved. These branches keep each version as it was:
 
 ## What is a guess
 
-The point cut-offs, the "half of the strong points need a document" rule, the similarity limit for resume matches and the
+The points behind the match scores, the point cut-offs, the "half of the strong points need a document" rule, the similarity limit for resume matches and the
 3 to 18 month periods are our own guesses, not USCIS rules. Have an immigration attorney review them before other people rely on the app.
 
 ## Keep it up to date

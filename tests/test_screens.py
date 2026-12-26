@@ -27,7 +27,7 @@ from app.ui import {name}, common
 common.start_session()
 home = st.Page(lambda: None, title="x", url_path="x")
 st.session_state.pages = dict.fromkeys(("home", "profile", "documents", "assessment", "plan", "visas", "ask",
-                                        "evidence"), home)
+                                        "evidence", "comparison"), home)
 st.navigation([home])
 {name}.show()
 """
@@ -49,7 +49,7 @@ def open_screen(name, answers=None, documents=(), result=None, case=None):
     return app
 
 
-@pytest.mark.parametrize("name", ["dashboard", "profile", "documents", "assessment", "plan", "visas", "ask", "evidence"])
+@pytest.mark.parametrize("name", ["dashboard", "profile", "documents", "assessment", "plan", "visas", "ask", "evidence", "comparison"])
 
 
 def test_empty_screens_open(name):
@@ -124,11 +124,15 @@ def test_question_without_a_model_shows_sources():
     assert not app.exception and len(app.expander) == 5
 
 
-def test_a_sample_candidate_goes_through_the_check():
+def test_a_sample_candidate_goes_through_check_and_comparison():
     check = open_screen("evidence")
     check.button(key="load_sample").click().run()
     check.button(key="run_check").click().run()
     assert not check.exception and [m.value for m in check.metric] == ["3", "0", "2"]
+    case = check.session_state["case"]
+    # The three separate scores come first and the combined one after them.
+    scores = open_screen("comparison", case=case)
+    assert [m.label for m in scores.metric] == ["EB-2 NIW", "EB-1A", "O-1A", "Combined match score"]
 
 
 def test_changed_documents_are_noticed():

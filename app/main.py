@@ -2,7 +2,7 @@
 import streamlit as st
 
 from app.resources import text
-from app.ui import assessment, ask, common, dashboard, documents, evidence, plan, profile, visas
+from app.ui import assessment, ask, common, comparison, dashboard, documents, evidence, plan, profile, visas
 
 
 def main() -> None:
@@ -21,10 +21,11 @@ def main() -> None:
     # The case review for employers and law firms has its own part of the menu.
     case_pages = [
         st.Page(evidence.show, title=text("nav.evidence"), icon=":material/plagiarism:", url_path="evidence"),
+        st.Page(comparison.show, title=text("nav.comparison"), icon=":material/balance:", url_path="comparison"),
     ]
     # Pages link to each other through this list.
     st.session_state.pages = dict(zip(("home", "profile", "documents", "assessment", "plan", "visas", "ask",
-                                       "evidence"), pages + case_pages))
+                                       "evidence", "comparison"), pages + case_pages))
     chosen = st.navigation({text("nav.applicants"): pages, text("nav.reviewers"): case_pages})
     common.consent_box()
     chosen.run()

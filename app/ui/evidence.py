@@ -94,6 +94,8 @@ def show_result(state: dict) -> None:
     for item in findings:
         if wanted in (None, item["status"]):
             finding_card(item, state["doubts"].get(item["id"]))
+    st.write(text("evidence.next"))
+    st.page_link(st.session_state.pages["comparison"])
 
 
 def finding_card(item: dict, doubt: str | None) -> None:
