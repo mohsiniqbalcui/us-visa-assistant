@@ -73,6 +73,24 @@ def start_session() -> None:
         st.session_state.case = None
 
 
+def mode_switch() -> None:
+    """Simple or Professional, at the top of every page. Simple is the start for new users."""
+    with st.container(horizontal=True, horizontal_alignment="right", vertical_alignment="center"):
+        st.caption(text("mode.professional_help" if professional() else "mode.simple_help"), width="content")
+        st.segmented_control(text("mode.label"), ["simple", "professional"], default="simple", required=True, key="mode",
+                             format_func=lambda m: text(f"mode.{m}"), label_visibility="collapsed")
+
+
+def professional() -> bool:
+    """True when the person wants every detail. Warnings never depend on this."""
+    return st.session_state.get("mode") == "professional"
+
+
+def next_step(page: str) -> None:
+    """The way to the next page, at the end of a finished step."""
+    st.page_link(st.session_state.pages[page], label=text("nav.next", page=text(f"nav.{page}")), icon=":material/arrow_forward:")
+
+
 def allowed_model():
     """The model, but only if it is local or the person agreed to send text to it. Personal details are hidden from it."""
     llm = model()
@@ -113,7 +131,7 @@ def safe(value: str) -> str:
 def badge(words: str, background: str, foreground: str) -> str:
     """A small colored label. Only our own words and colors go into this HTML."""
     return (f"<span style='background:{background};color:{foreground};"
-            f"padding:2px 10px;border-radius:4px;font-weight:600;white-space:nowrap'>{words}</span>")
+            f"margin-right:6px;padding:2px 10px;border-radius:4px;font-weight:600;white-space:nowrap'>{words}</span>")
 
 
 def label(level: str) -> str:

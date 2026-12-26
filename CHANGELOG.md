@@ -2,6 +2,9 @@
 
 ## 1.4.0
 
+- **Simple and Professional:** a switch at the top of every page. Simple shows the result, the gaps and the next step.
+  Professional adds points, sources, matches and the tests of the app. Results and warnings are the same in both.
+- **Easier screens:** numbered steps on the overview, a progress bar in the profile, and a link to the next page after each step.
 - **Learning:** a new part of the menu with three pages for new users: the idea, the problem it solves and how to use the app.
 
 ## 1.3.0

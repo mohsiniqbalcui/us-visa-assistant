@@ -1,5 +1,6 @@
 # Screens and workflow
-streamlit>=1.50,<2
+# 1.69 can hide a page from the menu, which Simple mode needs.
+streamlit>=1.69,<2
 langgraph>=1.0,<2
 # Language models
 groq>=1.0,<2

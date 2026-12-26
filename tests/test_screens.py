@@ -37,7 +37,7 @@ st.navigation([home])
 """
 
 
-def open_screen(name, answers=None, documents=(), result=None, case=None, function="show"):
+def open_screen(name, answers=None, documents=(), result=None, case=None, function="show", mode="professional"):
     app = AppTest.from_string(SCREEN.format(name=name, function=function), default_timeout=30)
     resume = ResumeIndex(WordMatchEmbedder())
     for document in documents:
@@ -48,14 +48,59 @@ def open_screen(name, answers=None, documents=(), result=None, case=None, functi
     app.session_state["result"] = result
     app.session_state["consent"] = False
     app.session_state["case"] = case
+    app.session_state["mode"] = mode
     app.run()
     assert not app.exception, app.exception
     return app
 
 
 @pytest.mark.parametrize("name", ["dashboard", "profile", "documents", "assessment", "plan", "visas", "ask", "evidence", "comparison", "review", "accuracy", "red_team"])
-def test_empty_screens_open(name):
-    open_screen(name)
+@pytest.mark.parametrize("mode", ["simple", "professional"])
+def test_empty_screens_open(name, mode):
+    open_screen(name, mode=mode)
+
+
+def test_the_switch_changes_the_menu_and_keeps_the_page():
+    app = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=30).run()
+    # New users start in Simple mode, without the technical part of the overview.
+    assert not app.exception and app.session_state["mode"] == "simple"
+    setup = text("home.status")
+    assert setup not in [e.label for e in app.expander]
+    app.segmented_control(key="mode").set_value("professional").run()
+    assert not app.exception and setup in [e.label for e in app.expander]
+
+
+def test_simple_mode_hides_details_but_never_warnings():
+    files = [{"name": "cv.pdf", "kind": "resume", "text": RESUME, "passages": 2, "claims": [], "quotes": [], "degree": None}]
+    results = {}
+    for mode in ("simple", "professional"):
+        app = open_screen("assessment", WEAK, files, mode=mode)
+        app.button[0].click().run()
+        assert not app.exception
+        open_screen("plan", WEAK, files, app.session_state["result"], mode=mode)
+        results[mode] = app
+    simple, full = results["simple"], results["professional"]
+    # The result is the same in both modes. Only the details differ.
+    assert simple.session_state["result"]["readiness"] == full.session_state["result"]["readiness"]
+    assert [w.value for w in simple.warning] == [w.value for w in full.warning]
+    assert full.dataframe and not simple.dataframe and len(simple.expander) < len(full.expander)
+
+
+def test_a_case_in_simple_mode_keeps_the_official_rule_one_click_away():
+    check = open_screen("evidence", mode="simple")
+    check.button(key="load_sample").click().run()
+    check.button(key="run_check").click().run()
+    findings = check.session_state["case"]["state"]["findings"]
+    assert not check.exception
+    labels = [text("evidence.rule_simple"), text("evidence.proof_simple")]
+    assert sum(e.label in labels for e in check.expander) == len(findings)
+    scores = open_screen("comparison", case=check.session_state["case"], mode="simple")
+    assert len(scores.metric) == 4 and not scores.dataframe
+    # The warning that a score is not a chance of approval stays.
+    assert text("comparison.not_a_chance") in [c.value for c in scores.caption]
+    page = open_screen("review", case=check.session_state["case"], mode="simple")
+    page.button(key="demo_attorney").click().run()
+    assert not page.exception and page.download_button
 
 
 @pytest.mark.parametrize("function", ["idea", "problem", "use"])

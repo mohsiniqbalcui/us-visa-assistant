@@ -19,9 +19,17 @@ nav:
   accuracy: Accuracy test
   red_team: Red team
   learning: Learning
+  tests: Tests of the app
+  next: "Next: {page}"
   learn_idea: The idea
   learn_problem: The problem it solves
   learn_use: How to use the app
+mode:
+  label: How much to show
+  simple: Simple
+  professional: Professional
+  simple_help: Only what you need
+  professional_help: Every detail
 levels:
   strong: Strong evidence
   partial: Developing evidence
@@ -48,6 +56,8 @@ home:
   step_profile: Answer the questions
   step_documents: Add your resume and proof
   step_assessment: Run the assessment
+  new_here: New here? See how to use the app
+  other: Something else?
   other_visas: Looking for O-1, EB-1, EB-3, H-1B or L-1?
   other_visas_text: Compare the visa types and go through a checklist for each one.
   open_visas: See all visa types
@@ -76,7 +86,6 @@ home:
 # ---------- Learning: three pages for new users ----------
 learning:
   open: "Open {page}"
-  next: "Next: {page}"
   idea:
     title: The idea
     intro: This app helps skilled professionals see how strong their US visa profile is today, and what to do next. It covers the EB-2 NIW green card in detail and has checklists for O-1, EB-1, EB-2, EB-3, H-1B and L-1.
@@ -118,6 +127,11 @@ learning:
   use:
     title: How to use the app
     intro: Choose who you are and follow the steps from top to bottom.
+    modes:
+      - title: Simple
+        text: The start for everyone. You see the result, the gaps and the next step.
+      - title: Professional
+        text: Adds points, sources, matches in your documents and the tests of the app. Switch at the top of any page.
     applicants:
       - title: Answer the questions
         text: Choose what is true today. It is fine to have weak points, because the plan is built from them.
@@ -171,11 +185,14 @@ profile:
   endeavor_help: Name the project, the problem it solves, who benefits, and how you will do it. USCIS calls this the proposed endeavor.
   choose: Choose one
   many: Tick all that apply, or none.
-  left: "{count} required answers are still open: {names}"
-  complete: All required answers are given. Add your documents or run the assessment.
+  left: "Still open: {names}. Choose the tab above to continue."
+  left_list: Show the open questions
+  complete: All required answers are given. Add your documents next.
 documents:
   title: Your documents
   intro: The app splits each document into short passages, turns them into numbers with the embedding model and compares them with the official guidance.
+  intro_simple: Add your resume first, then the documents that prove what it says.
+  privacy_simple: Your files are kept only for this visit and are never saved.
   privacy: This happens inside the app. The passages stay in memory for this visit and are never saved. E-mail addresses, links and phone numbers are removed first.
   kind: What are you adding?
   kind_resume: My resume
@@ -185,7 +202,7 @@ documents:
   own_note: Your own statement explains your plans. It does not prove your achievements, because it is your own word.
   upload: Choose a PDF, Word or text file
   add: Add document
-  added: "{name} was added. Passages: {count}."
+  added: "{name} was added."
   none: No documents yet. Start with your resume.
   passages: "Passages: {count}"
   read_ai: Read with AI
@@ -247,6 +264,8 @@ guard:
 assessment:
   title: Assessment
   intro: Fixed rules decide the level of each part. The AI only explains the result and has to cite official sources.
+  intro_simple: See how strong each required part looks today, and what is missing.
+  missing_simple: "Not yet assessed. Required answers still open: {count}"
   run: Run the assessment
   again: Run it again
   missing: "Not yet assessed. These answers are still open: {names}"
@@ -298,7 +317,7 @@ plan:
   wait: "Rough time to close the main gaps: {months} months"
   no_wait: No gap shows that calls for waiting. Have an attorney test the evidence.
   month: "Within {months} months"
-  document_title: "Add a document for: {claim}"
+  document_title: "Add a document for: {claim}."
   document_action: You answered strongly here, but no document is linked. Add one that an officer could check.
   empty: No open steps.
   what_if: What if you closed some gaps?
@@ -327,6 +346,7 @@ visas:
   situation: What describes you best?
   every: Show every visa type
   pick: Choose a visa type
+  compare: Compare the visa types in a table
   table:
     name: Visa type
     kind: Kind
@@ -399,6 +419,9 @@ ai_errors:
 evidence:
   title: Evidence check
   intro: Every claim in the resume is compared with the documents and marked as proven, weak or missing. Fixed rules set the mark. The AI may add claims and raise doubts, but it cannot change a mark.
+  intro_simple: See which claims in a resume have a document behind them.
+  rule_simple: Show the official rule
+  proof_simple: Show the proof and the official rule
   no_resume: Add a resume first, then the documents that prove it. You can also try a made-up candidate below.
   sample_title: Try a made-up candidate
   sample_text: These candidates and all their documents are invented.
@@ -449,7 +472,6 @@ evidence:
   ai_off: No AI was used. The marks come from the fixed rules only.
   dropped: "AI claims left out because the quote is not in the resume: {count}."
   unused: "These documents support no claim that was found: {names}. Check whether the resume leaves something out."
-  next: Go to
 comparison:
   title: Visa comparison
   intro: The same evidence is counted against three visas. Each visa has its own score.
@@ -498,6 +520,7 @@ review:
     attorney_decided: An attorney already decided this finding. Only an attorney can change it.
     note_missing: Write a reason, because your decision differs from the app's mark.
   log: Review log
+  log_steps: "Steps so far: {count}"
   log_ok: The log is complete and unchanged.
   log_broken: The log was changed after it was written. Do not rely on it.
   log_visit: The log is kept only for this visit. Download it before you leave.

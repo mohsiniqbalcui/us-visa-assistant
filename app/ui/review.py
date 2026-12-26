@@ -73,7 +73,8 @@ def show_log(state: dict, log: list[dict]) -> None:
     else:
         st.error(text("review.log_broken"))
     # Names and reasons are typed by people, so they are shown as plain words.
-    st.markdown("\n".join(f"{e['number']}. {common.safe(case_service.log_line(e))}" for e in log))
+    with st.expander(text("review.log_steps", count=len(log)), expanded=common.professional()):
+        st.markdown("\n".join(f"{e['number']}. {common.safe(case_service.log_line(e))}" for e in log))
     left, right = st.columns(2)
     left.download_button(text("review.download_file"), case_service.make_case_file(state, log, common.settings().knowledge_dir),
                          "case-file.md", "text/markdown", type="primary")

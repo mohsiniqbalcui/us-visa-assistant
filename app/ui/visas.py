@@ -16,7 +16,12 @@ def show() -> None:
     st.title(text("visas.title"))
     st.write(text("visas.intro"))
     visas = choose_family()
-    compare_table(visas)
+    # The wide table is one click away in Simple mode.
+    if common.professional():
+        compare_table(visas)
+    else:
+        with st.expander(text("visas.compare")):
+            compare_table(visas)
     # Streamlit forgets a widget when its page closes, so the choice is kept under its own name too.
     # Other pages also start with the same visa type.
     ids, session = list(visas), st.session_state

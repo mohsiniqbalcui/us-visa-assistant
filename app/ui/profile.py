@@ -24,12 +24,18 @@ def show() -> None:
         common.repository().save_profile(profile)
 
     open_questions = rules.missing_answers(profile["answers"])
+    total = len(rules.REQUIRED)
+    st.progress(1 - len(open_questions) / total, text=text("home.progress", done=total - len(open_questions), total=total))
     if open_questions:
-        st.info(text("profile.left", count=len(open_questions), names=common.question_names(open_questions)))
+        # Name the tabs with open questions, so people know where to go next.
+        steps = [q["step"] for q in words["questions"] if q["id"] in open_questions]
+        st.info(text("profile.left", names=", ".join(f"{step['name']} ({steps.count(number)})" for number, step in enumerate(words["steps"]) if number in steps)))
+        if common.professional():
+            with st.expander(text("profile.left_list")):
+                st.markdown("\n".join(f"- {q['text']}" for q in words["questions"] if q["id"] in open_questions))
     else:
         st.success(text("profile.complete"))
-        st.page_link(st.session_state.pages["documents"])
-        st.page_link(st.session_state.pages["assessment"])
+        common.next_step("documents")
 
 
 def planned_work(profile: dict) -> None:

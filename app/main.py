@@ -9,6 +9,8 @@ def main() -> None:
     """Streamlit runs this from top to bottom after every click."""
     st.set_page_config(page_title=text("app.name"), page_icon=":material/fact_check:", layout="wide")
     common.start_session()
+    # The switch comes before the menu, because it decides which pages the menu shows.
+    common.mode_switch()
     pages = [
         st.Page(dashboard.show, title=text("nav.home"), icon=":material/home:", url_path="home", default=True),
         st.Page(profile.show, title=text("nav.profile"), icon=":material/person:", url_path="profile"),
@@ -23,8 +25,12 @@ def main() -> None:
         st.Page(evidence.show, title=text("nav.evidence"), icon=":material/plagiarism:", url_path="evidence"),
         st.Page(comparison.show, title=text("nav.comparison"), icon=":material/balance:", url_path="comparison"),
         st.Page(review.show, title=text("nav.review"), icon=":material/rate_review:", url_path="review"),
-        st.Page(accuracy.show, title=text("nav.accuracy"), icon=":material/speed:", url_path="accuracy"),
-        st.Page(red_team.show, title=text("nav.red_team"), icon=":material/security:", url_path="red-team"),
+    ]
+    # The tests of the app itself are for professionals. Simple mode leaves them out of the menu, but their links keep working.
+    shown = "visible" if common.professional() else "hidden"
+    test_pages = [
+        st.Page(accuracy.show, title=text("nav.accuracy"), icon=":material/speed:", url_path="accuracy", visibility=shown),
+        st.Page(red_team.show, title=text("nav.red_team"), icon=":material/security:", url_path="red-team", visibility=shown),
     ]
     # Three short pages that explain the app to new users.
     learning_pages = [
@@ -35,8 +41,9 @@ def main() -> None:
     # Pages link to each other through this list.
     st.session_state.pages = dict(zip(("home", "profile", "documents", "assessment", "plan", "visas", "ask",
                                        "evidence", "comparison", "review", "accuracy", "red_team",
-                                       "learn_idea", "learn_problem", "learn_use"), pages + case_pages + learning_pages))
-    chosen = st.navigation({text("nav.learning"): learning_pages, text("nav.applicants"): pages, text("nav.reviewers"): case_pages})
+                                       "learn_idea", "learn_problem", "learn_use"), pages + case_pages + test_pages + learning_pages))
+    chosen = st.navigation({text("nav.learning"): learning_pages, text("nav.applicants"): pages, text("nav.reviewers"): case_pages,
+                            text("nav.tests"): test_pages})
     common.consent_box()
     chosen.run()
     st.divider()
