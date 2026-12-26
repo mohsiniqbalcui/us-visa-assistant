@@ -67,11 +67,10 @@ def record_check(repository, case_id: str, state: dict) -> None:
                                                                 "counts": counts, "documents": len(state["documents"])}))
 
 
-def record_decision(repository, case_id: str, finding: dict, choice: str, reviewer: str, role: str, note: str) -> dict:
-    """Log one decision of the reviewer. Raises ValueError when the name or a needed reason is missing."""
+def record_decision(repository, case_id: str, finding: dict, choice: str, user: review.User | None, note: str) -> dict:
+    """Log one decision of the signed-in reviewer. Raises ValueError when the role does not allow it or a reason is missing."""
     log = repository.review_log(case_id)
-    earlier = review.decisions(log).get(finding["id"])
-    decision = review.decide(finding, choice, reviewer, role, note, now(), earlier["after"] if earlier else None)
+    decision = review.decide(finding, choice, user, note, now(), review.decisions(log).get(finding["id"]))
     event = review.add_event(log, decision)
     repository.add_review_event(case_id, event)
     return event
@@ -114,4 +113,7 @@ def log_line(event: dict) -> str:
     line = text(f"review.line_{event['action']}", when=event["when"], reviewer=event["reviewer"], role=text(f"review.roles.{event['role']}"),
                 criterion=criteria()[event["criterion"]]["label"], before=text(f"evidence.status.{event['before']}").lower(),
                 after=text(f"evidence.status.{event['after']}").lower())
+    # Entries from before the sign-in have no "identity", so nobody checked those names either.
+    if event.get("identity") != "checked":
+        line += " " + text("signin.unchecked")
     return f"{line} {text('review.line_note', note=event['note'])}" if event["note"] else line

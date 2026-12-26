@@ -351,16 +351,14 @@ comparison:
   niw_note: This score uses only the documents. The Assessment page also uses the applicant's answers, so the two can differ.
 review:
   title: Reviewer
-  intro: An attorney or HR person approves or corrects every finding. Each step is recorded.
+  intro: HR and attorneys approve the findings, and an attorney can correct them. Each step is recorded.
   first_run: Run the evidence check first. Its findings appear here for review.
-  name: Your name
-  role: Your role
   roles:
     attorney: Attorney
     hr: HR
+    auditor: Auditor
     other: Other
     app: App
-  identity: The app does not check who types this name.
   progress: "{done} of {total} findings reviewed"
   open_only: Show only findings without a decision
   all_done: Every finding has a decision.
@@ -372,7 +370,8 @@ review:
   approved: Approved
   corrected: Corrected
   errors:
-    reviewer_missing: Enter your name at the top first.
+    not_allowed: Your role does not allow this step.
+    attorney_decided: An attorney already decided this finding. Only an attorney can change it.
     note_missing: Write a reason, because your decision differs from the app's mark.
   log: Review log
   log_ok: The log is complete and unchanged.
@@ -385,6 +384,34 @@ review:
   line_note: "Reason: {note}"
   download_file: Download the case file
   download_log: Download the log
+signin:
+  title: Sign in to review
+  username: User name
+  password: Password
+  enter: Sign in
+  out: Sign out
+  signed_in: "Signed in as **{name}** ({role})"
+  idle: You were signed out after 30 minutes without a click.
+  wrong: The name or password is wrong, or there were too many tries. After 5 wrong tries an account is closed for 5 minutes.
+  broken: "The list of reviewers in the settings has a mistake ({entry}), so nobody can sign in. Make the entry again with the command in the README."
+  rights:
+    attorney: Can approve findings and change marks.
+    hr: Can approve findings. Only an attorney can change a mark.
+    auditor: Can read the findings and the log, and changes nothing.
+  demo_intro: No reviewer accounts are set up, so you can try each role with a demo account.
+  demo_enter: "Try as {role}"
+  demo_name: "Demo {role}"
+  demo_note: This is a demo account. Nobody checked who you are, and the log says so.
+  unchecked: Identity not checked.
+  setup:
+    username: "User name: "
+    name: "Full name for the log: "
+    role: "Role ({roles}): "
+    password: "Password, at least {count} characters: "
+    again: "The same password again: "
+    bad_password: "The passwords differ, or the password is shorter than {count} characters."
+    bad_entry: "That does not work. Fill in everything, use one of the roles, and do not use | or ; in a name."
+    done: "Add this line to .env, or to the Secrets box of the hosted app. For more reviewers, put all entries between the quotes and separate them with a semicolon."
 casefile:
   title: "Case file: {name}"
   no_name: candidate without a name

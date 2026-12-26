@@ -27,6 +27,7 @@ class Settings:
     save_data: bool
     knowledge_dir: Path
     index_dir: Path
+    reviewers: str = ""  # the reviewer accounts, with scrambled passwords
 
 
 def load_settings() -> Settings:
@@ -44,4 +45,5 @@ def load_settings() -> Settings:
         save_data=os.getenv("SAVE_DATA", "no").strip().lower() == "yes",
         knowledge_dir=ROOT / "knowledge_base",
         index_dir=data_dir / "index",
+        reviewers=os.getenv("REVIEWERS", "").strip(),
     )

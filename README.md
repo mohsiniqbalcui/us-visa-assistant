@@ -78,8 +78,24 @@ resume + documents -> claim agent -> proof agent -> second opinion agent -> huma
 - **Second opinion agent** lets the LLM look for mistakes. It can raise a doubt for the reviewer and never changes a mark.
 - **Match scores** are separate for each visa. The combined score is their plain average and stands apart. A score counts
   evidence and is not a chance of approval. Points that need a person's judgement are listed and not scored.
-- **The review log** only grows. Each entry carries a checksum of the one before, so a later change shows. The app does not
-  check who types the reviewer's name, so add a sign-in before real use.
+- **The review log** only grows. Each entry carries a checksum of the one before, so a later change shows. Every
+  decision carries the signed-in reviewer and their role.
+
+### Reviewer sign-in
+
+| Role | Approve a finding | Change a mark | Read the findings and the log |
+|---|---|---|---|
+| Attorney | yes | yes | yes |
+| HR | yes, unless an attorney already decided it | no | yes |
+| Auditor | no | no | yes |
+
+1. Run `.venv/bin/python -m app.services.account_service` and answer the questions. The password is not shown or saved, only a scrambled form of it.
+2. Put the printed `REVIEWERS` line into `.env`, or into the Secrets box of the hosted app, and restart the app.
+3. For more reviewers, put all entries between the quotes and separate them with a semicolon.
+
+Without `REVIEWERS`, the page offers demo accounts, and the log says that nobody checked the identity. As soon as one account exists,
+the demo accounts are gone. Five wrong passwords close an account for five minutes, and 30 minutes without a click end the sign-in.
+The rules are in `app/domain/identity.py`. On the hosted app each visit still has its own case, so reviewers cannot share one yet.
 
 The words and official passages are in `app/resources/criteria.yaml`. The agents are connected in `app/workflows/evidence_graph.py`.
 

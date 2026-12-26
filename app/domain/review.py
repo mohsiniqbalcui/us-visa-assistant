@@ -5,10 +5,11 @@ Plain functions only. The log is a list that only grows. A new decision never ov
 import hashlib
 import json
 
+from app.domain.identity import User, may
+
 ACTIONS = ("checked", "approved", "corrected")
 # A reviewer can also say that a finding is not a real claim. It then counts for nothing.
 CHOICES = ("proven", "weak", "missing", "not_a_claim")
-ROLES = ("attorney", "hr", "other")
 
 
 def fingerprint(event: dict) -> str:
@@ -33,20 +34,24 @@ def log_is_intact(log: list[dict]) -> bool:
     return True
 
 
-def decide(finding: dict, choice: str, reviewer: str, role: str, note: str, when: str, before: str | None = None) -> dict:
-    """One decision. Agreeing with the status is an approval, anything else is a correction and needs a reason.
+def decide(finding: dict, choice: str, user: User | None, note: str, when: str, earlier: dict | None = None) -> dict:
+    """One decision. Agreeing with the app's mark is an approval, anything else is a correction and needs a reason.
 
-    before is the status that counted until now, when somebody already corrected it.
+    earlier is the decision that counted until now. Raises ValueError when the role does not allow the step.
     """
-    if choice not in CHOICES or role not in ROLES:
-        raise ValueError("unknown choice or role")
-    if not reviewer.strip():
-        raise ValueError("reviewer_missing")
+    if choice not in CHOICES:
+        raise ValueError("unknown choice")
     action = "approved" if choice == finding["status"] else "corrected"
+    if not may(user, "approve" if action == "approved" else "correct"):
+        raise ValueError("not_allowed")
+    # Going back to the app's mark would undo an attorney's decision, so only another attorney may do that.
+    if earlier and earlier["role"] == "attorney" and not may(user, "correct"):
+        raise ValueError("attorney_decided")
     if action == "corrected" and not note.strip():
         raise ValueError("note_missing")
-    return {"when": when, "reviewer": reviewer.strip(), "role": role, "action": action, "finding": finding["id"],
-            "criterion": finding["criterion"], "before": before or finding["status"], "after": choice, "note": note.strip()}
+    return {"when": when, "reviewer": user.name, "user": user.username, "identity": "checked" if user.checked else "demo", "role": user.role,
+            "action": action, "finding": finding["id"], "criterion": finding["criterion"],
+            "before": earlier["after"] if earlier else finding["status"], "after": choice, "note": note.strip()}
 
 
 def decisions(log: list[dict]) -> dict[str, dict]:

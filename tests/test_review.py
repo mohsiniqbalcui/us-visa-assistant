@@ -5,9 +5,12 @@ import pytest
 
 from app.database.repository import Repository
 from app.domain import match_score, review
+from app.domain.identity import User
 from app.services import case_service
 from app.services.accuracy_service import check_profile, profiles
 from tests.conftest import ROOT
+
+SAM, KIM = User("sam", "Sam Lee", "attorney"), User("kim", "Kim Roy", "hr")
 
 
 def finding(criterion, status, text="x", number=0):
@@ -62,33 +65,33 @@ def test_a_correction_changes_the_score_and_the_log(case):
     state, repository = case
     judge = next(f for f in state["findings"] if f["criterion"] == "judge")
     before = case_service.scores(state["findings"])
-    case_service.record_decision(repository, "c", judge, "proven", "Sam Lee", "attorney", "I saw the editor's letter.")
+    case_service.record_decision(repository, "c", judge, "proven", SAM, "I saw the editor's letter.")
     log = repository.review_log("c")
     after = case_service.scores(review.reviewed(state["findings"], log))
     assert after["separate"]["eb1a"]["score"] > before["separate"]["eb1a"]["score"]
     assert after["separate"]["eb2_niw"] == before["separate"]["eb2_niw"]
     # A second thought is a new entry. The first one stays.
-    case_service.record_decision(repository, "c", judge, "not_a_claim", "Sam Lee", "attorney", "Wrong person.")
+    case_service.record_decision(repository, "c", judge, "not_a_claim", SAM, "Wrong person.")
     log = repository.review_log("c")
     assert [e["action"] for e in log] == ["checked", "corrected", "corrected"] and log[2]["before"] == "proven"
     assert judge["id"] not in {f["id"] for f in review.reviewed(state["findings"], log)}
 
 
-def test_a_name_and_a_reason_are_needed(case):
+def test_a_sign_in_and_a_reason_are_needed(case):
     state, repository = case
     first = state["findings"][0]
-    with pytest.raises(ValueError, match="reviewer_missing"):
-        case_service.record_decision(repository, "c", first, first["status"], " ", "hr", "")
+    with pytest.raises(ValueError, match="not_allowed"):
+        case_service.record_decision(repository, "c", first, first["status"], None, "")
     with pytest.raises(ValueError, match="note_missing"):
-        case_service.record_decision(repository, "c", first, "missing", "Sam", "hr", "")
-    case_service.record_decision(repository, "c", first, first["status"], "Sam", "hr", "")
+        case_service.record_decision(repository, "c", first, "missing", SAM, "")
+    case_service.record_decision(repository, "c", first, first["status"], KIM, "")
     assert repository.review_log("c")[-1]["action"] == "approved" and review.progress(state["findings"], repository.review_log("c"))[0] == 1
 
 
 def test_a_changed_log_is_noticed(case):
     state, repository = case
     for f in state["findings"][:3]:
-        case_service.record_decision(repository, "c", f, f["status"], "Sam", "hr", "")
+        case_service.record_decision(repository, "c", f, f["status"], KIM, "")
     log = repository.review_log("c")
     assert review.log_is_intact(log)
     changed = copy.deepcopy(log)
@@ -103,5 +106,5 @@ def test_the_case_file_says_draft_until_everything_is_reviewed(case):
     write = lambda: case_service.make_case_file(state, repository.review_log("c"), ROOT / "knowledge_base")  # noqa: E731
     assert "Draft. 0 of" in write() and "Combined match score" in write() and "not a chance of approval" in write()
     for f in state["findings"]:
-        case_service.record_decision(repository, "c", f, f["status"], "Sam Lee", "attorney", "")
+        case_service.record_decision(repository, "c", f, f["status"], SAM, "")
     assert "Reviewed. All" in write() and "Sam Lee (Attorney) approved" in write()
