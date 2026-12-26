@@ -18,6 +18,10 @@ nav:
   review: Reviewer
   accuracy: Accuracy test
   red_team: Red team
+  learning: Learning
+  learn_idea: The idea
+  learn_problem: The problem it solves
+  learn_use: How to use the app
 levels:
   strong: Strong evidence
   partial: Developing evidence
@@ -69,6 +73,89 @@ home:
   delete_visit: Your answers, results and documents are kept only for this visit. They are forgotten when you close or reload the page.
   delete_confirm: I want to delete my answers and results. This cannot be undone.
   delete_button: Delete everything
+# ---------- Learning: three pages for new users ----------
+learning:
+  open: "Open {page}"
+  next: "Next: {page}"
+  idea:
+    title: The idea
+    intro: This app helps skilled professionals see how strong their US visa profile is today, and what to do next. It covers the EB-2 NIW green card in detail and has checklists for O-1, EB-1, EB-2, EB-3, H-1B and L-1.
+    points:
+      - title: See your strong points
+        text: Answer questions and add documents. The app shows what is strong, what is still developing and what is missing.
+      - title: File now or build first
+        text: You see whether to start preparing with an attorney or to build your profile first, with a plan of up to 18 months.
+      - title: Official rules only
+        text: Fixed rules set every result. The AI only reads and explains, and it has to name an official source.
+    who_title: Who it is for
+    who:
+      - title: Applicants
+        text: You want to know where you stand before you spend time and money on a petition.
+      - title: Employers and law firms
+        text: You check a candidate's file and want to see which claims have proof behind them.
+    promise: The app gives information, not legal advice. It never promises or predicts an approval.
+  problem:
+    title: The problem it solves
+    intro: It is hard to tell how strong a visa profile is before an officer reads it. Some people file too early, and others wait for no reason.
+    problem: The problem
+    answer: What the app does
+    pairs:
+      - problem: "**The rules are hard to read.** They are spread over long official pages."
+        answer: It asks simple questions and shows the official text next to each result.
+      - problem: "**People file too early.** A weak petition can cost months, fees and a refusal."
+        answer: It shows the gaps before you file, with a dated plan to close them.
+      - problem: "**A resume is not proof.** Claims without documents often go unnoticed until an officer asks."
+        answer: It compares each claim with your documents and marks it as proven, weak or missing.
+      - problem: "**General AI tools can invent rules** and sound sure about them."
+        answer: Fixed rules decide. The AI cannot change a result.
+      - problem: "**Private details can leak** when documents are pasted into an AI tool."
+        answer: It hides contact details, birth dates and ID numbers before the AI reads anything, and it asks you first.
+    limits_title: What it cannot do
+    limits:
+      - It cannot say how an officer will decide.
+      - It cannot tell whether a document is genuine.
+      - It does not replace a US immigration attorney.
+  use:
+    title: How to use the app
+    intro: Choose who you are and follow the steps from top to bottom.
+    applicants:
+      - title: Answer the questions
+        text: Choose what is true today. It is fine to have weak points, because the plan is built from them.
+        page: profile
+      - title: Add your resume and proof
+        text: Add your resume first, then degrees, letters, articles or contracts. Tick what each document proves.
+        page: documents
+      - title: Run the assessment
+        text: You see the level of each required part, your strong points and what is missing.
+        page: assessment
+      - title: Follow the plan
+        text: Start with the first period. Run the assessment again when something has changed.
+        page: plan
+      - title: Not sure about EB-2 NIW?
+        text: Compare the other visa types and go through the checklist of the one that fits you.
+        page: visas
+    reviewers:
+      - title: Check the evidence
+        text: Add the candidate's resume and documents, or load a made-up candidate to try it first.
+        page: evidence
+      - title: Compare the visas
+        text: See a separate match score for EB-2 NIW, EB-1A and O-1A. A score shows how much evidence is there, not the chance of approval.
+        page: comparison
+      - title: Review each finding
+        text: A person approves or corrects each mark. Every decision goes into a log that you can download.
+        page: review
+    labels_title: What the labels mean
+    labels:
+      strong: This part looks good, and documents support it.
+      partial: There is something to build on, but it is not enough yet.
+      weak: This part needs work before you file.
+      proven: A document supports the claim.
+      weak_claim: A document exists, but it does not fully support the claim.
+      missing: No document supports the claim.
+    data_title: What happens to your data
+    data_saved: Your answers and results are saved only on this computer. Documents are forgotten when you close or reload the page.
+    data_visit: Everything is forgotten when you close or reload the page, so download your report before you leave. This is a public test app, so use made-up details.
+    data_ai: Nothing is sent to a hosted AI service unless you tick the agreement in the menu on the left.
 consent:
   label: "I agree to send text to {name}"
   help: "The AI features send your answers, the description of your work and document text to Groq, a hosted service. Your contact details, address, birth date and ID numbers are replaced with markers first. Your name, employers, schools and job details are not. Open Your documents to see the exact text. Without your agreement nothing is sent."

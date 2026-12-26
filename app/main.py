@@ -2,7 +2,7 @@
 import streamlit as st
 
 from app.resources import text
-from app.ui import accuracy, assessment, ask, common, comparison, dashboard, documents, evidence, plan, profile, red_team, review, visas
+from app.ui import accuracy, assessment, ask, common, comparison, dashboard, documents, evidence, learning, plan, profile, red_team, review, visas
 
 
 def main() -> None:
@@ -26,10 +26,17 @@ def main() -> None:
         st.Page(accuracy.show, title=text("nav.accuracy"), icon=":material/speed:", url_path="accuracy"),
         st.Page(red_team.show, title=text("nav.red_team"), icon=":material/security:", url_path="red-team"),
     ]
+    # Three short pages that explain the app to new users.
+    learning_pages = [
+        st.Page(learning.idea, title=text("nav.learn_idea"), icon=":material/lightbulb:", url_path="idea"),
+        st.Page(learning.problem, title=text("nav.learn_problem"), icon=":material/help:", url_path="problem"),
+        st.Page(learning.use, title=text("nav.learn_use"), icon=":material/school:", url_path="how-to-use"),
+    ]
     # Pages link to each other through this list.
     st.session_state.pages = dict(zip(("home", "profile", "documents", "assessment", "plan", "visas", "ask",
-                                       "evidence", "comparison", "review", "accuracy", "red_team"), pages + case_pages))
-    chosen = st.navigation({text("nav.applicants"): pages, text("nav.reviewers"): case_pages})
+                                       "evidence", "comparison", "review", "accuracy", "red_team",
+                                       "learn_idea", "learn_problem", "learn_use"), pages + case_pages + learning_pages))
+    chosen = st.navigation({text("nav.learning"): learning_pages, text("nav.applicants"): pages, text("nav.reviewers"): case_pages})
     common.consent_box()
     chosen.run()
     st.divider()
