@@ -10,6 +10,9 @@ Shows applicants their strong points, what is missing, and whether to prepare a 
 - **EB-2 NIW** has the full check: questions, documents, assessment and a dated plan.
 - **EB-1A, EB-1B, EB-1C, EB-2 with a job offer, EB-3, O-1, H-1B and L-1** have facts, an official checklist, the next steps and a download.
 
+- **For employers and law firms:** an evidence check of a candidate's file, a match score for three visas, a screen for the
+  human reviewer and an accuracy test. Try it with one of the 20 made-up candidates.
+
 It is information, not legal advice, and it never predicts a decision.
 
 ## Run it on your Mac
@@ -63,6 +66,28 @@ answers -> intake -> documents -> eligibility -> evidence -> research -> prongs 
 
 To run the model on your own computer instead, set `LLM_PROVIDER=huggingface` in `.env`. It is slower and less accurate.
 
+## Case review for employers and law firms
+
+```
+resume + documents -> claim agent -> proof agent -> second opinion agent -> human reviewer -> case file
+```
+
+- **Claim agent** reads the claims with fixed rules. The LLM may add claims, but only with a quote that is really in the resume.
+- **Proof agent** compares each claim with the documents, without any AI. "Proven" needs a document from somebody else that
+  names the candidate, has the same numbers and years, and has the kind of proof the rule asks for.
+- **Second opinion agent** lets the LLM look for mistakes. It can raise a doubt for the reviewer and never changes a mark.
+- **Match scores** are separate for each visa. The combined score is their plain average and stands apart. A score counts
+  evidence and is not a chance of approval. Points that need a person's judgement are listed and not scored.
+- **The review log** only grows. Each entry carries a checksum of the one before, so a later change shows. The app does not
+  check who types the reviewer's name, so add a sign-in before real use.
+
+The words and official passages are in `app/resources/criteria.yaml`. The agents are connected in `app/workflows/evidence_graph.py`.
+
+Run the accuracy test with `.venv/bin/python -m app.services.accuracy_service`. The candidates are in
+`evaluation/test_profiles.yaml`. On the first run on the 10 candidates kept aside, 46 of 49 marks were right and 2 findings
+were wrongly marked as proven. After two general fixes it is 48 of 49 and 1. The same author wrote the candidates and the
+rules, so expect more mistakes with real files.
+
 ## Visa types
 
 - `app/resources/visas.yaml` holds every visa type with its facts, checklist and Visa Bulletin dates. To add one, add an entry
@@ -88,14 +113,15 @@ when it is approved. These branches keep each version as it was:
 | `app/agents`, `app/workflows` | The agents and the LangGraph workflow | `commonMain` use cases |
 | `app/rag`, `app/llm`, `app/database`, `app/services` | Search, models, storage, files and the report | data layer |
 | `app/ui` | Streamlit screens | the UI for each platform |
-| `app/resources` | `strings.yaml`, `questionnaire.yaml`, `visas.yaml`, `colors.yaml` | `strings.xml`, `colors.xml` |
+| `app/resources` | `strings.yaml`, `questionnaire.yaml`, `visas.yaml`, `criteria.yaml`, `colors.yaml` | `strings.xml`, `colors.xml` |
 | `app/prompts` | Instructions for the LLM | resources |
+| `evaluation` | Made-up candidates with the right answers | test resources |
 | `knowledge_base` | Official sources with their origin | resources |
 | `tests` | Run with `.venv/bin/python -m pytest` | `commonTest` |
 
 ## What is a guess
 
-The point cut-offs, the "half of the strong points need a document" rule, the similarity limit for resume matches and the
+The points behind the match scores, the point cut-offs, the "half of the strong points need a document" rule, the similarity limit for resume matches and the
 3 to 18 month periods are our own guesses, not USCIS rules. Have an immigration attorney review them before other people rely on the app.
 
 ## Keep it up to date

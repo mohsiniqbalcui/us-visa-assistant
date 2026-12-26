@@ -4,6 +4,9 @@ from typing import Literal
 from pydantic import BaseModel
 
 ClaimId = Literal["eb2", "specific", "reach", "proof", "fit", "record", "plan", "progress", "interest", "letters", "waiver"]
+# The claims an AI may read from a resume. A test checks that they match resources/criteria.yaml.
+CriterionId = Literal["advanced", "bachelor", "experience", "awards", "members", "press", "judge", "contributions", "articles",
+                      "leading", "salary", "exhibitions", "commercial", "interest", "waiver"]
 AreaId = Literal["eb2", "p1", "p2", "p3"]
 
 
@@ -40,3 +43,25 @@ class GroundedAnswer(BaseModel):
     covered: bool
     answer: str
     citations: list[str]
+
+
+class ResumeClaim(BaseModel):
+    """One claim in a resume, in the exact words of the resume."""
+    criterion: CriterionId
+    quote: str
+
+
+class ResumeClaims(BaseModel):
+    """What the claim agent returns."""
+    claims: list[ResumeClaim]
+
+
+class Doubt(BaseModel):
+    """A finding that the checking agent does not agree with."""
+    finding: str
+    reason: str
+
+
+class Doubts(BaseModel):
+    """What the checking agent returns. It can only raise doubts and never change a status."""
+    doubts: list[Doubt]

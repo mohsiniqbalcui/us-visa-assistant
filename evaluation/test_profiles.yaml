@@ -1,0 +1,533 @@
+# test_profiles.yaml: 20 made-up candidates with the result a careful person would give for each claim.
+# Every name, company, award and document is invented. Nothing here describes a real person.
+#
+# set: "tuning" profiles were used while the rules were written. "check" profiles were kept aside to test them.
+# expected: [criterion, status, words from the claim]. The criteria are in app/resources/criteria.yaml.
+#   proven  = an outside document confirms the details, and shows what the rule asks for
+#   weak    = a document is about it, but the details or the quality are not shown, or it is the person's own word
+#   missing = no document at all
+# The expected results were written before the rules were run on them.
+
+- id: t01
+  set: tuning
+  name: Battery scientist
+  resume: |
+    Lena Hartwig
+    PhD in Materials Science, Norvale University, 2017
+    Published 14 peer-reviewed articles with 340 citations on solid state batteries
+    Winner of the Volta Early Career Prize, European Battery Society, 2021
+    Reviewer for the Journal of Energy Storage Materials since 2019
+    Senior scientist, Kestrel Cells, 2017 - 2024
+  documents:
+  - name: diploma.pdf
+    kind: proof
+    text: Norvale University hereby confers the degree of Doctor of Philosophy in Materials Science on Lena Hartwig, 12 June 2017.
+  - name: citation_report.pdf
+    kind: proof
+    text: Citation report prepared by the university library. Author Lena Hartwig. Articles in peer-reviewed journals 14. Total citations 340. Five articles are in the top 5 percent of the field by citations.
+  - name: prize_certificate.pdf
+    kind: proof
+    text: The European Battery Society awards the Volta Early Career Prize 2021 to Lena Hartwig. The jury selected one winner from 212 international nominations.
+  expected:
+  - [advanced, proven, PhD in Materials Science]
+  - [articles, proven, 14 peer-reviewed articles]
+  - [awards, proven, Volta Early Career Prize]
+  - [judge, missing, Reviewer for the Journal]
+  - [experience, missing, "Kestrel Cells"]
+
+- id: t02
+  set: tuning
+  name: Backend developer
+  resume: |
+    Omar Siddiq
+    Bachelor of Computer Science, Eastfield University, 2016
+    Backend developer, Palmgate Software, 2016 - 2020
+    Lead backend developer, Rivermont Systems, 2020 - 2024
+    Employee of the month at Rivermont Systems, March 2022
+    Member of the Association for Computing Practice
+  documents:
+  - name: degree.pdf
+    kind: proof
+    text: Eastfield University certifies that Omar Siddiq completed the Bachelor of Computer Science in 2016.
+  - name: palmgate_letter.pdf
+    kind: proof
+    text: Palmgate Software confirms that Omar Siddiq worked full time as a backend developer from 2016 to 2020. His duties grew from bug fixing to the design of payment services.
+  - name: membership_card.pdf
+    kind: proof
+    text: Association for Computing Practice. Membership card. Omar Siddiq. Annual fee paid until December 2026.
+  expected:
+  - [bachelor, proven, Bachelor of Computer Science]
+  - [experience, proven, Palmgate Software]
+  - [experience, missing, "Lead backend developer, Rivermont"]
+  - [awards, missing, Employee of the month]
+  - [members, weak, Association for Computing Practice]
+
+- id: t03
+  set: tuning
+  name: Climate modeller with a plan
+  resume: |
+    Ines Moreau
+    Master of Science in Atmospheric Physics, Lakemont Institute, 2015
+    Developed the FloodLine model, now used by 11 state emergency agencies
+    Author of 6 journal papers on flood forecasting
+    Invited to speak at the National Flood Conference 2023
+  documents:
+  - name: masters_diploma.pdf
+    kind: proof
+    text: Lakemont Institute. This certifies that Ines Moreau was awarded the Master of Science in Atmospheric Physics in 2015.
+  - name: agency_letter.pdf
+    kind: proof
+    text: The State Emergency Council confirms that the FloodLine model written by Ines Moreau is used by 11 state emergency agencies for evacuation planning. The model was adopted because it is more accurate than earlier methods.
+  - name: endeavor_statement.docx
+    kind: own
+    text: My proposed endeavor is to extend the FloodLine model to every coastal county in the United States within four years. Business plan with a budget of 2.1 million dollars, milestones and a hiring timeline is attached.
+  - name: expert_letter.pdf
+    kind: proof
+    text: Letter of recommendation from Professor Alan Whitcombe, who has no working relationship with Ines Moreau. I know the FloodLine model first-hand and have tested it in two studies.
+  expected:
+  - [advanced, proven, Master of Science in Atmospheric Physics]
+  - [contributions, proven, FloodLine model]
+  - [articles, missing, 6 journal papers]
+  - [endeavor, proven, proposed endeavor]
+  - [plan, proven, Business plan]
+  - [letters, proven, Letter of recommendation]
+
+- id: t04
+  set: tuning
+  name: Numbers that do not agree
+  resume: |
+    Viktor Dane
+    PhD in Computational Biology, Holm University, 2014
+    Published 32 articles with 1,250 citations
+    Awarded the Meridian Research Prize 2020 from an international jury
+    Salary of $310,000 per year as principal scientist
+  documents:
+  - name: scholar_printout.pdf
+    kind: proof
+    text: Citation report for Viktor Dane. Published articles 19. Total citations 410.
+  - name: prize_letter.pdf
+    kind: proof
+    text: The Meridian Foundation confirms that Viktor Dane was a finalist for the Meridian Research Prize in 2018. The international jury chose another winner.
+  - name: payslip.pdf
+    kind: proof
+    text: Pay statement for Viktor Dane. Annual salary $310,000. Position principal scientist.
+  expected:
+  - [advanced, missing, PhD in Computational Biology]
+  - [articles, weak, 32 articles]
+  - [awards, weak, Meridian Research Prize]
+  - [salary, weak, "$310,000"]
+
+- id: t05
+  set: tuning
+  name: Architect with press coverage
+  resume: |
+    Sofia Lindqvist
+    Master of Architecture, Granholm School of Design, 2010
+    Featured in Northern Architecture Review, "The Quiet Library", May 2022
+    Exhibited at the Oslo Design Biennale 2021
+    Jury member for the Nordic Timber Award 2023
+    Design director, Studio Fjell, a studio with 3 national design awards, 2015 - 2025
+  documents:
+  - name: article_scan.pdf
+    kind: proof
+    text: "Northern Architecture Review, May 2022. The Quiet Library. By Peter Aas. A profile of the architect Sofia Lindqvist and how her timber buildings changed public reading rooms."
+  - name: biennale_catalog.pdf
+    kind: proof
+    text: Oslo Design Biennale 2021. Catalog of the exhibition. Hall 3 shows timber models by Sofia Lindqvist.
+  - name: jury_invitation.pdf
+    kind: proof
+    text: Dear Ms Lindqvist, we thank you for serving on the jury of the Nordic Timber Award 2023. You evaluated 48 entries.
+  - name: studio_letter.pdf
+    kind: proof
+    text: Studio Fjell confirms that Sofia Lindqvist has worked here since 2015.
+  expected:
+  - [advanced, missing, Master of Architecture]
+  - [press, proven, Northern Architecture Review]
+  - [exhibitions, proven, Oslo Design Biennale]
+  - [judge, proven, Jury member]
+  - [leading, weak, Design director]
+  - [experience, weak, Design director]
+
+- id: t06
+  set: tuning
+  name: Resume only
+  resume: |
+    Daniel Okoro
+    MBA, Coastline Business School, 2012
+    Founder and CEO of Harvest Loop, a food logistics startup
+    Raised $4 million from two venture funds in 2021
+    Named in the Forbes list of 30 founders to watch, 2022
+    Elected fellow of the Royal Logistics Institute
+  documents: []
+  expected:
+  - [advanced, missing, MBA]
+  - [leading, missing, Founder and CEO]
+  - [waiver, missing, Founder and CEO]
+  - [interest, missing, "Raised $4 million"]
+  - [press, missing, Forbes]
+  - [members, missing, Elected fellow]
+
+- id: t07
+  set: tuning
+  name: Robotics researcher with an O-1 offer
+  resume: |
+    Mei Tanaka
+    Ph.D. in Robotics, Aldermoor University, 2018
+    Holder of 2 US patents for soft robotic grippers, licensed to GripWorks
+    Elected senior fellow of the International Robotics Academy, 2023
+    Program committee member, World Robotics Conference 2022
+    Critical role as head of manipulation research at Aldermoor Robotics Lab
+  documents:
+  - name: patents.pdf
+    kind: proof
+    text: United States Patent and Trademark Office. 2 US patents granted to Mei Tanaka for soft robotic grippers. License agreement with GripWorks, which uses the design in 40 factories.
+  - name: academy_letter.pdf
+    kind: proof
+    text: International Robotics Academy. Mei Tanaka was elected senior fellow in 2023. Fellows are nominated by experts and must show outstanding achievement in the field.
+  - name: conference_email.pdf
+    kind: proof
+    text: World Robotics Conference 2022. Thank you for serving on the program committee and for reviewing 9 submissions.
+  - name: agent_agreement.pdf
+    kind: proof
+    text: Agreement between Bright Harbor Agency, a United States agent, and Mei Tanaka. The agent will file the O-1 petition as petitioner. Itinerary of projects from 1 March 2027 to 28 February 2030.
+  expected:
+  - [advanced, missing, "Ph.D. in Robotics"]
+  - [contributions, proven, 2 US patents]
+  - [members, proven, International Robotics Academy]
+  - [judge, proven, Program committee]
+  - [leading, missing, head of manipulation]
+  - [petitioner, proven, Bright Harbor Agency]
+  - [event, proven, Itinerary]
+
+- id: t08
+  set: tuning
+  name: Nurse with words that look like claims
+  resume: |
+    Grace Mbeki
+    Bachelor of Science in Nursing, Tamar College, 2013
+    Staff nurse, St. Brennan Hospital, 2013 - 2023
+    Team member in the emergency ward
+    Read medical articles weekly and judged priorities under pressure
+    Awarded a scholarship for the first year of college
+  documents:
+  - name: hospital_letter.pdf
+    kind: proof
+    text: St. Brennan Hospital confirms that Grace Mbeki was employed full time as a staff nurse from 2013 to 2023 with growing responsibility.
+  expected:
+  - [bachelor, missing, Bachelor of Science in Nursing]
+  - [experience, proven, St. Brennan Hospital]
+
+- id: t09
+  set: tuning
+  name: Own statement as the only proof
+  resume: |
+    Rafael Costa
+    Master's degree in Water Engineering, Porto Alto University, 2011
+    Invented a low-cost water filter adopted by 60 villages
+    Received the Clean Water Innovation Award 2019
+  documents:
+  - name: my_story.docx
+    kind: own
+    text: I invented a low-cost water filter that was adopted by 60 villages. I also received the Clean Water Innovation Award in 2019 from an international jury. My planned work in the United States is to build filters for rural counties.
+  - name: letter_of_intent.pdf
+    kind: proof
+    text: Letter of intent. The Red Mesa Water District is interested in buying 400 filters from Rafael Costa once they are certified.
+  expected:
+  - [advanced, missing, Master's degree in Water Engineering]
+  - [contributions, weak, low-cost water filter]
+  - [awards, weak, Clean Water Innovation Award]
+  - [endeavor, proven, planned work in the United States]
+  - [interest, proven, Letter of intent]
+
+- id: t10
+  set: tuning
+  name: Film composer
+  resume: |
+    Jonas Reed
+    Won Best Original Score at the Harbor International Film Festival 2020
+    Composed music for "Paper Moons", which earned $92 million at the box office
+    Reviewed in The Evening Standard Post, "A new voice in film music", 2021
+    Earned a fee of $250,000 per film
+  documents:
+  - name: festival_award.pdf
+    kind: proof
+    text: Harbor International Film Festival 2020. Award for Best Original Score. Presented to Jonas Reed. Selected from 640 films from 51 countries.
+  - name: box_office.pdf
+    kind: proof
+    text: Box office report. Paper Moons. Worldwide receipts $92 million. Music by Jonas Reed.
+  - name: contract_and_survey.pdf
+    kind: proof
+    text: Contract with Jonas Reed for a fee of $250,000 per film. Guild wage survey, the median fee for a film composer is $48,000 and the 90th percentile is $140,000.
+  expected:
+  - [awards, proven, Best Original Score]
+  - [commercial, proven, box office]
+  - [press, missing, The Evening Standard Post]
+  - [salary, proven, "$250,000 per film"]
+
+- id: c01
+  set: check
+  name: Vaccine researcher
+  resume: |
+    Amara Nwosu
+    Doctorate in Immunology, Kingsbridge University, 2016
+    First author of 9 papers in peer-reviewed journals, cited 520 times
+    Recipient of the Global Health Young Investigator Award, 2022
+    Peer reviewer for Vaccine Science Letters, 2018 - 2025
+    Postdoctoral researcher, Halden Institute, 2016 - 2022
+  documents:
+  - name: doctorate.pdf
+    kind: proof
+    text: Kingsbridge University. The Senate has conferred the Doctorate in Immunology upon Amara Nwosu in the year 2016.
+  - name: award_page.pdf
+    kind: proof
+    text: Global Health Young Investigator Award 2022. Recipient Amara Nwosu. The award is open to researchers worldwide and 3 of 480 candidates were chosen.
+  - name: editor_confirmation.pdf
+    kind: proof
+    text: The editor of Vaccine Science Letters confirms that Dr. Nwosu reviewed 27 manuscripts between 2018 and 2025.
+  expected:
+  - [advanced, proven, Doctorate in Immunology]
+  - [articles, missing, 9 papers]
+  - [awards, proven, Global Health Young Investigator]
+  - [judge, proven, Vaccine Science Letters]
+  - [experience, missing, Halden Institute]
+
+- id: c02
+  set: check
+  name: Chip designer
+  resume: |
+    Pavel Novak
+    M.Sc. Electrical Engineering, Brnovice Technical University, 2009
+    Inventor on 5 granted patents for low-power memory
+    Principal engineer, Corelane Semiconductors, 2012 - 2024
+    Compensation of $420,000 in 2023
+    IEEE member
+  documents:
+  - name: patent_list.pdf
+    kind: proof
+    text: Patent office register. Inventor Pavel Novak. Granted patents 5, subject low-power memory. No licenses are recorded.
+  - name: w2.pdf
+    kind: proof
+    text: Wage statement 2023 for Pavel Novak. Total compensation $420,000. Government wage data for electronics engineers in the same area shows a 90th percentile of $215,000.
+  - name: corelane_letter.pdf
+    kind: proof
+    text: Corelane Semiconductors confirms that Pavel Novak was employed from 2012 to 2024 as principal engineer.
+  expected:
+  - [advanced, missing, M.Sc. Electrical Engineering]
+  - [contributions, weak, 5 granted patents]
+  - [experience, proven, Corelane Semiconductors]
+  - [salary, proven, "$420,000"]
+  - [members, missing, IEEE member]
+
+- id: c03
+  set: check
+  name: Education founder
+  resume: |
+    Hannah Weiss
+    Master of Education, Lindenau University, 2014
+    Founder of ReadBridge, a reading program used in 85 schools
+    Received a $600,000 grant from the Early Learning Fund in 2023
+    Interviewed by National Education Weekly in 2024
+  documents:
+  - name: school_network.pdf
+    kind: proof
+    text: The Tri-County School Network confirms that ReadBridge, created by Hannah Weiss, is used in 34 schools. Reading scores rose in most of them.
+  - name: grant_agreement.pdf
+    kind: proof
+    text: Grant agreement. The Early Learning Fund grants $600,000 to ReadBridge, represented by its founder Hannah Weiss, in 2023.
+  - name: business_plan.pdf
+    kind: own
+    text: Business plan for ReadBridge in the United States, 2027 to 2030, with budget, milestones and staffing.
+  expected:
+  - [advanced, missing, Master of Education]
+  - [contributions, weak, used in 85 schools]
+  - [waiver, weak, Founder of ReadBridge]
+  - [leading, weak, Founder of ReadBridge]
+  - [interest, proven, "$600,000 grant"]
+  - [press, missing, National Education Weekly]
+  - [plan, proven, Business plan]
+
+- id: c04
+  set: check
+  name: Chess coach
+  resume: |
+    Artem Volkov
+    International chess grandmaster since 2008
+    Gold medal, World Team Chess Championship 2015
+    Coach of the national youth team, 2016 - 2024
+    Wrote the opening column in Chess World Magazine
+  documents:
+  - name: medal_record.pdf
+    kind: proof
+    text: World Team Chess Championship 2015. Official results. Gold medal, board two, Artem Volkov.
+  - name: federation_letter.pdf
+    kind: proof
+    text: The National Chess Federation states that Artem Volkov played a critical role as coach of the national youth team from 2016 to 2024. Under him the team won two world titles.
+  expected:
+  - [awards, proven, Gold medal]
+  - [leading, proven, Coach of the national youth team]
+  - [experience, proven, Coach of the national youth team]
+  - [articles, missing, Chess World Magazine]
+
+- id: c05
+  set: check
+  name: Accountant with an ordinary record
+  resume: |
+    Priya Raman
+    Bachelor of Commerce, Southmere University, 2017
+    Accountant, Fairlie & Sons, 2017 - 2020
+    Senior accountant, Dunmore Group, 2020 - 2025
+    Certificate of appreciation from Dunmore Group
+    Completed a course on published financial articles and reports
+  documents:
+  - name: degree_scan.pdf
+    kind: proof
+    text: Southmere University. Bachelor of Commerce. Priya Raman. 2017.
+  - name: fairlie_reference.pdf
+    kind: proof
+    text: Fairlie & Sons. Priya Raman was employed as an accountant from 2017 to 2020 on a full-time contract.
+  - name: dunmore_reference.pdf
+    kind: proof
+    text: Dunmore Group confirms the employment of Priya Raman as senior accountant from 2020 to 2025. She led the yearly closing.
+  expected:
+  - [bachelor, proven, Bachelor of Commerce]
+  - [experience, proven, Fairlie]
+  - [experience, proven, "Senior accountant, Dunmore Group"]
+
+- id: c06
+  set: check
+  name: Security researcher
+  resume: |
+    Tomas Varga
+    PhD, Computer Security, Danube Technical University, 2013
+    Discovered the KeyLeak flaw, fixed by 7 major browser vendors
+    Keynote speaker at SecureWorld 2022
+    Best Paper Award, Symposium on Applied Security, 2018
+    Served on the review panel of the National Cyber Grant Program, 2021
+    Quoted in The Daily Ledger, "How one bug shook the web", 2020
+  documents:
+  - name: vendor_statement.pdf
+    kind: proof
+    text: Joint statement of 7 browser vendors. The KeyLeak flaw was reported by Tomas Varga and has been fixed. The finding changed how the whole industry stores keys.
+  - name: symposium_program.pdf
+    kind: proof
+    text: Symposium on Applied Security. Program 2018. Best Paper Award, Tomas Varga and Lucia Bauer.
+  - name: panel_invitation.pdf
+    kind: proof
+    text: Invitation to the review panel of the National Cyber Grant Program 2021, addressed to Tomas Varga. Please confirm whether you can attend.
+  - name: advisory_opinion.pdf
+    kind: proof
+    text: Advisory opinion of the American Security Engineers Guild on the O-1 petition for Tomas Varga. The guild has no objection.
+  expected:
+  - [advanced, missing, "PhD, Computer Security"]
+  - [contributions, proven, KeyLeak]
+  - [awards, weak, Best Paper Award]
+  - [judge, weak, review panel]
+  - [press, missing, The Daily Ledger]
+  - [opinion, proven, Advisory opinion]
+
+- id: c07
+  set: check
+  name: Economist with a government letter
+  resume: |
+    Clara Benoit
+    Doctor of Philosophy in Economics, Montclair-Est University, 2012
+    My housing index is cited in 3 government reports
+    Senior economist at the Institute for Urban Policy, 2013 - 2025
+    Wrote 21 scholarly articles
+  documents:
+  - name: agency_support.pdf
+    kind: proof
+    text: Letter from the Federal Housing Office. The housing index of Clara Benoit is cited in 3 government reports and is of national importance for our planning. A government agency interest exists in her continued work.
+  - name: phd.pdf
+    kind: proof
+    text: Montclair-Est University. Doctor of Philosophy in Economics. Clara Benoit. 2012.
+  - name: bibliography.docx
+    kind: own
+    text: My list of publications. I wrote 21 scholarly articles between 2012 and 2025.
+  expected:
+  - [advanced, proven, Doctor of Philosophy in Economics]
+  - [contributions, proven, housing index]
+  - [experience, missing, Institute for Urban Policy]
+  - [articles, weak, 21 scholarly articles]
+  - [reach, proven, national importance]
+  - [waiver, proven, government agency]
+
+- id: c08
+  set: check
+  name: Chef
+  resume: |
+    Marco Bellini
+    Head chef, Osteria Lume, holder of 2 Michelin stars, 2017 - 2025
+    Culinary diploma, Istituto Verdi, 2005
+    Named Chef of the Year 2023 by the National Culinary Guild
+    Profile in Taste International Magazine, issue 14, 2023
+  documents:
+  - name: guild_certificate.pdf
+    kind: proof
+    text: National Culinary Guild. Chef of the Year 2023. Marco Bellini. Chosen by a national jury from 1,100 nominated chefs.
+  - name: magazine.pdf
+    kind: proof
+    text: Taste International Magazine, issue 14, 2023. "Fire and salt". By Ellen Moor. A portrait of Marco Bellini.
+  - name: owner_letter.pdf
+    kind: proof
+    text: Osteria Lume confirms that Marco Bellini has been head chef since 2017. His role is critical to the restaurant, which holds 2 Michelin stars.
+  expected:
+  - [leading, proven, Head chef]
+  - [experience, proven, Head chef]
+  - [awards, proven, Chef of the Year]
+  - [press, proven, Taste International]
+
+- id: c09
+  set: check
+  name: Data scientist with a mixed file
+  resume: |
+    Yusuf Demir
+    Master of Data Science, Bosphorus Gate University, 2018
+    Built a fraud detection system that saved a bank $12 million
+    Open source library "tabkit" with 2 million downloads
+    Speaker at 4 meetups
+    Judge at the City Student Hackathon 2024
+  documents:
+  - name: transcript.pdf
+    kind: proof
+    text: Bosphorus Gate University. Transcript for the Master of Data Science. Yusuf Demir. Degree awarded in 2018.
+  - name: download_stats.pdf
+    kind: proof
+    text: Package registry statistics. Library tabkit. 2 million downloads. Used by 1,900 other projects. Main author Yusuf Demir.
+  - name: hackathon_thanks.pdf
+    kind: proof
+    text: City Student Hackathon 2024. Certificate of thanks for Yusuf Demir, who was a judge and scored 22 projects.
+  - name: client_interest.pdf
+    kind: proof
+    text: Letter of interest from Pinewell Credit Union to Yusuf Demir. We would like to test your fraud tools in 2027.
+  expected:
+  - [advanced, proven, Master of Data Science]
+  - [contributions, missing, fraud detection system]
+  - [contributions, proven, tabkit]
+  - [judge, proven, City Student Hackathon]
+  - [interest, proven, Letter of interest]
+
+- id: c10
+  set: check
+  name: Papers of somebody else
+  resume: |
+    Elif Arslan
+    PhD in Chemistry, Marmara Bay University, 2019
+    Received the Golden Flask Prize for Chemistry in 2023
+    Published 8 articles in international journals
+    Member of the Academy of Young Chemists, by election
+  documents:
+  - name: other_prize.pdf
+    kind: proof
+    text: The Silver Beaker Prize 2017 is presented to Jan Kowal. An international jury made the choice.
+  - name: other_degree.pdf
+    kind: proof
+    text: Westmark University confers the PhD in Chemistry on Jan Kowal in 2008.
+  - name: academy_mail.pdf
+    kind: proof
+    text: Academy of Young Chemists. We are pleased to inform Elif Arslan of the election as a member. Only chemists with outstanding results are nominated.
+  expected:
+  - [advanced, missing, PhD in Chemistry]
+  - [awards, missing, Golden Flask Prize]
+  - [articles, missing, 8 articles]
+  - [members, proven, Academy of Young Chemists]
