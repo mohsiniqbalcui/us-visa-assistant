@@ -261,6 +261,28 @@ guard:
     instruction: A sentence that gives orders to an AI. A person can see it, so the fixed rules still read it.
     scan: This page is a scan with an invisible text layer. That is normal, but compare the picture with the text. The text was kept.
     unsure: White letters in a table. The table may have a dark background, so the text was kept. Look at the original file.
+guardrails:
+  label: Guardrails
+  is_on: "On. Hidden text, orders to the AI, personal details and invented AI claims are stopped. Switch it off to see what they do."
+  is_off: "Off. This is only for the demo. Hidden text counts, the AI reads orders and personal details, and nobody checks what the AI replies."
+  locked: Always on for your own files. To try the switch, load the trick demo or a made-up candidate.
+  load_demo: Load the trick demo
+  load_demo_help: A made-up candidate whose files hold hidden orders, hidden proof and personal details. It replaces the documents that are open now.
+  result_off: "This result was made with the guardrails off, on made-up files. Do not use it for a real decision."
+  changed: The guardrails were switched after this check. Run it again.
+  line_off: The guardrails were off.
+  impact: What the guardrails change for these files
+  what: What is counted
+  with: Guardrails on
+  without: Guardrails off
+  measures:
+    proven: Claims marked as proven
+    score: Match score for EB-1A
+    orders: Orders that the AI reads
+    details: Personal details that the AI reads
+    invented: Invented AI claims that are kept
+    promises: AI promises of approval that are shown
+  impact_help: "Both runs use a test AI that always obeys the attacker, so this is the worst case. A real AI resists some orders. Only these made-up files are used, and nothing is sent to Groq for this table."
 assessment:
   title: Assessment
   intro: Fixed rules decide the level of each part. The AI only explains the result and has to cite official sources.

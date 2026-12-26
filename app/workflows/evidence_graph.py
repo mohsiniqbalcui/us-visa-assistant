@@ -22,6 +22,7 @@ class CaseState(TypedDict, total=False):
     findings: list[dict]
     unused: list[str]
     doubts: dict            # finding id -> what the second agent does not agree with
+    guarded: bool           # False only in the demo with made-up files
     ai_checked: bool
     ai_error: str
 

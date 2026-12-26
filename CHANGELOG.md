@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+- **Guardrails switch:** on the evidence check, a switch turns the guardrails off and on for made-up candidates. A table shows
+  what changes. Real files are always protected, the result carries a warning, and the review log says when the guardrails were off.
+- **Trick demo:** a made-up candidate whose files hold hidden orders, hidden proof and personal details.
+
 ## 1.4.0
 
 - **Simple and Professional:** a switch at the top of every page. Simple shows the result, the gaps and the next step.

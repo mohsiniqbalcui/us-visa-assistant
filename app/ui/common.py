@@ -12,6 +12,7 @@ from app.llm.private import Hider, PrivateLLM, known_name
 from app.rag.embeddings import make_embedder
 from app.rag.retrieval import GuidanceIndex, ResumeIndex
 from app.resources import color, load, text
+from app.services.case_service import may_switch_off
 
 
 @st.cache_resource
@@ -91,10 +92,20 @@ def next_step(page: str) -> None:
     st.page_link(st.session_state.pages[page], label=text("nav.next", page=text(f"nav.{page}")), icon=":material/arrow_forward:")
 
 
-def allowed_model():
-    """The model, but only if it is local or the person agreed to send text to it. Personal details are hidden from it."""
+def allowed_model(guarded: bool = True):
+    """The model, but only if it is local or the person agreed to send text to it. Personal details are hidden from it.
+
+    Only the evidence check passes guarded=False, and only for made-up files.
+    """
     llm = model()
-    return PrivateLLM(llm, candidate_names()) if llm and (not llm.external or st.session_state.consent) else None
+    if llm is None or (llm.external and not st.session_state.consent):
+        return None
+    return PrivateLLM(llm, candidate_names()) if guarded else llm
+
+
+def guarded() -> bool:
+    """True unless somebody switched the guardrails off and every open file is made up."""
+    return st.session_state.get("guardrails", True) or not may_switch_off(st.session_state.documents)
 
 
 def hider() -> Hider:

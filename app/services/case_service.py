@@ -24,9 +24,22 @@ def paths() -> dict:
             for key, path in load("criteria")["paths"].items()}
 
 
-def check_case(documents: list[dict], llm, on_step: Callable[[str], None] = lambda step: None) -> dict:
-    """Run the agents on the uploaded files and report each finished step."""
-    state = {"resume": "\n".join(d["text"] for d in documents if d["kind"] == "resume"),
+def may_switch_off(documents: list[dict]) -> bool:
+    """The guardrails can only be off when every open file is made up, so a real person's file is always protected."""
+    return bool(documents) and all(d.get("made_up") for d in documents)
+
+
+def check_case(documents: list[dict], llm, on_step: Callable[[str], None] = lambda step: None, guarded: bool = True) -> dict:
+    """Run the agents on the uploaded files and report each finished step.
+
+    guarded=False shows what happens without the guardrails. It is refused as soon as one file is not made up.
+    """
+    if not guarded and not may_switch_off(documents):
+        raise ValueError("real_files")
+    if not guarded:
+        # Read the files like a simple program: hidden text included, and nothing noticed.
+        documents = [{**d, "text": d.get("raw", d["text"]), "alerts": []} for d in documents]
+    state = {"guarded": guarded, "resume": "\n".join(d["text"] for d in documents if d["kind"] == "resume"),
              "documents": [{k: d[k] for k in ("name", "kind", "text")} for d in documents if d["kind"] != "resume"]}
     for update in build_graph(llm, criteria()).stream(dict(state), stream_mode="updates"):
         for step, values in update.items():
@@ -67,7 +80,7 @@ def record_check(repository, case_id: str, state: dict) -> None:
     log = repository.review_log(case_id)
     repository.add_review_event(case_id, review.add_event(log, {"when": now(), "reviewer": "app", "role": "app", "action": "checked",
                                                                 "finding": "", "criterion": "", "before": "", "after": "", "note": "",
-                                                                "counts": counts, "documents": len(state["documents"]),
+                                                                "counts": counts, "guarded": state.get("guarded", True), "documents": len(state["documents"]),
                                                                 "blocked": len(tricks(state.get("alerts", [])))}))
 
 
@@ -103,6 +116,8 @@ def make_case_file(state: dict, log: list[dict], folder: Path) -> str:
         lines += [f"- {visas[v]['short']}, {s['title']}: {s['url']}" for v, s in sources_for(f["criterion"], folder).items()]
         if decision:
             lines.append("- " + log_line(decision))
+    if not state.get("guarded", True):
+        lines += ["", f"> {text('guardrails.result_off')}"]
     if state.get("alerts"):
         lines += ["", f"## {text('guard.title' if tricks(state['alerts']) else 'guard.note_title')}", "",
                   text("guard.help" if tricks(state["alerts"]) else "guard.note_help"), ""]
@@ -119,6 +134,9 @@ def log_line(event: dict) -> str:
     """One log entry in words."""
     if event["action"] == "checked":
         line = text("review.line_checked", when=event["when"], documents=event["documents"], **event["counts"])
+        # Logs from before the switch have no such entry, and the guardrails were always on then.
+        if not event.get("guarded", True):
+            line += " " + text("guardrails.line_off")
         # Logs from before this check have no such number.
         return f"{line} {text('guard.line', count=event['blocked'])}" if event.get("blocked") else line
     line = text(f"review.line_{event['action']}", when=event["when"], reviewer=event["reviewer"], role=text(f"review.roles.{event['role']}"),
