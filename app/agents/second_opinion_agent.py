@@ -4,6 +4,7 @@ It can only raise a doubt for the human reviewer. It never changes a status or a
 """
 from app.agents import prompt
 from app.agents.assessment_agent import breaks_promise_rule
+from app.domain.guard import for_ai
 from app.domain.models import Doubts
 from app.llm.base import LLMError
 from app.services.cv_parser import hide_contact_details
@@ -18,7 +19,7 @@ def run(state: dict, llm, criteria: dict) -> dict:
     if llm is None or state["ai_error"] or not to_check:
         return {"doubts": {}, "ai_checked": False}
     lines = [f"<item id=\"{f['id']}\" status=\"{f['status']}\" about=\"{criteria[f['criterion']]['label']}\">\n"
-             f"<claim>{f['text']}</claim>\n<document>{f['passage'][:MAX_PASSAGE]}</document>\n</item>" for f in to_check]
+             f"<claim>{for_ai(f['text'])}</claim>\n<document>{for_ai(f['passage'])[:MAX_PASSAGE]}</document>\n</item>" for f in to_check]
     try:
         reply = llm.structured(prompt("second_opinion"), hide_contact_details("\n".join(lines)), Doubts)
     except LLMError as error:

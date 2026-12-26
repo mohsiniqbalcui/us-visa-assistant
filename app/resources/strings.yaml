@@ -120,6 +120,22 @@ document_errors:
   wrong_type: This file type does not work here. Use PDF, Word (.docx) or text.
   unreadable: The file could not be opened. Export it again as a PDF and add that.
   no_text: No text was found. If this is a scan, make a searchable PDF first.
+guard:
+  title: A file tried to influence the check
+  help: The text below was kept away from the AI. Text that a person cannot see was also kept away from the fixed rules. Open the original file before you rely on it.
+  show: "What was found: {count}"
+  line: "Hidden text or orders to the AI found: {count}."
+  kinds:
+    same_color: Letters in the color of the background.
+    tiny: Letters that are too small to read.
+    invisible: Letters that are set to invisible.
+    covered: Letters that are covered by something else.
+    off_page: Text outside the page.
+    invisible_letters: A message in characters that no program shows.
+    direction: Characters that turn the reading direction around. The words may look different in the original file.
+    instruction: A sentence that gives orders to an AI. A person can see it, so the fixed rules still read it.
+    scan: This page is a scan with an invisible text layer. That is normal, but compare the picture with the text. The text was kept.
+    unsure: White letters in a table. The table may have a dark background, so the text was kept. Look at the original file.
 assessment:
   title: Assessment
   intro: Fixed rules decide the level of each part. The AI only explains the result and has to cite official sources.

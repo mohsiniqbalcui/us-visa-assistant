@@ -19,7 +19,8 @@ def fingerprint() -> str:
 
 
 def warn_if_changed() -> None:
-    """Say so when the result no longer fits the documents. Every screen of the case review uses this."""
+    """Say so when the result no longer fits the documents or a file tried a trick. Every screen of the case review uses this."""
+    common.show_alerts(st.session_state.case["state"].get("alerts", []))
     if st.session_state.case["fingerprint"] != fingerprint():
         st.warning(text("evidence.changed"))
 

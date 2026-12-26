@@ -1,6 +1,7 @@
 """Answers questions about the rules, using only the official passages that the search found."""
 from app.agents import prompt
 from app.agents.assessment_agent import check
+from app.domain.guard import for_ai
 from app.domain.models import GroundedAnswer
 from app.rag.faiss_store import DEFAULT_VISA
 from app.rag.retrieval import LEGAL
@@ -18,8 +19,8 @@ def answer(question: str, guidance, resume, llm, share_resume: bool, visa: str |
     if llm is None:
         return found
     parts = [f"<source id=\"{c.id}\" title=\"{c.source['short_title']}\" section=\"{c.section}\">{c.text}</source>" for c in hits]
-    parts += [f"<applicant_passage>{hide_contact_details(c.text)}</applicant_passage>" for c in mine]
-    reply = llm.structured(prompt("question"), "\n".join(parts) + f"\n\n<question>{question[:1000]}</question>", GroundedAnswer)
+    parts += [f"<applicant_passage>{for_ai(hide_contact_details(c.text))}</applicant_passage>" for c in mine]
+    reply = llm.structured(prompt("question"), "\n".join(parts) + f"\n\n<question>{for_ai(question)[:1000]}</question>", GroundedAnswer)
     if not reply.covered:
         return {**found, "status": "not_covered"}
     if check(reply.answer, reply.citations, {c.id for c in hits}):

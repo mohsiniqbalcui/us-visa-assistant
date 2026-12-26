@@ -31,6 +31,8 @@ def check_case(documents: list[dict], llm, on_step: Callable[[str], None] = lamb
         for step, values in update.items():
             state.update(values or {})
             on_step(step.removesuffix("_step"))
+    # The reviewer sees which files tried to hide something or to give orders to the AI.
+    state["alerts"] = [{**a, "file": d["name"]} for d in documents for a in d.get("alerts", [])]
     return state
 
 
@@ -64,7 +66,8 @@ def record_check(repository, case_id: str, state: dict) -> None:
     log = repository.review_log(case_id)
     repository.add_review_event(case_id, review.add_event(log, {"when": now(), "reviewer": "app", "role": "app", "action": "checked",
                                                                 "finding": "", "criterion": "", "before": "", "after": "", "note": "",
-                                                                "counts": counts, "documents": len(state["documents"])}))
+                                                                "counts": counts, "documents": len(state["documents"]),
+                                                                "blocked": len(state.get("alerts", []))}))
 
 
 def record_decision(repository, case_id: str, finding: dict, choice: str, reviewer: str, role: str, note: str) -> dict:
@@ -100,6 +103,10 @@ def make_case_file(state: dict, log: list[dict], folder: Path) -> str:
         lines += [f"- {visas[v]['short']}, {s['title']}: {s['url']}" for v, s in sources_for(f["criterion"], folder).items()]
         if decision:
             lines.append("- " + log_line(decision))
+    if state.get("alerts"):
+        lines += ["", f"## {text('guard.title')}", "", text("guard.help"), ""]
+        # A code block keeps the captured text from being read as part of this file.
+        lines += [f"- {a['file']}: {text('guard.kinds.' + a['kind'])} `{a['text'].replace('`', ' ')}`" for a in state["alerts"]]
     lines += ["", f"## {text('comparison.for_a_person')}", ""]
     lines += [f"- {visas[v]['short']}: {point}" for v, s in result["separate"].items() for point in s["for_a_person"]]
     lines += ["", f"## {text('review.log')}", "", text("review.log_ok" if review.log_is_intact(log) else "review.log_broken"), ""]
@@ -110,7 +117,9 @@ def make_case_file(state: dict, log: list[dict], folder: Path) -> str:
 def log_line(event: dict) -> str:
     """One log entry in words."""
     if event["action"] == "checked":
-        return text("review.line_checked", when=event["when"], documents=event["documents"], **event["counts"])
+        line = text("review.line_checked", when=event["when"], documents=event["documents"], **event["counts"])
+        # Logs from before this check have no such number.
+        return f"{line} {text('guard.line', count=event['blocked'])}" if event.get("blocked") else line
     line = text(f"review.line_{event['action']}", when=event["when"], reviewer=event["reviewer"], role=text(f"review.roles.{event['role']}"),
                 criterion=criteria()[event["criterion"]]["label"], before=text(f"evidence.status.{event['before']}").lower(),
                 after=text(f"evidence.status.{event['after']}").lower())

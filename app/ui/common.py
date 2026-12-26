@@ -114,6 +114,17 @@ def evidence_label(status: str) -> str:
     return badge(text(f"evidence.status.{status}"), color(f"evidence.{status}"), color(f"on_evidence.{status}"))
 
 
+def show_alerts(alerts: list[dict]) -> None:
+    """What was hidden in the files or tried to give orders to the AI. The captured text is shown as plain words."""
+    if not alerts:
+        return
+    st.error(f"**{text('guard.title')}.** {text('guard.help')}", icon=":material/gpp_maybe:")
+    with st.expander(text("guard.show", count=len(alerts))):
+        for item in alerts:
+            st.markdown(f"**{safe(item['file'])}.** {text('guard.kinds.' + item['kind'])}")
+            st.markdown("> " + safe(item["text"]))
+
+
 def show_label(level: str) -> None:
     st.markdown(label(level), unsafe_allow_html=True)
 

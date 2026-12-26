@@ -1,5 +1,6 @@
 """NIW Prong Agent: explains the result in plain words. The levels come from the rules, never from the LLM."""
 from app.agents import prompt
+from app.domain.guard import for_ai
 from app.domain.models import Explanations
 from app.domain.rules import AREA_OF
 from app.llm.base import LLMError
@@ -28,10 +29,10 @@ def build_input(state: dict, words: dict) -> str:
                      f"Strong points: {' '.join(good) or 'none'}\nGaps: {' '.join(gaps) or 'none'}")
     # A document marked as self-reported must not be described as proven.
     proof = "\n".join(f"- {e['claim']}: {'document given' if e['files'] else 'only the applicant says so'}"
-                      + (f". Passage: {e['passage'][:300]}" if e["passage"] else "") for e in state["evidence"])
+                      + (f". Passage: {for_ai(e['passage'])[:300]}" if e["passage"] else "") for e in state["evidence"])
     sources = "\n".join(f"<source id=\"{s['id']}\" section=\"{s['section']}\">{s['text']}</source>" for s in state["sources"])
-    text = (f"Occupation: {state.get('occupation') or 'not given'}\n"
-            f"<planned_work>{(state.get('endeavor') or 'not given')[:3000]}</planned_work>\n\n"
+    text = (f"Occupation: {for_ai(state.get('occupation') or 'not given')}\n"
+            f"<planned_work>{for_ai(state.get('endeavor') or 'not given')[:3000]}</planned_work>\n\n"
             + "\n\n".join(lines) + f"\n\nEvidence:\n{hide_contact_details(proof) or 'none'}\n\n{sources}")
     if state["problems"]:
         text += "\n\nYour last answer was turned down for these reasons. Fix them:\n- " + "\n- ".join(state["problems"])

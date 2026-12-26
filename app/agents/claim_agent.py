@@ -1,6 +1,7 @@
 """Claim Agent: reads the claims out of the resume. Fixed rules always run, and the LLM may add what they missed."""
 from app.agents import prompt
 from app.domain.evidence import add_claims, candidate_name, find_claims
+from app.domain.guard import for_ai
 from app.domain.models import ResumeClaims
 from app.llm.base import LLMError
 from app.services.cv_parser import hide_contact_details
@@ -16,7 +17,7 @@ def run(state: dict, llm, criteria: dict) -> dict:
     result = {"name": candidate_name(resume), "claims": claims, "dropped": 0, "ai_error": ""}
     if llm is None:
         return result
-    text = hide_contact_details(resume)[:MAX_CHARACTERS]
+    text = for_ai(hide_contact_details(resume))[:MAX_CHARACTERS]
     names = "\n".join(f"- {key}: {words['label']}" for key, words in criteria.items() if words.get("claim"))
     try:
         reply = llm.structured(prompt("claims").format(criteria=names), f"<resume>\n{text}\n</resume>", ResumeClaims)
