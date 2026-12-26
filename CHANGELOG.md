@@ -6,7 +6,8 @@ Security for the AI agents. Each part has its own branch: `hidden-instruction-pr
 
 - **Hidden instructions:** text that a person cannot see is left out of PDF and Word files, and orders to the AI are kept away from it.
   The reviewer sees what was found, and the log counts it.
-- **Personal details:** the candidate's name, birth date, address, passport and other numbers are replaced with markers before the AI reads anything.
+- **Personal details:** birth date, address, contact details, passport and other numbers are replaced with markers before the AI reads anything.
+  The candidate's name stays readable.
 - **Reviewer sign-in:** attorney, HR and auditor have different rights. Every decision carries the signed-in person.
 - **Red team:** a page that runs 22 attacks live and shows which were blocked.
 
