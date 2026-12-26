@@ -68,6 +68,7 @@ def start_session() -> None:
         st.session_state.resume = ResumeIndex(guidance().embedder)
         st.session_state.result = None
         st.session_state.consent = False
+        st.session_state.case = None
 
 
 def allowed_model():
@@ -97,10 +98,20 @@ def safe(value: str) -> str:
     return value.replace("\n", "  \n")
 
 
+def badge(words: str, background: str, foreground: str) -> str:
+    """A small colored label. Only our own words and colors go into this HTML."""
+    return (f"<span style='background:{background};color:{foreground};"
+            f"padding:2px 10px;border-radius:4px;font-weight:600;white-space:nowrap'>{words}</span>")
+
+
 def label(level: str) -> str:
-    """A colored label for one level. Only our own words and colors go into this HTML."""
-    return (f"<span style='background:{color('status.' + level)};color:{color('on_status.' + level)};"
-            f"padding:2px 10px;border-radius:4px;font-weight:600;white-space:nowrap'>{text('levels.' + level)}</span>")
+    """The label for one level of the EB-2 NIW check."""
+    return badge(text(f"levels.{level}"), color(f"status.{level}"), color(f"on_status.{level}"))
+
+
+def evidence_label(status: str) -> str:
+    """The label for one claim: proven, weak, missing or not a claim."""
+    return badge(text(f"evidence.status.{status}"), color(f"evidence.{status}"), color(f"on_evidence.{status}"))
 
 
 def show_label(level: str) -> None:

@@ -26,13 +26,14 @@ import streamlit as st
 from app.ui import {name}, common
 common.start_session()
 home = st.Page(lambda: None, title="x", url_path="x")
-st.session_state.pages = dict.fromkeys(("home", "profile", "documents", "assessment", "plan", "visas", "ask"), home)
+st.session_state.pages = dict.fromkeys(("home", "profile", "documents", "assessment", "plan", "visas", "ask",
+                                        "evidence", "comparison", "review", "accuracy"), home)
 st.navigation([home])
 {name}.show()
 """
 
 
-def open_screen(name, answers=None, documents=(), result=None):
+def open_screen(name, answers=None, documents=(), result=None, case=None):
     app = AppTest.from_string(SCREEN.format(name=name), default_timeout=30)
     resume = ResumeIndex(WordMatchEmbedder())
     for document in documents:
@@ -42,12 +43,13 @@ def open_screen(name, answers=None, documents=(), result=None):
     app.session_state["resume"] = resume
     app.session_state["result"] = result
     app.session_state["consent"] = False
+    app.session_state["case"] = case
     app.run()
     assert not app.exception, app.exception
     return app
 
 
-@pytest.mark.parametrize("name", ["dashboard", "profile", "documents", "assessment", "plan", "visas", "ask"])
+@pytest.mark.parametrize("name", ["dashboard", "profile", "documents", "assessment", "plan", "visas", "ask", "evidence", "comparison", "review", "accuracy"])
 def test_empty_screens_open(name):
     open_screen(name)
 
@@ -116,3 +118,32 @@ def test_question_without_a_model_shows_sources():
     app.text_input[0].set_value("What is national importance?")
     app.button[0].click().run()
     assert not app.exception and len(app.expander) == 5
+
+
+def test_a_sample_candidate_goes_through_check_comparison_and_review():
+    check = open_screen("evidence")
+    check.button(key="load_sample").click().run()
+    check.button(key="run_check").click().run()
+    assert not check.exception and [m.value for m in check.metric] == ["3", "0", "2"]
+    case = check.session_state["case"]
+    # The three separate scores come first and the combined one after them.
+    scores = open_screen("comparison", case=case)
+    assert [m.label for m in scores.metric] == ["EB-2 NIW", "EB-1A", "O-1A", "Combined match score"]
+    page = open_screen("review", case=case)
+    first = case["state"]["findings"][0]["id"]
+    save = next(b for b in page.button if first in b.form_id)
+    save.click().run()
+    assert "Enter your name at the top first." in [e.value for e in page.error]
+    page.text_input(key="w_reviewer").set_value("Sam Lee").run()
+    next(b for b in page.button if first in b.form_id).click().run()
+    assert not page.exception and common.repository().review_log(case["id"])[-1]["reviewer"] == "Sam Lee"
+
+
+def test_changed_documents_are_noticed():
+    check = open_screen("evidence")
+    check.button(key="load_sample").click().run()
+    check.button(key="run_check").click().run()
+    assert not check.warning
+    check.session_state["documents"] = check.session_state["documents"][:-1]
+    check.run()
+    assert "The documents changed after this check. Run it again." in [w.value for w in check.warning]

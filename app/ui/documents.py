@@ -26,7 +26,7 @@ def show() -> None:
 def upload_form() -> None:
     """Add one file. Its text is split, embedded and put into the FAISS index in memory."""
     with st.form("upload", clear_on_submit=True):
-        kind = st.radio(text("documents.kind"), ["resume", "proof"], format_func=lambda k: text(f"documents.kind_{k}"), horizontal=True)
+        kind = st.radio(text("documents.kind"), ["resume", "proof", "own"], format_func=lambda k: text(f"documents.kind_{k}"), horizontal=True)
         file = st.file_uploader(text("documents.upload"), type=["pdf", "docx", "txt"])
         sent = st.form_submit_button(text("documents.add"), type="primary")
     if not (sent and file):
@@ -37,12 +37,18 @@ def upload_form() -> None:
     except DocumentError as error:
         st.error(text(f"document_errors.{error.kind}"))
         return
-    session = st.session_state
-    count = session.resume.add(file.name, content)
-    # A file with the same name replaces the earlier one.
-    session.documents = [d for d in session.documents if d["name"] != file.name]
-    session.documents.append({"name": file.name, "kind": kind, "text": content, "passages": count, "claims": [], "quotes": [], "degree": None})
+    count = add_document(file.name, kind, content)
     st.success(text("documents.added", name=common.safe(file.name), count=count))
+
+
+def add_document(name: str, kind: str, content: str) -> int:
+    """Put one text into this visit's documents and index. The sample candidates use this too."""
+    session = st.session_state
+    count = session.resume.add(name, content)
+    # A file with the same name replaces the earlier one.
+    session.documents = [d for d in session.documents if d["name"] != name]
+    session.documents.append({"name": name, "kind": kind, "text": content, "passages": count, "claims": [], "quotes": [], "degree": None})
+    return count
 
 
 def document_card(document: dict) -> None:
@@ -55,7 +61,7 @@ def document_card(document: dict) -> None:
             document["claims"] = st.multiselect(text("documents.supports"), list(claims), default=document["claims"],
                                                 format_func=lambda c: claims[c]["label"], help=text("documents.supports_help"), key=f"claims_{name}")
         else:
-            st.caption(text("documents.resume_note"))
+            st.caption(text(f"documents.{document['kind']}_note"))
         left, right = st.columns([1, 1])
         if common.allowed_model() and left.button(text("documents.read_ai"), key=f"read_{name}"):
             read_with_ai(document)
