@@ -59,7 +59,7 @@ def sign_in_form() -> None:
     if accounts.demo:
         st.write(text("signin.demo_intro"))
         for column, role in zip(st.columns(len(RIGHTS)), RIGHTS):
-            with column.container(border=True):
+            with column.container(border=True, height="stretch"):
                 st.markdown(f"**{text(f'review.roles.{role}')}**")
                 st.caption(text(f"signin.rights.{role}"))
                 if st.button(text("signin.demo_enter", role=text(f"review.roles.{role}")), key=f"demo_{role}", width="stretch"):

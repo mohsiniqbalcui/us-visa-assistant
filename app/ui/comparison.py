@@ -26,8 +26,10 @@ def show() -> None:
         st.caption(text("comparison.reviewed", done=done, total=total))
     separate_scores(before, after)
     combined_score(before, after)
-    evidence_table(final)
-    details(after["separate"])
+    if common.professional():
+        evidence_table(final)
+        details(after["separate"])
+    common.next_step("review")
 
 
 def score_box(title: str, score: int, earlier: int) -> None:
@@ -43,7 +45,7 @@ def separate_scores(before: dict, after: dict) -> None:
     st.subheader(text("comparison.separate"))
     st.caption(text("comparison.not_a_chance"))
     for column, (visa, result) in zip(st.columns(len(after["separate"])), after["separate"].items()):
-        with column.container(border=True):
+        with column.container(border=True, height="stretch"):
             path = case_service.paths()[visa]
             score_box(path["short"], result["score"], before["separate"][visa]["score"])
             st.caption(path["name"])

@@ -32,7 +32,8 @@ def show() -> None:
                 st.checkbox(f"**{title}** {action}", key=f"done_{month}_{number}_{step['key']}")
     if not state["plan"]:
         st.write(text("plan.empty"))
-    what_if(words)
+    if common.professional():
+        what_if(words)
 
 
 def what_if(words: dict) -> None:

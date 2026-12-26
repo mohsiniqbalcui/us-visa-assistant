@@ -22,10 +22,11 @@ def fingerprint() -> str:
 def show() -> None:
     session = st.session_state
     st.title(text("assessment.title"))
-    st.write(text("assessment.intro"))
+    st.write(text("assessment.intro" if common.professional() else "assessment.intro_simple"))
     missing = rules.missing_answers(session.profile["answers"])
     if missing:
-        st.info(text("assessment.missing", names=common.question_names(missing)))
+        st.info(text("assessment.missing", names=common.question_names(missing)) if common.professional()
+                else text("assessment.missing_simple", count=len(missing)))
         st.page_link(session.pages["profile"])
         return
     if st.button(text("assessment.again" if session.result else "assessment.run"), type="primary"):
@@ -59,12 +60,11 @@ def show_result(state: dict) -> None:
         st.subheader(text(f"readiness.{state['readiness']}.title"))
         st.write(text(f"readiness.{state['readiness']}.text"))
         st.write(text("plan.wait", months=state["wait_months"]) if state["wait_months"] else text("plan.no_wait"))
-        st.page_link(st.session_state.pages["plan"])
 
     st.subheader(text("assessment.areas"))
     for area, value in result["areas"].items():
         show_area(area, value, state, words)
-    if state["problems"]:
+    if state["problems"] and common.professional():
         failed = ", ".join(words["areas"][p.split(":")[0]]["name"] for p in state["problems"])
         st.caption(text("assessment.rejected", areas=failed))
 
@@ -74,7 +74,7 @@ def show_result(state: dict) -> None:
         st.markdown(f"- {words['strengths'][rules.eligibility(st.session_state.profile['answers'])['why'] if claim == 'eb2' else claim]}")
     if not result["strengths"]:
         st.write(text("assessment.no_strengths"))
-    else:
+    elif common.professional():
         st.subheader(text("assessment.evidence"))
         st.dataframe([{text("evidence_table.claim"): words["claims"][r["claim"]]["label"],
                        text("evidence_table.status"): text(f"evidence_status.{r['status']}"),
@@ -88,12 +88,13 @@ def show_result(state: dict) -> None:
             st.subheader(text(f"assessment.{title}"))
             for item in items:
                 st.markdown(f"- {words[group][item]}")
-    if state["questions"]:
+    if state["questions"] and common.professional():
         st.subheader(text("assessment.questions"))
         for question in state["questions"]:
             st.markdown(f"- {common.safe(question)}")
     visa_line(words)
     st.download_button(text("assessment.download"), make_report(state, words, state["ai_name"]), "eb2-niw-report.md", "text/markdown")
+    common.next_step("plan")
 
 
 def show_area(area: str, value: dict, state: dict, words: dict) -> None:
@@ -103,9 +104,10 @@ def show_area(area: str, value: dict, state: dict, words: dict) -> None:
         name.markdown(f"**{words['areas'][area]['name']}**  \n{words['areas'][area]['q']}")
         with level:
             common.show_label(value["level"])
-            if value["max"]:
+            if value["max"] and common.professional():
                 st.caption(text("assessment.score", score=value["score"], max=value["max"]))
-        draft = state["explanations"].get(area)
+        # AI text always comes with its sources, so Simple mode shows the short list of gaps instead.
+        draft = state["explanations"].get(area) if common.professional() else None
         if draft:
             st.markdown(common.safe(draft["explanation"]))
         else:
@@ -114,6 +116,8 @@ def show_area(area: str, value: dict, state: dict, words: dict) -> None:
                 st.markdown(f"- {words['gaps'][gap['key']]['title']}")
         if value["why"] == "notDocumented":
             st.write(text("assessment.not_documented"))
+        if not common.professional():
+            return
         with st.expander(text("assessment.how")):
             for rule in words["rules"][area]:
                 st.markdown(f"**{text('assessment.' + rule['basis'])}.** {rule['text']}")

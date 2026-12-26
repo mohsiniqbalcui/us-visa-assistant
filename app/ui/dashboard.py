@@ -11,6 +11,7 @@ def show() -> None:
     session = st.session_state
     st.title(text("home.title"))
     st.write(text("home.intro"))
+    st.page_link(session.pages["learn_use"], label=text("home.new_here"), icon=":material/school:")
 
     # The latest result first, because it is what people come back for.
     history = common.repository().history()
@@ -32,19 +33,22 @@ def show() -> None:
     notes = {"profile": text("home.progress", done=done, total=len(rules.REQUIRED)),
              "documents": text("home.files", count=files) if files else text("home.no_files"),
              "assessment": history[0]["when"].strftime("%d %b %Y") if history else text("home.no_result")}
-    for column, (page, note) in zip(st.columns(3), notes.items()):
-        with column.container(border=True):
-            st.page_link(session.pages[page], label=text(f"home.step_{page}"))
+    for number, (column, (page, note)) in enumerate(zip(st.columns(3), notes.items()), start=1):
+        with column.container(border=True, height="stretch"):
+            st.markdown(f"**{number}. {text(f'home.step_{page}')}**")
             st.caption(note)
+            st.page_link(session.pages[page], label=text("learning.open", page=text(f"nav.{page}")))
 
+    st.subheader(text("home.other"))
+    left, right = st.columns(2)
     # People who need another visa type go to the checklists.
-    with st.container(border=True):
+    with left.container(border=True, height="stretch"):
         st.markdown(f"**{text('home.other_visas')}**")
         st.write(text("home.other_visas_text"))
         st.page_link(session.pages["visas"], label=text("home.open_visas"))
 
     # Employers and law firms check a candidate's file instead.
-    with st.container(border=True):
+    with right.container(border=True, height="stretch"):
         st.markdown(f"**{text('home.case_review')}**")
         st.write(text("home.case_review_text"))
         st.page_link(session.pages["evidence"], label=text("home.open_case_review"))
@@ -53,7 +57,9 @@ def show() -> None:
         with st.expander(text("home.history")):
             st.table([{text("home.history_when"): h["when"].strftime("%d %b %Y"),
                        text("home.history_result"): text(f"readiness.{h['readiness']}.title")} for h in history])
-    setup_status()
+    # How the app is set up matters only to the person who runs it.
+    if common.professional():
+        setup_status()
     delete_box()
 
 

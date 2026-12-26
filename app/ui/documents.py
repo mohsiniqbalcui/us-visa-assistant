@@ -17,15 +17,18 @@ PREVIEW = 3000
 def show() -> None:
     session = st.session_state
     st.title(text("documents.title"))
-    st.write(text("documents.intro"))
-    st.caption(text("documents.privacy"))
+    st.write(text("documents.intro" if common.professional() else "documents.intro_simple"))
+    st.caption(text("documents.privacy" if common.professional() else "documents.privacy_simple"))
     upload_form()
     if not session.documents:
         st.info(text("documents.none"))
         return
     for document in list(session.documents):
         document_card(document)
-    comparison()
+    # The matches by meaning never change a result, so Simple mode leaves them out.
+    if common.professional():
+        comparison()
+    common.next_step("assessment")
 
 
 def upload_form() -> None:
@@ -44,7 +47,8 @@ def upload_form() -> None:
         st.error(text(f"document_errors.{error.kind}"))
         return
     count = add_document(file.name, kind, content, alerts)
-    st.success(text("documents.added", name=common.safe(file.name), count=count))
+    done = text("documents.added", name=common.safe(file.name))
+    st.success(f"{done} {text('documents.passages', count=count)}" if common.professional() else done)
 
 
 def add_document(name: str, kind: str, content: str, hidden: list[dict] | None = None) -> int:
@@ -62,24 +66,27 @@ def document_card(document: dict) -> None:
     session, claims, name = st.session_state, common.words()["claims"], document["name"]
     with st.container(border=True):
         st.markdown(f"**{common.safe(name)}**")
-        st.caption(f"{text('documents.kind_' + document['kind'])}. {text('documents.passages', count=document['passages'])}")
+        kind = text(f"documents.kind_{document['kind']}")
+        st.caption(f"{kind}. {text('documents.passages', count=document['passages'])}" if common.professional() else kind)
         common.show_alerts([{**a, "file": name} for a in document.get("alerts", [])])
         if document["kind"] == "proof":
             document["claims"] = st.multiselect(text("documents.supports"), list(claims), default=document["claims"],
                                                 format_func=lambda c: claims[c]["label"], help=text("documents.supports_help"), key=f"claims_{name}")
         else:
             st.caption(text(f"documents.{document['kind']}_note"))
-        left, right = st.columns([1, 1])
-        if common.allowed_model() and left.button(text("documents.read_ai"), key=f"read_{name}"):
+        buttons = st.container(horizontal=True)
+        if common.allowed_model() and buttons.button(text("documents.read_ai"), key=f"read_{name}"):
             read_with_ai(document)
-        if right.button(text("documents.remove"), key=f"remove_{name}"):
+        if buttons.button(text("documents.remove"), key=f"remove_{name}"):
             session.resume.remove(name)
             session.documents = [d for d in session.documents if d["name"] != name]
             st.rerun()
         for fact in document["quotes"]:
             st.markdown(f"**{claims[fact['claim']]['label']}.** {common.safe(fact['statement'])}")
             st.markdown("> " + common.safe(" ".join(fact["quote"].split())))
-        ai_view(document)
+        # Everybody can check what the AI would get, as soon as there is an AI.
+        if common.professional() or common.model():
+            ai_view(document)
 
 
 def ai_view(document: dict) -> None:

@@ -28,7 +28,7 @@ def warn_if_changed() -> None:
 def show() -> None:
     session = st.session_state
     st.title(text("evidence.title"))
-    st.write(text("evidence.intro"))
+    st.write(text("evidence.intro" if common.professional() else "evidence.intro_simple"))
     has_resume = any(d["kind"] == "resume" for d in session.documents)
     sample_box(open_now=not has_resume)
     if not has_resume:
@@ -80,9 +80,10 @@ def show_result(state: dict) -> None:
     """The counts, the findings and the documents that support nothing."""
     if state["ai_error"]:
         st.warning(text("ai_errors.shown", reason=text(f"ai_errors.{state['ai_error']}")))
-    st.caption(text("evidence.ai_on" if state["ai_checked"] else "evidence.ai_off"))
-    if state["dropped"]:
-        st.caption(text("evidence.dropped", count=state["dropped"]))
+    if common.professional():
+        st.caption(text("evidence.ai_on" if state["ai_checked"] else "evidence.ai_off"))
+        if state["dropped"]:
+            st.caption(text("evidence.dropped", count=state["dropped"]))
     findings = state["findings"]
     if not findings:
         st.info(text("evidence.nothing"))
@@ -94,14 +95,12 @@ def show_result(state: dict) -> None:
         st.warning(text("evidence.no_name"))
     if state["unused"]:
         st.info(text("evidence.unused", names=common.safe(", ".join(state["unused"]))))
-    wanted = st.segmented_control(text("evidence.show"), [None, *STATUSES], default=None, key="show_status",
-                                  format_func=lambda s: text(f"evidence.status.{s}") if s else text("evidence.everything"))
+    wanted = st.segmented_control(text("evidence.show"), ["all", *STATUSES], default="all", required=True, key="show_status",
+                                  format_func=lambda s: text("evidence.everything" if s == "all" else f"evidence.status.{s}"))
     for item in findings:
-        if wanted in (None, item["status"]):
+        if wanted in ("all", item["status"]):
             finding_card(item, state["doubts"].get(item["id"]))
-    st.write(text("evidence.next"))
-    st.page_link(st.session_state.pages["comparison"])
-    st.page_link(st.session_state.pages["review"])
+    common.next_step("comparison")
 
 
 def finding_card(item: dict, doubt: str | None) -> None:
@@ -114,25 +113,31 @@ def finding_text(item: dict, doubt: str | None) -> None:
     """What the claim says, what the document says, and what the rule asks for. The Reviewer screen uses this too."""
     words = case_service.criteria()[item["criterion"]]
     st.markdown(f"**{words['label']}** {common.evidence_label(item['status'])}", unsafe_allow_html=True)
-    left, right = st.columns(2)
+    # Simple mode puts the official text one click away, below the finding.
+    left, right = st.columns(2) if common.professional() else (st.container(), None)
     with left:
+        # A point that comes from a document would only repeat its own sentence.
+        quote = "> " + common.safe(item["passage"]) if item["file"] and item["found_by"] != "document" else ""
         origin = {"rules": "claim", "document": "claim_document", "ai": "claim_ai"}[item["found_by"]]
         st.caption(text(f"evidence.{origin}"))
         st.markdown(common.safe(item["text"]))
         st.markdown(f"**{text('evidence.reasons.' + item['reason'])}**")
-        # A point that comes from a document would only repeat its own sentence.
         if item["file"]:
             st.caption(f"{text('evidence.document')}: {common.safe(item['file'])}")
-            if item["found_by"] != "document":
-                st.markdown("> " + common.safe(item["passage"]))
+            if quote and right is not None:
+                st.markdown(quote)
         if doubt:
             st.warning(text("evidence.doubt", reason=common.safe(doubt)))
-    with right:
+        if item["status"] != "proven" and right is None:
+            st.markdown(f"**{text('evidence.ask')}:** {words['ask']}")
+    with right or st.expander(text("evidence.proof_simple" if quote else "evidence.rule_simple")):
+        if quote and right is None:
+            st.markdown(quote)
         sources = list(case_service.sources_for(item["criterion"], common.settings().knowledge_dir).items())
         show_rule(*sources[0])
-        if item["status"] != "proven":
+        if item["status"] != "proven" and right is not None:
             st.markdown(f"**{text('evidence.ask')}:** {words['ask']}")
-        if len(sources) > 1:
+        if len(sources) > 1 and right is not None:
             with st.expander(text("evidence.more_rules")):
                 for source in sources[1:]:
                     show_rule(*source)

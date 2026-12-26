@@ -15,6 +15,9 @@ Shows applicants their strong points, what is missing, and whether to prepare a 
 
 It is information, not legal advice, and it never predicts a decision.
 
+New users start with **Learning** in the left menu. The switch at the top of every page changes between **Simple**, which shows
+only the result and the next step, and **Professional**, which shows every detail. The switch is in `app/ui/common.py`.
+
 ## Run it on your Mac
 
 1. Download the code, open Terminal and go to its folder, for example `cd ~/Downloads/us-visa-assistant`

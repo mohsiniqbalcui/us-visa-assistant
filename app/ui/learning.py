@@ -13,7 +13,7 @@ def idea() -> None:
     st.subheader(text("learning.idea.who_title"))
     cards(text("learning.idea.who"))
     st.info(text("learning.idea.promise"))
-    next_page("learn_problem")
+    common.next_step("learn_problem")
 
 
 def problem() -> None:
@@ -28,13 +28,14 @@ def problem() -> None:
                 column.markdown(item[side])
     st.subheader(text("learning.problem.limits_title"))
     st.markdown("\n".join(f"- {line}" for line in text("learning.problem.limits")))
-    next_page("learn_use")
+    common.next_step("learn_use")
 
 
 def use() -> None:
     """The steps for each kind of user, then what the labels mean."""
     st.title(text("learning.use.title"))
     st.write(text("learning.use.intro"))
+    cards(text("learning.use.modes"))
     # One tab for each kind of user, so nobody reads steps that are not for them.
     for tab, who in zip(st.tabs([text("nav.applicants"), text("nav.reviewers")]), ("applicants", "reviewers")):
         with tab:
@@ -52,7 +53,7 @@ def use() -> None:
 def cards(items: list[dict]) -> None:
     """Short texts side by side, each with its own heading."""
     for column, item in zip(st.columns(len(items)), items):
-        with column.container(border=True):
+        with column.container(border=True, height="stretch"):
             st.markdown(f"**{item['title']}**")
             st.write(item["text"])
 
@@ -64,8 +65,3 @@ def steps(items: list[dict]) -> None:
             st.markdown(f"**{number}. {item['title']}**")
             st.write(item["text"])
             st.page_link(st.session_state.pages[item["page"]], label=text("learning.open", page=text(f"nav.{item['page']}")))
-
-
-def next_page(page: str) -> None:
-    """Lead a new user through the three pages in order."""
-    st.page_link(st.session_state.pages[page], label=text("learning.next", page=text(f"nav.{page}")), icon=":material/arrow_forward:")
