@@ -1,4 +1,4 @@
-"""The evidence rules, and the agents around them."""
+"""The evidence rules, the agents around them and the accuracy test."""
 from typing import get_args
 
 import pytest
@@ -6,7 +6,7 @@ import pytest
 from app.domain import evidence
 from app.domain.models import CriterionId
 from app.llm.base import LLMError
-from app.services import case_service
+from app.services import accuracy_service, case_service
 from tests.conftest import ROOT, FakeLLM
 
 CRITERIA = case_service.criteria()
@@ -111,3 +111,11 @@ def test_contact_details_never_reach_the_model():
     llm = FakeLLM({"claims": []}, {"doubts": []})
     case_service.check_case(files, llm)
     assert "example.com" not in "".join(llm.inputs)
+
+
+def test_accuracy_does_not_get_worse():
+    # These are the results of the day the rules were written. A change of the rules must not lower them.
+    check_set, _ = accuracy_service.run("check")
+    tuning_set, _ = accuracy_service.run("tuning")
+    assert check_set["right"] >= 48 and check_set["false_proven"] <= 1 and check_set["expected"] == 49
+    assert tuning_set["right"] >= 49 and tuning_set["false_proven"] == 0 and len(accuracy_service.profiles()) == 20

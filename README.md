@@ -10,8 +10,8 @@ Shows applicants their strong points, what is missing, and whether to prepare a 
 - **EB-2 NIW** has the full check: questions, documents, assessment and a dated plan.
 - **EB-1A, EB-1B, EB-1C, EB-2 with a job offer, EB-3, O-1, H-1B and L-1** have facts, an official checklist, the next steps and a download.
 
-- **For employers and law firms:** an evidence check of a candidate's file, a match score for three visas, and a screen
-  for the human reviewer. Try it with one of the 20 made-up candidates.
+- **For employers and law firms:** an evidence check of a candidate's file, a match score for three visas, a screen for the
+  human reviewer and an accuracy test. Try it with one of the 20 made-up candidates.
 
 It is information, not legal advice, and it never predicts a decision.
 
@@ -82,6 +82,11 @@ resume + documents -> claim agent -> proof agent -> second opinion agent -> huma
   check who types the reviewer's name, so add a sign-in before real use.
 
 The words and official passages are in `app/resources/criteria.yaml`. The agents are connected in `app/workflows/evidence_graph.py`.
+
+Run the accuracy test with `.venv/bin/python -m app.services.accuracy_service`. The candidates are in
+`evaluation/test_profiles.yaml`. On the first run on the 10 candidates kept aside, 46 of 49 marks were right and 2 findings
+were wrongly marked as proven. After two general fixes it is 48 of 49 and 1. The same author wrote the candidates and the
+rules, so expect more mistakes with real files.
 
 ## Visa types
 

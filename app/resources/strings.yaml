@@ -16,6 +16,7 @@ nav:
   evidence: Evidence check
   comparison: Visa comparison
   review: Reviewer
+  accuracy: Accuracy test
 levels:
   strong: Strong evidence
   partial: Developing evidence
@@ -270,7 +271,7 @@ ai_errors:
   bad_reply: The AI answer could not be read. Try again.
   shown: "{reason} The result below comes from the fixed rules."
 
-# ---------- Case review: evidence check, visa comparison and reviewer ----------
+# ---------- Case review: evidence check, visa comparison, reviewer and accuracy test ----------
 evidence:
   title: Evidence check
   intro: Every claim in the resume is compared with the documents and marked as proven, weak or missing. Fixed rules set the mark. The AI may add claims and raise doubts, but it cannot change a mark.
@@ -390,3 +391,30 @@ casefile:
   draft: "Draft. {done} of {total} findings are reviewed."
   reviewed: "Reviewed. All {total} findings have a decision."
   findings: Findings
+accuracy:
+  title: Accuracy test
+  intro: The evidence check runs here on 20 made-up candidates whose right answers were written down before the rules were run on them.
+  check: The 10 candidates kept aside
+  check_help: "These were not used to write the rules. On the first run the marks were right for 46 of 49 claims, and 2 findings were wrongly marked as proven. Two general mistakes were fixed after that, so the numbers below are slightly flattering."
+  tuning: The 10 candidates used to write the rules
+  found: Claims found
+  right: Marks that are right
+  false_proven: Wrongly marked as proven
+  extra: Findings nobody expected
+  of: "{part} of {total}"
+  limits: The same author wrote the candidates and the rules, and the documents are short and clean. Expect more mistakes with real files. Before anyone relies on this, an attorney should mark real, anonymized files and compare.
+  no_ai: No AI is used in this test, so every run gives the same result.
+  rows: Every claim
+  mistakes_only: Show only mistakes
+  columns:
+    profile: Candidate
+    criterion: Point
+    claim: Claim
+    expected: Right answer
+    got: App
+  results:
+    proven: Proven
+    weak: Weak
+    missing: Missing
+    not_found: Not found
+    no_claim: Not a claim

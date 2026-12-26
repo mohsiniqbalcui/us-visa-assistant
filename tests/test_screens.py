@@ -27,7 +27,7 @@ from app.ui import {name}, common
 common.start_session()
 home = st.Page(lambda: None, title="x", url_path="x")
 st.session_state.pages = dict.fromkeys(("home", "profile", "documents", "assessment", "plan", "visas", "ask",
-                                        "evidence", "comparison", "review"), home)
+                                        "evidence", "comparison", "review", "accuracy"), home)
 st.navigation([home])
 {name}.show()
 """
@@ -49,9 +49,7 @@ def open_screen(name, answers=None, documents=(), result=None, case=None):
     return app
 
 
-@pytest.mark.parametrize("name", ["dashboard", "profile", "documents", "assessment", "plan", "visas", "ask", "evidence", "comparison", "review"])
-
-
+@pytest.mark.parametrize("name", ["dashboard", "profile", "documents", "assessment", "plan", "visas", "ask", "evidence", "comparison", "review", "accuracy"])
 def test_empty_screens_open(name):
     open_screen(name)
 
@@ -75,8 +73,6 @@ def test_hosted_visitors_do_not_share_answers(monkeypatch):
 
 
 @pytest.mark.parametrize("answers", [STRONG, WEAK])
-
-
 def test_assessment_then_plan(answers):
     files = [{"name": "cv.pdf", "kind": "resume", "text": RESUME, "passages": 2, "claims": [], "quotes": [], "degree": None}]
     open_screen("documents", answers, files)
