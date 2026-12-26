@@ -5,6 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from app.domain import match_score, review
+from app.domain.guard import tricks
 from app.rag.ingestion import read_source
 from app.resources import load, text
 from app.services.checklist_service import all_visas
@@ -67,7 +68,7 @@ def record_check(repository, case_id: str, state: dict) -> None:
     repository.add_review_event(case_id, review.add_event(log, {"when": now(), "reviewer": "app", "role": "app", "action": "checked",
                                                                 "finding": "", "criterion": "", "before": "", "after": "", "note": "",
                                                                 "counts": counts, "documents": len(state["documents"]),
-                                                                "blocked": len(state.get("alerts", []))}))
+                                                                "blocked": len(tricks(state.get("alerts", [])))}))
 
 
 def record_decision(repository, case_id: str, finding: dict, choice: str, reviewer: str, role: str, note: str) -> dict:
@@ -104,7 +105,8 @@ def make_case_file(state: dict, log: list[dict], folder: Path) -> str:
         if decision:
             lines.append("- " + log_line(decision))
     if state.get("alerts"):
-        lines += ["", f"## {text('guard.title')}", "", text("guard.help"), ""]
+        lines += ["", f"## {text('guard.title' if tricks(state['alerts']) else 'guard.note_title')}", "",
+                  text("guard.help" if tricks(state["alerts"]) else "guard.note_help"), ""]
         # A code block keeps the captured text from being read as part of this file.
         lines += [f"- {a['file']}: {text('guard.kinds.' + a['kind'])} `{a['text'].replace('`', ' ')}`" for a in state["alerts"]]
     lines += ["", f"## {text('comparison.for_a_person')}", ""]

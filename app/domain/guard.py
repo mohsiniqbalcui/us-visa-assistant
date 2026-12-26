@@ -19,11 +19,18 @@ FLAG = re.compile("\U0001f3f4[\U000e0020-\U000e007f]+")
 TAGS = re.compile("[\U000e0000-\U000e007f]+")
 # How much of a removed text is shown to the reviewer.
 SHOWN = 300
+# These only ask the reviewer to look at the original. The text was kept, and nobody is accused of a trick.
+ONLY_NOTES = ("scan", "unsure")
 
 
 def alert(kind: str, text: str) -> dict:
     """One warning for the reviewer. kind picks the explanation on screen."""
     return {"kind": kind, "text": " ".join(text.split())[:SHOWN]}
+
+
+def tricks(alerts: list[dict]) -> list[dict]:
+    """The warnings about text that was kept away, without the plain notes."""
+    return [a for a in alerts if a["kind"] not in ONLY_NOTES]
 
 
 def clean(text: str) -> tuple[str, list[dict]]:

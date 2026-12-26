@@ -123,6 +123,8 @@ document_errors:
 guard:
   title: A file tried to influence the check
   help: The text below was kept away from the AI. Text that a person cannot see was also kept away from the fixed rules. Open the original file before you rely on it.
+  note_title: Compare this file with the original
+  note_help: The app could not tell whether a person can see all of its text. This is often harmless. The text was kept.
   show: "What was found: {count}"
   line: "Hidden text or orders to the AI found: {count}."
   kinds:

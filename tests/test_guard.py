@@ -182,3 +182,13 @@ def test_the_reviewer_and_the_log_see_what_was_found():
     log = repository.review_log("c")
     assert "orders to the AI found: 1" in case_service.log_line(log[0])
     assert "cv.pdf: Letters that are too small" in case_service.make_case_file(state, log, ROOT / "knowledge_base")
+
+
+def test_a_normal_scan_is_not_called_a_trick():
+    from app.database.repository import Repository
+    documents = [{"name": "scan.pdf", "kind": "resume", "text": "Lena Hartwig\nWon the Volta Award in 2021", "alerts": [{"kind": "scan", "text": "x"}]}]
+    state, repository = case_service.check_case(documents, None), Repository()
+    case_service.record_check(repository, "c", state)
+    log = repository.review_log("c")
+    file = case_service.make_case_file(state, log, ROOT / "knowledge_base")
+    assert log[0]["blocked"] == 0 and "tried to influence" not in file and "Compare this file" in file
