@@ -5,6 +5,9 @@ import re
 import docx
 import pymupdf
 
+from app.domain.guard import clean
+from app.services.visible_text import read_pdf, read_word
+
 MAX_BYTES = 10 * 1024 * 1024
 MAX_PAGES = 60
 
@@ -18,7 +21,12 @@ class DocumentError(Exception):
 
 
 def extract_text(filename: str, data: bytes) -> str:
-    """Read the text, or explain why it is not possible."""
+    """Read the visible text, or explain why it is not possible."""
+    return read_file(filename, data)[0]
+
+
+def read_file(filename: str, data: bytes) -> tuple[str, list[dict]]:
+    """Read the text that a person can see, and list the hidden text that was left out."""
     if len(data) > MAX_BYTES:
         raise DocumentError("too_big")
     ending = filename.lower().rsplit(".", 1)[-1]
@@ -27,24 +35,23 @@ def extract_text(filename: str, data: bytes) -> str:
             with pymupdf.open(stream=data, filetype="pdf") as pdf:
                 if pdf.needs_pass:
                     raise DocumentError("locked")
-                content = "\n".join(page.get_text() for page in list(pdf)[:MAX_PAGES])
+                content, alerts = read_pdf(pdf, MAX_PAGES)
         elif ending == "docx":
-            word = docx.Document(io.BytesIO(data))
-            # Many resumes keep dates or skills in tables, so read those too.
-            cells = [cell.text for table in word.tables for row in table.rows for cell in row.cells]
-            content = "\n".join([p.text for p in word.paragraphs] + cells)
+            content, alerts = read_word(docx.Document(io.BytesIO(data)))
         elif ending == "txt":
-            content = data.decode("utf-8", errors="replace")
+            content, alerts = data.decode("utf-8", errors="replace"), []
         else:
             raise DocumentError("wrong_type")
     except DocumentError:
         raise
     except Exception as error:  # damaged files raise many different types
         raise DocumentError("unreadable") from error
+    # Characters that nobody sees can hide a message in any kind of file.
+    content, more = clean(content)
     # A scanned page has pictures but no text.
     if len(content.split()) < 20:
         raise DocumentError("no_text")
-    return content
+    return content, alerts + more
 
 
 def hide_contact_details(text: str) -> str:

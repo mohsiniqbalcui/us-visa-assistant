@@ -2,10 +2,11 @@
 import streamlit as st
 
 from app.agents.document_agent import read_document
+from app.domain.guard import instruction_alerts
 from app.llm.base import LLMError
 from app.rag.retrieval import compare
 from app.resources import text
-from app.services.cv_parser import DocumentError, extract_text, hide_contact_details
+from app.services.cv_parser import DocumentError, hide_contact_details, read_file
 from app.ui import common
 
 
@@ -33,21 +34,24 @@ def upload_form() -> None:
         return
     try:
         # Contact details are of no use for the comparison, so drop them before anything else happens.
-        content = hide_contact_details(extract_text(file.name, file.getvalue()))
+        # Text that a person cannot see is left out here, before the rules or the AI read anything.
+        content, alerts = read_file(file.name, file.getvalue())
+        content = hide_contact_details(content)
     except DocumentError as error:
         st.error(text(f"document_errors.{error.kind}"))
         return
-    count = add_document(file.name, kind, content)
+    count = add_document(file.name, kind, content, alerts)
     st.success(text("documents.added", name=common.safe(file.name), count=count))
 
 
-def add_document(name: str, kind: str, content: str) -> int:
+def add_document(name: str, kind: str, content: str, hidden: list[dict] | None = None) -> int:
     """Put one text into this visit's documents and index. The sample candidates use this too."""
     session = st.session_state
     count = session.resume.add(name, content)
     # A file with the same name replaces the earlier one.
     session.documents = [d for d in session.documents if d["name"] != name]
-    session.documents.append({"name": name, "kind": kind, "text": content, "passages": count, "claims": [], "quotes": [], "degree": None})
+    session.documents.append({"name": name, "kind": kind, "text": content, "passages": count, "claims": [], "quotes": [], "degree": None,
+                              "alerts": (hidden or []) + instruction_alerts(content)})
     return count
 
 
@@ -57,6 +61,7 @@ def document_card(document: dict) -> None:
     with st.container(border=True):
         st.markdown(f"**{common.safe(name)}**")
         st.caption(f"{text('documents.kind_' + document['kind'])}. {text('documents.passages', count=document['passages'])}")
+        common.show_alerts([{**a, "file": name} for a in document.get("alerts", [])])
         if document["kind"] == "proof":
             document["claims"] = st.multiselect(text("documents.supports"), list(claims), default=document["claims"],
                                                 format_func=lambda c: claims[c]["label"], help=text("documents.supports_help"), key=f"claims_{name}")

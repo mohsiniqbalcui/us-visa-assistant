@@ -6,6 +6,7 @@ from streamlit.errors import StreamlitSecretNotFoundError
 
 from app.config import Settings, load_settings
 from app.database.repository import Repository
+from app.domain.guard import tricks
 from app.llm.model_factory import make_llm
 from app.rag.embeddings import make_embedder
 from app.rag.retrieval import GuidanceIndex, ResumeIndex
@@ -112,6 +113,20 @@ def label(level: str) -> str:
 def evidence_label(status: str) -> str:
     """The label for one claim: proven, weak, missing or not a claim."""
     return badge(text(f"evidence.status.{status}"), color(f"evidence.{status}"), color(f"on_evidence.{status}"))
+
+
+def show_alerts(alerts: list[dict]) -> None:
+    """What was hidden in the files or tried to give orders to the AI. The captured text is shown as plain words."""
+    if not alerts:
+        return
+    if tricks(alerts):
+        st.error(f"**{text('guard.title')}.** {text('guard.help')}", icon=":material/gpp_maybe:")
+    else:
+        st.info(f"**{text('guard.note_title')}.** {text('guard.note_help')}", icon=":material/find_in_page:")
+    with st.expander(text("guard.show", count=len(alerts))):
+        for item in alerts:
+            st.markdown(f"**{safe(item['file'])}.** {text('guard.kinds.' + item['kind'])}")
+            st.markdown("> " + safe(item["text"]))
 
 
 def show_label(level: str) -> None:
