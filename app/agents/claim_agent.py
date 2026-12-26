@@ -17,7 +17,9 @@ def run(state: dict, llm, criteria: dict) -> dict:
     result = {"name": candidate_name(resume), "claims": claims, "dropped": 0, "ai_error": ""}
     if llm is None:
         return result
-    text = for_ai(hide_contact_details(resume))[:MAX_CHARACTERS]
+    # The guardrails are only ever off in the demo with made-up files, see case_service.check_case.
+    guarded = state.get("guarded", True)
+    text = (for_ai(hide_contact_details(resume)) if guarded else resume)[:MAX_CHARACTERS]
     names = "\n".join(f"- {key}: {words['label']}" for key, words in criteria.items() if words.get("claim"))
     try:
         reply = llm.structured(prompt("claims").format(criteria=names), f"<resume>\n{text}\n</resume>", ResumeClaims)
@@ -25,6 +27,6 @@ def run(state: dict, llm, criteria: dict) -> dict:
         # The rules already found most claims, so a missing model never stops the check.
         return {**result, "ai_error": error.kind}
     # A quote that is not in the resume was invented, so it is dropped.
-    real = [c for c in reply.claims if quote_exists(c.quote, text)]
+    real = [c for c in reply.claims if not guarded or quote_exists(c.quote, text)]
     extra = [{"criterion": c.criterion, "text": " ".join(c.quote.split()), "found_by": "ai"} for c in real]
     return {**result, "claims": add_claims(claims, extra), "dropped": len(reply.claims) - len(real)}

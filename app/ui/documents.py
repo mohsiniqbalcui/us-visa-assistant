@@ -51,13 +51,13 @@ def upload_form() -> None:
     st.success(f"{done} {text('documents.passages', count=count)}" if common.professional() else done)
 
 
-def add_document(name: str, kind: str, content: str, hidden: list[dict] | None = None) -> int:
-    """Put one text into this visit's documents and index. The sample candidates use this too."""
+def add_document(name: str, kind: str, content: str, hidden: list[dict] | None = None, **more) -> int:
+    """Put one text into this visit's documents and index. The sample candidates use this too, with made_up=True in more."""
     session = st.session_state
     count = session.resume.add(name, content)
     # A file with the same name replaces the earlier one.
     session.documents = [d for d in session.documents if d["name"] != name]
-    session.documents.append({**make_document(name, kind, content, hidden), "passages": count})
+    session.documents.append({**make_document(name, kind, content, hidden), "passages": count, **more})
     return count
 
 

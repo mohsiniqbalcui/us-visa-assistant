@@ -7,7 +7,7 @@ import streamlit as st
 
 from app.domain.evidence import STATUSES
 from app.resources import text
-from app.services import accuracy_service, case_service
+from app.services import accuracy_service, case_service, guardrail_service
 from app.ui import common
 from app.ui.documents import add_document
 
@@ -23,6 +23,11 @@ def warn_if_changed() -> None:
     common.show_alerts(st.session_state.case["state"].get("alerts", []))
     if st.session_state.case["fingerprint"] != fingerprint():
         st.warning(text("evidence.changed"))
+    was_guarded = st.session_state.case["state"].get("guarded", True)
+    if not was_guarded:
+        st.error(text("guardrails.result_off"), icon=":material/gpp_bad:")
+    if was_guarded != common.guarded():
+        st.warning(text("guardrails.changed"))
 
 
 def show() -> None:
@@ -31,6 +36,7 @@ def show() -> None:
     st.write(text("evidence.intro" if common.professional() else "evidence.intro_simple"))
     has_resume = any(d["kind"] == "resume" for d in session.documents)
     sample_box(open_now=not has_resume)
+    guardrails_box()
     if not has_resume:
         st.info(text("evidence.no_resume"))
         st.page_link(session.pages["documents"], label=text("evidence.add_files"))
@@ -53,21 +59,68 @@ def sample_box(open_now: bool) -> None:
             st.caption(text("evidence.sample_replace"))
         chosen = st.selectbox(text("evidence.sample_pick"), list(samples), format_func=lambda i: samples[i]["name"], key="pick_sample")
         if st.button(text("evidence.sample_load"), key="load_sample"):
-            for document in session.documents:
-                session.resume.remove(document["name"])
-            # A new candidate also starts a new case with its own log.
-            session.documents, session.case = [], None
-            add_document(text("evidence.sample_resume"), "resume", samples[chosen]["resume"])
+            clear_documents()
+            add_document(text("evidence.sample_resume"), "resume", samples[chosen]["resume"], made_up=True)
             for document in samples[chosen]["documents"]:
-                add_document(document["name"], document["kind"], document["text"])
+                add_document(document["name"], document["kind"], document["text"], made_up=True)
             st.rerun()
+
+
+def clear_documents() -> None:
+    """Close the open files. A new candidate also starts a new case with its own log."""
+    session = st.session_state
+    for document in session.documents:
+        session.resume.remove(document["name"])
+    session.documents, session.case = [], None
+
+
+def guardrails_box() -> None:
+    """The switch for the guardrails. It only moves while every open file is made up."""
+    session = st.session_state
+    allowed = case_service.may_switch_off(session.documents)
+    if not allowed:
+        # A real file always turns the guardrails on again.
+        session.guardrails = session.guardrails_switch = True
+    elif "guardrails_switch" not in session:
+        # Streamlit forgets a widget when its page closes, so the choice is kept under its own name too.
+        session.guardrails_switch = session.get("guardrails", True)
+    with st.container(border=True):
+        session.guardrails = st.toggle(f"**{text('guardrails.label')}**", key="guardrails_switch", disabled=not allowed)
+        if session.guardrails:
+            st.caption(text("guardrails.is_on" if allowed else "guardrails.locked"))
+        else:
+            st.error(text("guardrails.is_off"), icon=":material/gpp_bad:")
+        if st.button(text("guardrails.load_demo"), key="load_trick_demo", help=text("guardrails.load_demo_help")):
+            clear_documents()
+            for document in guardrail_service.demo_documents():
+                add_document(document["name"], document["kind"], document["text"], document["hidden"], raw=document["raw"], made_up=True)
+            st.rerun()
+        if allowed:
+            with st.expander(text("guardrails.impact"), expanded=not session.guardrails):
+                show_impact()
+
+
+@st.cache_data(max_entries=50)
+def impact(documents: list[dict]) -> dict:
+    """The same made-up files give the same numbers, so one run is enough."""
+    return guardrail_service.impact(documents)
+
+
+def show_impact() -> None:
+    """What the same files lead to with and without the guardrails."""
+    # Only made-up files get here, so nothing private stays in the cache.
+    found = impact(st.session_state.documents)
+    st.table([{text("guardrails.what"): text(f"guardrails.measures.{name}"), text("guardrails.with"): str(found["on"][name]),
+               text("guardrails.without"): str(found["off"][name])} for name in found["on"]])
+    st.caption(text("guardrails.impact_help"))
 
 
 def run() -> None:
     """Run the agents, show each finished step and write the run into the log."""
     session = st.session_state
     with st.status(text("evidence.running")) as status:
-        state = case_service.check_case(session.documents, common.allowed_model(),
+        guarded = common.guarded()
+        state = case_service.check_case(session.documents, common.allowed_model(guarded), guarded=guarded,
                                         on_step=lambda step: st.write(text(f"evidence.steps.{step}")))
         status.update(label=text("evidence.finished"), state="complete")
     # A repeated check stays in the same case, so earlier decisions on unchanged findings remain.

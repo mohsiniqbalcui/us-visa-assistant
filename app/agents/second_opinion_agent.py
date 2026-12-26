@@ -18,13 +18,17 @@ def run(state: dict, llm, criteria: dict) -> dict:
     to_check = [f for f in state["findings"] if f["status"] != "missing"][:MAX_FINDINGS]
     if llm is None or state["ai_error"] or not to_check:
         return {"doubts": {}, "ai_checked": False}
+    # The guardrails are only ever off in the demo with made-up files, see case_service.check_case.
+    guarded = state.get("guarded", True)
+    outside = for_ai if guarded else str
     lines = [f"<item id=\"{f['id']}\" status=\"{f['status']}\" about=\"{criteria[f['criterion']]['label']}\">\n"
-             f"<claim>{for_ai(f['text'])}</claim>\n<document>{for_ai(f['passage'])[:MAX_PASSAGE]}</document>\n</item>" for f in to_check]
+             f"<claim>{outside(f['text'])}</claim>\n<document>{outside(f['passage'])[:MAX_PASSAGE]}</document>\n</item>" for f in to_check]
+    items = hide_contact_details("\n".join(lines)) if guarded else "\n".join(lines)
     try:
-        reply = llm.structured(prompt("second_opinion"), hide_contact_details("\n".join(lines)), Doubts)
+        reply = llm.structured(prompt("second_opinion"), items, Doubts)
     except LLMError as error:
         return {"doubts": {}, "ai_checked": False, "ai_error": error.kind}
     known = {f["id"] for f in to_check}
     # Drop doubts about findings that do not exist and texts that predict a decision.
     return {"ai_checked": True, "doubts": {d.finding: d.reason for d in reply.doubts
-                                           if d.finding in known and d.reason.strip() and not breaks_promise_rule(d.reason)}}
+                                           if d.finding in known and d.reason.strip() and not (guarded and breaks_promise_rule(d.reason))}}
