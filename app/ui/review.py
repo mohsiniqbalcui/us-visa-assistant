@@ -4,9 +4,10 @@ import json
 import streamlit as st
 
 from app.domain import review
+from app.domain.identity import User, may
 from app.resources import text
 from app.services import case_service
-from app.ui import common
+from app.ui import common, sign_in
 from app.ui.evidence import finding_text, warn_if_changed
 
 
@@ -19,7 +20,9 @@ def show() -> None:
         st.page_link(session.pages["evidence"])
         return
     warn_if_changed()
-    reviewer, role = who()
+    user = sign_in.gate()
+    if user is None:
+        return
     state, log = session.case["state"], common.repository().review_log(session.case["id"])
     done, total = review.progress(state["findings"], log)
     st.progress(done / total if total else 1.0, text=text("review.progress", done=done, total=total))
@@ -29,37 +32,33 @@ def show() -> None:
         st.success(text("review.all_done"))
     for item in state["findings"]:
         if not (open_only and item["id"] in latest):
-            decision_card(item, state["doubts"].get(item["id"]), latest.get(item["id"]), reviewer, role)
+            decision_card(item, state["doubts"].get(item["id"]), latest.get(item["id"]), user)
     show_log(state, log)
 
 
-def who() -> tuple[str, str]:
-    """Who is reviewing. The name goes into every entry of the log."""
-    session = st.session_state
-    left, right = st.columns(2)
-    # Streamlit forgets a widget when its page closes, so the values are kept under their own names too.
-    session.reviewer = left.text_input(text("review.name"), value=session.get("reviewer", ""), max_chars=80, key="w_reviewer")
-    session.reviewer_role = right.selectbox(text("review.role"), review.ROLES, format_func=lambda r: text(f"review.roles.{r}"),
-                                            index=review.ROLES.index(session.get("reviewer_role", review.ROLES[0])), key="w_role")
-    st.caption(text("review.identity"))
-    return session.reviewer, session.reviewer_role
-
-
-def decision_card(item: dict, doubt: str | None, decision: dict | None, reviewer: str, role: str) -> None:
+def decision_card(item: dict, doubt: str | None, decision: dict | None, user: User) -> None:
     """One finding with the decision below it."""
     with st.container(border=True):
         finding_text(item, doubt)
         if decision:
             st.info(text("review.decided", action=text(f"review.{decision['action']}"), reviewer=common.safe(decision["reviewer"]),
                          role=text(f"review.roles.{decision['role']}"), after=text(f"evidence.status.{decision['after']}")))
+        # The buttons follow the role. The same rule is checked again when the decision is saved.
+        if not may(user, "approve"):
+            return
+        attorney_only = decision and decision["role"] == "attorney"
+        if not may(user, "correct") and attorney_only:
+            st.caption(text("review.errors.attorney_decided"))
+            return
+        choices = review.CHOICES if may(user, "correct") else (item["status"],)
         with st.form(f"decide_{item['id']}", border=False):
-            now = decision["after"] if decision else item["status"]
-            choice = st.radio(text("review.decision"), review.CHOICES, index=review.CHOICES.index(now), horizontal=True,
+            now = decision["after"] if decision and may(user, "correct") else item["status"]
+            choice = st.radio(text("review.decision"), choices, index=choices.index(now), horizontal=True,
                               format_func=lambda c: text(f"evidence.status.{c}"), key=f"choice_{item['id']}")
             note = st.text_input(text("review.note"), help=text("review.note_help"), max_chars=500, key=f"note_{item['id']}")
             if st.form_submit_button(text("review.save")):
                 try:
-                    case_service.record_decision(common.repository(), st.session_state.case["id"], item, choice, reviewer, role, note)
+                    case_service.record_decision(common.repository(), st.session_state.case["id"], item, choice, user, note)
                 except ValueError as error:
                     st.error(text(f"review.errors.{error}"))
                 else:

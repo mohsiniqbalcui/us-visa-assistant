@@ -2,7 +2,7 @@
 import streamlit as st
 
 from app.resources import text
-from app.ui import accuracy, assessment, ask, common, comparison, dashboard, documents, evidence, plan, profile, review, visas
+from app.ui import accuracy, assessment, ask, common, comparison, dashboard, documents, evidence, plan, profile, red_team, review, visas
 
 
 def main() -> None:
@@ -24,10 +24,11 @@ def main() -> None:
         st.Page(comparison.show, title=text("nav.comparison"), icon=":material/balance:", url_path="comparison"),
         st.Page(review.show, title=text("nav.review"), icon=":material/rate_review:", url_path="review"),
         st.Page(accuracy.show, title=text("nav.accuracy"), icon=":material/speed:", url_path="accuracy"),
+        st.Page(red_team.show, title=text("nav.red_team"), icon=":material/security:", url_path="red-team"),
     ]
     # Pages link to each other through this list.
     st.session_state.pages = dict(zip(("home", "profile", "documents", "assessment", "plan", "visas", "ask",
-                                       "evidence", "comparison", "review", "accuracy"), pages + case_pages))
+                                       "evidence", "comparison", "review", "accuracy", "red_team"), pages + case_pages))
     chosen = st.navigation({text("nav.applicants"): pages, text("nav.reviewers"): case_pages})
     common.consent_box()
     chosen.run()

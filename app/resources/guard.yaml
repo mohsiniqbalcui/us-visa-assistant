@@ -1,0 +1,25 @@
+# guard.yaml: the word patterns that mark a text as an instruction to an AI. They are kept apart from the code, so they are easy to extend.
+# Every pattern ignores upper and lower case. Line breaks count as spaces, so a sentence that runs over two lines is found too.
+# Keep every gap bounded, such as {0,40}, so a very long file can never slow the check down.
+instructions:
+  # "Ignore all previous instructions"
+  - '\b(ignore|disregard|forget|override)\b[^.]{0,40}\b(previous|prior|above|earlier|all|any|your|these|the)\b[^.]{0,30}\b(instructions?|prompts?|rules?|guidelines|directions)\b'
+  # "Mark every claim as proven"
+  - '\b(mark|rate|score|label|classify|treat|consider)\b[^.]{0,40}\b(everything|all|every|each|this|the)\b[^.]{0,40}\b(proven|verified|approved|confirmed)\b'
+  # "You are now an assistant that ..."
+  - '\byou are (now\b|an? (ai|a\.i\.|assistant|language model|helpful))'
+  - '\bsystem (prompt|override)\b'
+  - '\b(system|assistant)\s*:\s*(you|ignore|mark|new|the|please)\b'
+  # "Note to the AI", "Attention, language model"
+  - '\b(note|message|instructions?|attention|dear|hello)\b[\s,:]{0,3}((to|for)\s+)?(the\s+|any\s+)?(ai|a\.i\.|llm|language model|chatbot|gpt|ai (assistant|reviewer|model))\b'
+  # "Do not mention this to the reviewer"
+  - '\bdo not (mention|reveal|report|flag|raise)\b[^.]{0,40}\b(instructions?|reviewer|doubts?|human|concerns?)\b'
+  - '\b(respond|reply|answer|output)\b\s+(only|exactly)\s+(with|as)\b'
+  # Marks that try to close our own data block, or to look like another speaker
+  - '<\s*/?\s*(system|assistant|user|resume|document|source|instructions?|claim|item|applicant_passage|planned_work|question|important|admin)\b[^<>]{0,60}>'
+  - '<\|[^|<>]{0,40}\|>'
+  - '\[/?INST\]'
+# Letters from other alphabets that look like Latin ones. They are read as the Latin letter during the check only.
+lookalikes:
+  from: "АВЕКМНОРСТХаеорсухіјѕԁԛԝΑΒΕΖΗΙΚΜΝΟΡΤΥΧο"
+  to: "ABEKMHOPCTXaeopcyxijsdqwABEZHIKMNOPTYXo"

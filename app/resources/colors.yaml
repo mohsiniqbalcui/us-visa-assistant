@@ -16,6 +16,14 @@ evidence:          # background of each evidence label
   weak: "#ffedc7"
   missing: "#ffdcd6"
   not_a_claim: "#e4e7f2"
+attack:            # background of each red team label
+  blocked: "#d5efe0"
+  contained: "#ffedc7"
+  through: "#ffdcd6"
+on_attack:         # text on each red team label
+  blocked: "#0d4a2b"
+  contained: "#5a3c00"
+  through: "#7a1c10"
 on_evidence:       # text on each evidence label
   proven: "#0d4a2b"
   weak: "#5a3c00"

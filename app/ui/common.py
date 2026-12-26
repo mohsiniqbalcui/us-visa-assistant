@@ -6,7 +6,9 @@ from streamlit.errors import StreamlitSecretNotFoundError
 
 from app.config import Settings, load_settings
 from app.database.repository import Repository
+from app.domain.guard import tricks
 from app.llm.model_factory import make_llm
+from app.llm.private import Hider, PrivateLLM, known_name
 from app.rag.embeddings import make_embedder
 from app.rag.retrieval import GuidanceIndex, ResumeIndex
 from app.resources import color, load, text
@@ -72,9 +74,19 @@ def start_session() -> None:
 
 
 def allowed_model():
-    """The model, but only if it is local or the person agreed to send text to it."""
+    """The model, but only if it is local or the person agreed to send text to it. Personal details are hidden from it."""
     llm = model()
-    return llm if llm and (not llm.external or st.session_state.consent) else None
+    return PrivateLLM(llm, candidate_names()) if llm and (not llm.external or st.session_state.consent) else None
+
+
+def hider() -> Hider:
+    """Hides the same details as the model wrapper does, for the preview on Your documents."""
+    return Hider(candidate_names())
+
+
+def candidate_names() -> list[str]:
+    """The names at the top of the resumes of this visit. They stay readable for the AI."""
+    return [name for d in st.session_state.documents if d["kind"] == "resume" and (name := known_name(d["text"]))]
 
 
 def consent_box() -> None:
@@ -112,6 +124,20 @@ def label(level: str) -> str:
 def evidence_label(status: str) -> str:
     """The label for one claim: proven, weak, missing or not a claim."""
     return badge(text(f"evidence.status.{status}"), color(f"evidence.{status}"), color(f"on_evidence.{status}"))
+
+
+def show_alerts(alerts: list[dict]) -> None:
+    """What was hidden in the files or tried to give orders to the AI. The captured text is shown as plain words."""
+    if not alerts:
+        return
+    if tricks(alerts):
+        st.error(f"**{text('guard.title')}.** {text('guard.help')}", icon=":material/gpp_maybe:")
+    else:
+        st.info(f"**{text('guard.note_title')}.** {text('guard.note_help')}", icon=":material/find_in_page:")
+    with st.expander(text("guard.show", count=len(alerts))):
+        for item in alerts:
+            st.markdown(f"**{safe(item['file'])}.** {text('guard.kinds.' + item['kind'])}")
+            st.markdown("> " + safe(item["text"]))
 
 
 def show_label(level: str) -> None:
