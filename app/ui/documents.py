@@ -2,11 +2,12 @@
 import streamlit as st
 
 from app.agents.document_agent import read_document
-from app.domain.guard import instruction_alerts
+from app.domain.guard import for_ai
 from app.llm.base import LLMError
 from app.rag.retrieval import compare
 from app.resources import text
-from app.services.cv_parser import DocumentError, hide_contact_details, read_file
+from app.services.cv_parser import DocumentError
+from app.services.document_service import make_document, read_upload
 from app.ui import common
 
 # How much of a document the preview shows.
@@ -36,10 +37,9 @@ def upload_form() -> None:
     if not (sent and file):
         return
     try:
-        # Contact details are of no use for the comparison, so drop them before anything else happens.
         # Text that a person cannot see is left out here, before the rules or the AI read anything.
-        content, alerts = read_file(file.name, file.getvalue())
-        content = hide_contact_details(content)
+        # Contact details are of no use for the comparison, so they are dropped as well.
+        content, alerts = read_upload(file.name, file.getvalue())
     except DocumentError as error:
         st.error(text(f"document_errors.{error.kind}"))
         return
@@ -53,8 +53,7 @@ def add_document(name: str, kind: str, content: str, hidden: list[dict] | None =
     count = session.resume.add(name, content)
     # A file with the same name replaces the earlier one.
     session.documents = [d for d in session.documents if d["name"] != name]
-    session.documents.append({"name": name, "kind": kind, "text": content, "passages": count, "claims": [], "quotes": [], "degree": None,
-                              "alerts": (hidden or []) + instruction_alerts(content)})
+    session.documents.append({**make_document(name, kind, content, hidden), "passages": count})
     return count
 
 
@@ -87,7 +86,7 @@ def ai_view(document: dict) -> None:
     """Show the text exactly as the AI would get it, so the person can check what is hidden before they agree."""
     with st.expander(text("privacy.title")):
         hider = common.hider()
-        shown = hider.hide(document["text"])
+        shown = hider.hide(for_ai(document["text"]))
         counts = ", ".join(f"{text('privacy.kinds.' + kind)} ({number})" for kind, number in hider.counts().items())
         st.write(text("privacy.hidden", kinds=counts) if counts else text("privacy.nothing"))
         if not hider.names:

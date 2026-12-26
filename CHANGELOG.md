@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0
+
+Security for the AI agents. Each part has its own branch: `hidden-instruction-protection`, `hide-personal-details`, `reviewer-sign-in` and `red-team-page`.
+
+- **Hidden instructions:** text that a person cannot see is left out of PDF and Word files, and orders to the AI are kept away from it.
+  The reviewer sees what was found, and the log counts it.
+- **Personal details:** the candidate's name, birth date, address, passport and other numbers are replaced with markers before the AI reads anything.
+- **Reviewer sign-in:** attorney, HR and auditor have different rights. Every decision carries the signed-in person.
+- **Red team:** a page that runs 22 attacks live and shows which were blocked.
+
 ## 1.2.0
 
 New part of the menu, "For employers and law firms". The pages for applicants work as in 1.1.0.

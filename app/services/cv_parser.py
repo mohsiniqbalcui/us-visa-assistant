@@ -1,11 +1,11 @@
 """Gets plain text out of an uploaded PDF, Word or text file."""
 import io
-import re
 
 import docx
 import pymupdf
 
 from app.domain.guard import clean
+from app.domain.privacy import PATTERNS, is_phone
 from app.services.visible_text import read_pdf, read_word
 
 MAX_BYTES = 10 * 1024 * 1024
@@ -55,15 +55,8 @@ def read_file(filename: str, data: bytes) -> tuple[str, list[dict]]:
 
 
 def hide_contact_details(text: str) -> str:
-    """Remove e-mail addresses, links and phone numbers before anything goes to a hosted model."""
-    text = re.sub(r"\S+@\S+\.\S+", "[email]", text)
-    text = re.sub(r"(https?://|www\.)\S+", "[link]", text)
-    return re.sub(r"(?<!\w)\+?\(?\d[\d\s().-]{8,}\d(?!\w)", _phone, text)
-
-
-def _phone(match: re.Match) -> str:
-    """Hide a phone number but keep year ranges such as 2016 - 2021."""
-    value = match.group(0)
-    if re.fullmatch(r"\s*(19|20)\d\d\s*[-.]+\s*(19|20)\d\d\s*", value):
-        return value
-    return "[phone]" if len(re.sub(r"\D", "", value)) >= 9 else value
+    """Remove e-mail addresses, links and phone numbers for good, as soon as a file is added."""
+    for kind in ("email", "link", "phone"):
+        # is_phone keeps year ranges such as 2016 - 2021.
+        text = PATTERNS[kind].sub(lambda m: m.group(0) if kind == "phone" and not is_phone(m.group(0)) else f"[{kind}]", text)
+    return text

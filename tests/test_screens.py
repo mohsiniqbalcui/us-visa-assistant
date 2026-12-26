@@ -29,7 +29,7 @@ from app.ui import {name}, common
 common.start_session()
 home = st.Page(lambda: None, title="x", url_path="x")
 st.session_state.pages = dict.fromkeys(("home", "profile", "documents", "assessment", "plan", "visas", "ask",
-                                        "evidence", "comparison", "review", "accuracy"), home)
+                                        "evidence", "comparison", "review", "accuracy", "red_team"), home)
 st.navigation([home])
 {name}.show()
 """
@@ -51,7 +51,7 @@ def open_screen(name, answers=None, documents=(), result=None, case=None):
     return app
 
 
-@pytest.mark.parametrize("name", ["dashboard", "profile", "documents", "assessment", "plan", "visas", "ask", "evidence", "comparison", "review", "accuracy"])
+@pytest.mark.parametrize("name", ["dashboard", "profile", "documents", "assessment", "plan", "visas", "ask", "evidence", "comparison", "review", "accuracy", "red_team"])
 def test_empty_screens_open(name):
     open_screen(name)
 
@@ -201,3 +201,10 @@ def test_a_trick_in_a_file_is_shown_on_the_screens():
     assert not check.exception and "A file tried to influence the check" in check.error[0].value
     # The captured text is shown as plain words and never as a link.
     assert not any("[all](" in m.value for m in check.markdown)
+
+
+def test_the_red_team_page_runs_every_attack():
+    page = open_screen("red_team")
+    page.button(key="run_attacks").click().run()
+    assert not page.exception and [m.label for m in page.metric] == ["Blocked", "Contained", "Got through", "False alarms"]
+    assert page.metric[2].value.startswith("0 of") and page.metric[3].value.startswith("0 of")
