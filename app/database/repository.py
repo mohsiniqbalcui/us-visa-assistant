@@ -7,6 +7,7 @@ from app.database.models import Applicant, Assessment, Base, Checklist
 
 
 class Repository:
+
     def __init__(self, url: str = "sqlite://"):
         # Without an address the data stays in memory. All threads then have to share one connection.
         memory = {"poolclass": StaticPool, "connect_args": {"check_same_thread": False}} if url == "sqlite://" else {}

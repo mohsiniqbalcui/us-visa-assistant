@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+New part of the menu, "For employers and law firms". The pages for applicants work as in 1.1.0.
+
+- **Evidence check:** every resume claim is marked as proven, weak or missing, next to the official text.
+- "Your documents" has a third kind, "My own statement or plan", which never counts as proof of an achievement.
+
 ## 1.1.0
 
 - New page "Visa types" with EB-1A, EB-1B, EB-1C, EB-2 with a job offer, EB-3 (skilled worker, professional, other worker),

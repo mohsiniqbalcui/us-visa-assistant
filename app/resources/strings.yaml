@@ -11,6 +11,9 @@ nav:
   plan: Plan
   visas: Visa types
   ask: Ask about the rules
+  applicants: For applicants
+  reviewers: For employers and law firms
+  evidence: Evidence check
 levels:
   strong: Strong evidence
   partial: Developing evidence
@@ -40,6 +43,9 @@ home:
   other_visas: Looking for O-1, EB-1, EB-3, H-1B or L-1?
   other_visas_text: Compare the visa types and go through a checklist for each one.
   open_visas: See all visa types
+  case_review: Checking a candidate's file?
+  case_review_text: Compare each resume claim with the documents.
+  open_case_review: Open the evidence check
   progress: "{done} of {total} required answers given"
   files: "Documents added: {count}"
   no_files: No documents yet
@@ -83,7 +89,9 @@ documents:
   kind: What are you adding?
   kind_resume: My resume
   kind_proof: Proof, such as a degree, letter, article or contract
+  kind_own: My own statement or plan
   resume_note: A resume helps to find your strong points. It does not count as proof, because it is your own word.
+  own_note: Your own statement explains your plans. It does not prove your achievements, because it is your own word.
   upload: Choose a PDF, Word or text file
   add: Add document
   added: "{name} was added. Passages: {count}."
@@ -259,3 +267,57 @@ ai_errors:
   failed: The AI service returned an error. Try again in a moment.
   bad_reply: The AI answer could not be read. Try again.
   shown: "{reason} The result below comes from the fixed rules."
+
+# ---------- Case review: evidence check ----------
+evidence:
+  title: Evidence check
+  intro: Every claim in the resume is compared with the documents and marked as proven, weak or missing. Fixed rules set the mark. The AI may add claims and raise doubts, but it cannot change a mark.
+  no_resume: Add a resume first, then the documents that prove it. You can also try a made-up candidate below.
+  sample_title: Try a made-up candidate
+  sample_text: These candidates and all their documents are invented.
+  sample_replace: This replaces the documents that are open now.
+  sample_pick: Candidate
+  sample_load: Load this candidate
+  sample_resume: resume.txt
+  files: "Documents to compare: {count}"
+  add_files: Add or remove documents
+  run: Check the evidence
+  again: Check again
+  running: Checking the evidence
+  finished: Evidence check finished
+  changed: The documents changed after this check. Run it again.
+  no_name: The first line of the resume does not look like a name, so the app could not check that the documents belong to this candidate.
+  nothing: No claims were found in the resume. Add lines about degrees, prizes, publications, roles or other achievements.
+  steps:
+    claims: Claims read from the resume
+    proof: Claims compared with the documents
+    second_opinion: Second opinion done
+  status:
+    proven: Proven
+    weak: Weak
+    missing: Missing
+  status_help: '"Proven" means that an uploaded document says the same and has the kind of proof the rule asks for. The app cannot check whether a document is genuine, and an attorney still has to judge its quality.'
+  reasons:
+    no_document: No document was found for this claim.
+    own_word: Only the candidate's own statement says this. A document from somebody else is needed.
+    name_missing: The document does not name the candidate.
+    numbers_differ: The document does not show the same numbers.
+    years_differ: The document does not show the same year or period.
+    speaks_against: The document has words that speak against this claim. Read it closely.
+    quality_missing: The document is about this, but does not show what the rule asks for.
+    confirmed: The document confirms the details and has the kind of proof the rule asks for.
+  show: Show
+  everything: All
+  claim: Claim
+  claim_document: Found in a document, not on the resume
+  claim_ai: Found by the AI
+  document: Document
+  ask: What is needed
+  rule: Official text
+  more_rules: The same point for other visas
+  open_source: Open the official page
+  doubt: "The AI has a doubt: {reason}"
+  ai_on: The AI read the resume too and gave a second opinion.
+  ai_off: No AI was used. The marks come from the fixed rules only.
+  dropped: "AI claims left out because the quote is not in the resume: {count}."
+  unused: "These documents support no claim that was found: {names}. Check whether the resume leaves something out."

@@ -26,13 +26,14 @@ import streamlit as st
 from app.ui import {name}, common
 common.start_session()
 home = st.Page(lambda: None, title="x", url_path="x")
-st.session_state.pages = dict.fromkeys(("home", "profile", "documents", "assessment", "plan", "visas", "ask"), home)
+st.session_state.pages = dict.fromkeys(("home", "profile", "documents", "assessment", "plan", "visas", "ask",
+                                        "evidence"), home)
 st.navigation([home])
 {name}.show()
 """
 
 
-def open_screen(name, answers=None, documents=(), result=None):
+def open_screen(name, answers=None, documents=(), result=None, case=None):
     app = AppTest.from_string(SCREEN.format(name=name), default_timeout=30)
     resume = ResumeIndex(WordMatchEmbedder())
     for document in documents:
@@ -42,12 +43,15 @@ def open_screen(name, answers=None, documents=(), result=None):
     app.session_state["resume"] = resume
     app.session_state["result"] = result
     app.session_state["consent"] = False
+    app.session_state["case"] = case
     app.run()
     assert not app.exception, app.exception
     return app
 
 
-@pytest.mark.parametrize("name", ["dashboard", "profile", "documents", "assessment", "plan", "visas", "ask"])
+@pytest.mark.parametrize("name", ["dashboard", "profile", "documents", "assessment", "plan", "visas", "ask", "evidence"])
+
+
 def test_empty_screens_open(name):
     open_screen(name)
 
@@ -71,6 +75,8 @@ def test_hosted_visitors_do_not_share_answers(monkeypatch):
 
 
 @pytest.mark.parametrize("answers", [STRONG, WEAK])
+
+
 def test_assessment_then_plan(answers):
     files = [{"name": "cv.pdf", "kind": "resume", "text": RESUME, "passages": 2, "claims": [], "quotes": [], "degree": None}]
     open_screen("documents", answers, files)
@@ -116,3 +122,20 @@ def test_question_without_a_model_shows_sources():
     app.text_input[0].set_value("What is national importance?")
     app.button[0].click().run()
     assert not app.exception and len(app.expander) == 5
+
+
+def test_a_sample_candidate_goes_through_the_check():
+    check = open_screen("evidence")
+    check.button(key="load_sample").click().run()
+    check.button(key="run_check").click().run()
+    assert not check.exception and [m.value for m in check.metric] == ["3", "0", "2"]
+
+
+def test_changed_documents_are_noticed():
+    check = open_screen("evidence")
+    check.button(key="load_sample").click().run()
+    check.button(key="run_check").click().run()
+    assert not check.warning
+    check.session_state["documents"] = check.session_state["documents"][:-1]
+    check.run()
+    assert "The documents changed after this check. Run it again." in [w.value for w in check.warning]

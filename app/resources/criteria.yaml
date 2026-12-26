@@ -1,0 +1,270 @@
+# criteria.yaml: what the evidence checker looks for, and which visa each point belongs to.
+# In a KMM app this becomes a shared resource file.
+#
+# claim    words that show a resume line makes this claim (regular expressions, upper and lower case are equal)
+# not      words that show the line only sounds like it
+# unless   leave the line to these other points when they match too
+# document words that show a document is about this point
+# shows    what the document must show, taken from the official text. Without it the claim stays "weak"
+# against  words that show that the document does not support the claim, such as "finalist" for a prize
+# from_document  this point normally stands in a document and not on the resume
+# own_word_counts  the person's own plan or statement is the right document for this point
+# sources  the official passage for each visa: [file in knowledge_base, start of the line]
+criteria:
+  advanced:
+    label: Advanced degree
+    claim: ["\\bph\\.?\\s?d\\b", "\\bdoctor(ate)?\\b (of|in|degree)", "\\bmaster(['’]?s)?\\s+(of|in|degree)", "\\bm\\.?\\s?sc\\b", "\\bmba\\b", "\\bm\\.?eng\\b"]
+    document: ["degree", "diploma", "transcript", "\\bconfer(s|red)?\\b", "\\bph\\.?\\s?d\\b", "doctor(ate)?\\b", "master"]
+    against: ["\\benrolled\\b", "\\bcandidate for\\b", "\\bexpected\\b", "\\bwithdr(ew|awn)\\b", "\\bin progress\\b", "\\bnot (yet )?completed\\b"]
+    ask: An official academic record with the same degree, school and year
+    sources:
+      eb2_niw: [regulations/8_cfr_204_5_k.md, "(A) An official academic record showing that the alien has a United States advanced degree"]
+  bachelor:
+    label: Bachelor's degree
+    claim: ["\\bbachelor", "\\bb\\.?\\s?sc\\b", "\\bb\\.?eng\\b"]
+    document: ["degree", "diploma", "transcript", "bachelor", "\\bb\\.?\\s?sc\\b"]
+    against: ["\\benrolled\\b", "\\bcandidate for\\b", "\\bexpected\\b", "\\bwithdr(ew|awn)\\b", "\\bin progress\\b", "\\bnot (yet )?completed\\b"]
+    ask: An official academic record with the same degree, school and year
+    sources:
+      eb2_niw: [regulations/8_cfr_204_5_k.md, "(B) An official academic record showing that the alien has a United States baccalaureate"]
+  experience:
+    label: Work experience
+    claim: ["\\b(19|20)\\d\\d\\s*(-|–|to)\\s*((19|20)\\d\\d|present|now|today)", "\\b\\d+\\+?\\s+years\\b.*\\bexperience"]
+    not: ["university", "college", "school of", "volunteer"]
+    unless: [advanced, bachelor, judge, members]
+    document: ["employ", "worked", "\\brole\\b", "position", "served as", "has been"]
+    shows: ["full.?time", "dut(y|ies)", "responsib", "\\bas (an? |the )?\\w+", "has been \\w+"]
+    ask: A letter from the employer with the dates, the job title and the duties
+    sources:
+      eb2_niw: [regulations/8_cfr_204_5_k.md, "(B) An official academic record showing that the alien has a United States baccalaureate"]
+  awards:
+    label: Prizes and awards
+    claim: ["\\bawards?\\b", "\\bprizes?\\b", "\\bmedal", "\\bawarded\\b", "\\bof the (year|month)\\b", "\\bwon\\b"]
+    not: ["scholarship", "tuition"]
+    unless: [judge, advanced, bachelor, leading, experience]
+    document: ["award", "prize", "medal", "winner", "of the (year|month)"]
+    shows: ["national", "international", "world", "global", "europe", "countr", "\\bjury\\b", "nominat", "selected", "chosen"]
+    against: ["\\bfinalists?\\b", "\\bnominee\\b", "\\bshort.?listed\\b", "\\brunner.up\\b", "\\bnot (selected|chosen)\\b", "\\banother winner\\b"]
+    ask: A certificate, and proof that the prize is national or international and how winners are chosen
+    sources:
+      eb1a: [regulations/8_cfr_204_5_h.md, "(i) Documentation"]
+      o1a: [regulations/8_cfr_214_2_o_3_iii.md, "(1) Documentation"]
+      eb2_niw: [uscis/policy_manual_vol6_partF_ch5.md, "- Evidence that the person’s work has influenced"]
+  members:
+    label: Selective memberships
+    claim: ["\\bmember of\\b", "\\belected\\b.*\\b(fellow|member)", "\\bfellow of\\b", "\\b(?-i:[A-Z]{3,}) (senior )?(member|fellow)\\b"]
+    not: ["team", "committee", "\\bjury\\b", "panel", "\\bstaff\\b"]
+    document: ["member", "fellow"]
+    shows: ["elect(ed|ion)", "nominat", "outstanding"]
+    ask: The admission rules, showing that members need outstanding achievements
+    sources:
+      eb1a: [regulations/8_cfr_204_5_h.md, "(ii) Documentation"]
+      o1a: [regulations/8_cfr_214_2_o_3_iii.md, "(2) Documentation"]
+  press:
+    label: Press about the person
+    claim: ["\\bfeatured (in|on|by)\\b", "\\binterview(ed)? (by|in|on|with)\\b", "\\bprofiled? (in|by)\\b", "\\bquoted (in|by)\\b", "\\breviewed in\\b", "\\bnamed in\\b", "\\b(press|media) coverage\\b"]
+    document: ["magazine", "review\\b", "news", "\\bpost\\b", "journal", "times", "weekly", "daily", "article", "forbes"]
+    shows: ["\\bby (?-i:[A-Z][a-z]+ [A-Z])"]
+    ask: The article itself, with its title, date and author
+    sources:
+      eb1a: [regulations/8_cfr_204_5_h.md, "(iii) Published material"]
+      o1a: [regulations/8_cfr_214_2_o_3_iii.md, "(3) Published material"]
+      eb2_niw: [uscis/policy_manual_vol6_partF_ch5.md, "- Published articles or media reports"]
+  judge:
+    label: Judging the work of others
+    claim: ["\\breviewer\\b", "\\breviewed \\d+", "\\bjury (member|of)\\b", "\\bon the jury\\b", "\\bjudge (at|for|of|in)\\b", "\\bprogram committee\\b", "\\breview panel\\b", "\\beditorial board\\b"]
+    document: ["review", "\\bjury\\b", "\\bjudge", "program committee", "panel", "editor"]
+    shows: ["thank", "\\b(reviewed|evaluated|scored|judged|served)\\b", "completed", "for serving"]
+    against: ["\\bdeclined\\b", "\\bplease confirm\\b"]
+    ask: Proof that the review was done, and not only the invitation
+    sources:
+      eb1a: [regulations/8_cfr_204_5_h.md, "(iv) Evidence"]
+      o1a: [regulations/8_cfr_214_2_o_3_iii.md, "(4) Evidence"]
+  contributions:
+    label: Original contributions
+    claim: ["\\bpatent", "\\binvent(ed|or)\\b", "^(built|developed|created|designed|discovered)\\b", "\\bused (by|in) \\d", "\\badopted by\\b", "\\blicen[sc]ed to\\b", "\\bopen.source\\b", "\\bcited (in|by) \\d+ (?!times)"]
+    unless: [articles]
+    document: ["patent", "invent", "\\buse[ds]?\\b", "adopt", "licen[sc]e", "download", "\\bcited\\b", "discover", "developed", "reported by"]
+    shows: ["\\buse[ds] (by|in|the)", "\\badopted\\b", "licen[sc]e", "\\bcited\\b", "changed", "relies on"]
+    against: ["\\bapplications? (is |are )?pending\\b", "\\bpatent pending\\b", "\\brejected\\b"]
+    ask: Proof that others in the field use, license, cite or rely on the work
+    sources:
+      eb1a: [regulations/8_cfr_204_5_h.md, "(v) Evidence"]
+      o1a: [regulations/8_cfr_214_2_o_3_iii.md, "(5) Evidence"]
+      eb2_niw: [uscis/policy_manual_vol6_partF_ch5.md, "- Documents showing technology that the person invented"]
+  articles:
+    label: Scholarly articles
+    claim: ["\\b(published|authored?|co-?author(ed)?|wrote|written)\\b.*\\b(articles?|papers?|publications?|columns?|books?)\\b", "\\b\\d+ ([\\w-]+ ){0,3}(articles|papers|publications)\\b"]
+    not: ["\\bread\\b"]
+    document: ["article", "paper", "publication", "citation"]
+    ask: The articles or an independent list, with the same numbers
+    sources:
+      eb1a: [regulations/8_cfr_204_5_h.md, "(vi) Evidence"]
+      o1a: [regulations/8_cfr_214_2_o_3_iii.md, "(6) Evidence"]
+      eb2_niw: [uscis/policy_manual_vol6_partF_ch5.md, "- Documentation demonstrating a strong citation history"]
+  leading:
+    label: Leading or critical role
+    claim: ["\\b(co-?)?founder\\b", "\\bc[et]o\\b", "\\bchief\\b", "\\bhead\\b", "\\bdirector\\b", "\\b(critical|leading) role\\b", "\\bprincipal investigator\\b", "\\bpresident\\b"]
+    document: ["\\brole\\b", "founder", "\\bhead\\b", "director", "employ", "worked", "\\bcoach\\b", "\\bled\\b"]
+    shows: ["(critical|leading|essential|key)( \\w+)? (role|to)\\b", "\\brole is (critical|essential)", "distinguished"]
+    ask: A letter that says why the role was critical, and proof of the organization's reputation
+    sources:
+      eb1a: [regulations/8_cfr_204_5_h.md, "(viii) Evidence"]
+      o1a: [regulations/8_cfr_214_2_o_3_iii.md, "(7) Evidence"]
+  salary:
+    label: High pay
+    claim: ["\\bsalary\\b", "\\bcompensation of\\b", "\\bremuneration\\b", "\\b(fee|pay) of\\b", "\\bearns? \\$"]
+    unless: [commercial]
+    document: ["salary", "compensation", "wage", "\\bfee\\b", "\\bpay\\b"]
+    shows: ["percentile", "median", "average", "wage (data|survey)", "compared"]
+    ask: Pay records together with wage data for the same job
+    sources:
+      eb1a: [regulations/8_cfr_204_5_h.md, "(ix) Evidence"]
+      o1a: [regulations/8_cfr_214_2_o_3_iii.md, "(8) Evidence"]
+  exhibitions:
+    label: Artistic exhibitions
+    claim: ["\\bexhibit(ed|ion)", "\\bbiennale\\b", "\\bgallery\\b"]
+    document: ["exhibit", "biennale", "gallery", "catalog"]
+    ask: The program or catalog that names the person
+    sources:
+      eb1a: [regulations/8_cfr_204_5_h.md, "(vii) Evidence"]
+  commercial:
+    label: Commercial success in the performing arts
+    claim: ["\\bbox office\\b", "\\balbums? sold\\b", "\\brecord sales\\b", "\\bplatinum\\b"]
+    document: ["box office", "receipts", "sales"]
+    ask: Box office or sales records
+    sources:
+      eb1a: [regulations/8_cfr_204_5_h.md, "(x) Evidence"]
+  interest:
+    label: Interest or funding from others
+    claim: ["\\braised \\$", "\\bventure\\b", "\\binvestment (of|from)\\b", "\\bgrant from\\b", "\\bfunded by\\b", "\\bletters? of (intent|interest)\\b"]
+    document: ["letters? of (intent|interest)", "interested in", "\\bgrants?\\b", "\\binvest"]
+    from_document: ["letters? of (intent|interest)", "interested in (buying|using|funding|licensing|testing)", "commit(s|ment)? to invest"]
+    ask: A signed letter, contract or funding agreement
+    sources:
+      eb2_niw: [uscis/policy_manual_vol6_partF_ch5.md, "- Correspondence from prospective"]
+  waiver:
+    label: Reason to waive the job offer
+    claim: ["\\b(co-?)?founder\\b", "\\bown (business|company)\\b", "\\bself.employed\\b"]
+    document: ["founder", "owner", "government agency", "urgent", "public health"]
+    from_document: ["government agency", "national security", "\\burgent(ly)?\\b"]
+    shows: ["government agency", "national security", "\\burgent(ly)?\\b", "creates? \\d+ (us )?jobs", "impractical"]
+    ask: Proof of urgency, agency support, US jobs, or why a job offer does not fit the work
+    sources:
+      eb2_niw: [uscis/policy_manual_vol6_partF_ch5.md, "- Whether, in light of the nature"]
+  endeavor:
+    label: Specific planned work in the United States
+    from_document: ["proposed endeavor", "planned work", "\\bi (will|plan to|intend to)\\b"]
+    own_word_counts: true
+    ask: A statement that names the specific projects and goals
+    sources:
+      eb2_niw: [uscis/policy_manual_vol6_partF_ch5.md, "For example, while engineer is an occupation"]
+      eb1a: [regulations/8_cfr_204_5_h.md, "(5) No offer of employment required"]
+  plan:
+    label: Written plan
+    from_document: ["\\b(business|project|work|research) plan\\b"]
+    shows: ["budget", "milestone", "timeline", "funding"]
+    own_word_counts: true
+    ask: A plan with steps, budget and timeline
+    sources:
+      eb2_niw: [uscis/policy_manual_vol6_partF_ch5.md, "- A plan describing how the person"]
+      eb1a: [regulations/8_cfr_204_5_h.md, "(5) No offer of employment required"]
+  reach:
+    label: Importance beyond one employer
+    from_document: ["national(ly)? importan", "nationwide", "national (priority|strategy|interest)", "whole (industry|field)"]
+    ask: An independent document about the wider effect of the specific work
+    sources:
+      eb2_niw: [uscis/policy_manual_vol6_partF_ch5.md, "Benefits to a specific employer alone"]
+  letters:
+    label: Letters from experts
+    from_document: ["letter of (recommendation|support)", "recommendation letter", "expert letter", "\\bi (strongly )?recommend\\b"]
+    shows: ["first.?hand", "\\bi (know|have (known|tested|used|read))\\b"]
+    ask: A detailed letter from an expert with first-hand knowledge
+    sources:
+      eb2_niw: [uscis/policy_manual_vol6_partF_ch5.md, "Letters may be persuasive"]
+  petitioner:
+    label: US employer or agent who files
+    from_document: ["united states agent", "\\bu\\.?s\\.? agent\\b", "\\bpetitioner\\b", "offer letter", "offer of employment"]
+    ask: A signed contract or a summary of the spoken agreement
+    sources:
+      o1a: [regulations/8_cfr_214_2_o_filing.md, "(B) Copies of any written contracts"]
+      eb1a: [regulations/8_cfr_204_5_h.md, "(5) No offer of employment required"]
+  event:
+    label: Planned work with dates
+    from_document: ["itinerary", "start(s|ing)? (date|on)"]
+    ask: A description of the work with start and end dates
+    sources:
+      o1a: [regulations/8_cfr_214_2_o_filing.md, "(C) An explanation of the nature"]
+  opinion:
+    label: Advisory opinion
+    from_document: ["advisory opinion"]
+    ask: The written opinion of a peer group or expert
+    sources:
+      o1a: [regulations/8_cfr_214_2_o_filing.md, "(D) A written advisory opinion"]
+
+# The three visas that are compared. The groups of EB-1A and O-1A come from visas.yaml, so they exist only once.
+# "items" links each checklist point to the criteria above. Points without a link need a person's judgement
+# and are listed for the attorney instead of being scored.
+paths:
+  eb2_niw:
+    short: EB-2 NIW
+    groups:
+    - title: EB-2 qualification
+      need: 1
+      items:
+      - {id: advanced, text: Advanced degree}
+      - {id: bachelor5, text: Bachelor's degree and 5 years of experience}
+    - title: Importance of the work
+      need: all
+      items:
+      - {id: endeavor, text: Specific planned work}
+      - {id: reach, text: Effect beyond one employer}
+    - title: Well positioned to do it
+      need: 3
+      items:
+      - {id: record, text: "Record of success, such as articles, awards, press or work that others use"}
+      - {id: plan, text: Written plan}
+      - {id: interest, text: Interest or funding from others}
+      - {id: letters, text: Letters from experts}
+    - title: Reason to waive the job offer
+      need: 1
+      items:
+      - {id: waiver, text: Reason to waive the job offer}
+    items:
+      advanced: [advanced]
+      bachelor5: [bachelor, experience]
+      endeavor: [endeavor]
+      reach: [reach, contributions]
+      record: [articles, awards, press, contributions]
+      plan: [plan]
+      interest: [interest]
+      letters: [letters]
+      waiver: [waiver]
+  eb1a:
+    short: EB-1A
+    items:
+      awards: [awards]
+      members: [members]
+      press: [press]
+      judge: [judge]
+      contributions: [contributions]
+      articles: [articles]
+      exhibitions: [exhibitions]
+      leading: [leading]
+      salary: [salary]
+      commercial: [commercial]
+      continue: [endeavor, plan, petitioner]
+  o1a:
+    short: O-1A
+    items:
+      awards: [awards]
+      members: [members]
+      press: [press]
+      judge: [judge]
+      contributions: [contributions]
+      articles: [articles]
+      critical: [leading]
+      salary: [salary]
+      petitioner: [petitioner]
+      event: [event]
+      opinion: [opinion]

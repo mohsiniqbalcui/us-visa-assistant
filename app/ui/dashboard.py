@@ -43,6 +43,12 @@ def show() -> None:
         st.write(text("home.other_visas_text"))
         st.page_link(session.pages["visas"], label=text("home.open_visas"))
 
+    # Employers and law firms check a candidate's file instead.
+    with st.container(border=True):
+        st.markdown(f"**{text('home.case_review')}**")
+        st.write(text("home.case_review_text"))
+        st.page_link(session.pages["evidence"], label=text("home.open_case_review"))
+
     if len(history) > 1:
         with st.expander(text("home.history")):
             st.table([{text("home.history_when"): h["when"].strftime("%d %b %Y"),
