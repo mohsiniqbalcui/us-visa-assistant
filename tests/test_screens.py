@@ -8,6 +8,7 @@ from streamlit.testing.v1 import AppTest
 from app.config import Settings
 from app.rag.embeddings import WordMatchEmbedder
 from app.rag.retrieval import ResumeIndex
+from app.resources import text
 from app.ui import common, sign_in
 from tests.conftest import RESUME, ROOT, STRONG, WEAK
 
@@ -29,14 +30,15 @@ from app.ui import {name}, common
 common.start_session()
 home = st.Page(lambda: None, title="x", url_path="x")
 st.session_state.pages = dict.fromkeys(("home", "profile", "documents", "assessment", "plan", "visas", "ask",
-                                        "evidence", "comparison", "review", "accuracy", "red_team"), home)
+                                        "evidence", "comparison", "review", "accuracy", "red_team",
+                                        "learn_idea", "learn_problem", "learn_use"), home)
 st.navigation([home])
-{name}.show()
+{name}.{function}()
 """
 
 
-def open_screen(name, answers=None, documents=(), result=None, case=None):
-    app = AppTest.from_string(SCREEN.format(name=name), default_timeout=30)
+def open_screen(name, answers=None, documents=(), result=None, case=None, function="show"):
+    app = AppTest.from_string(SCREEN.format(name=name, function=function), default_timeout=30)
     resume = ResumeIndex(WordMatchEmbedder())
     for document in documents:
         resume.add(document["name"], document["text"])
@@ -54,6 +56,12 @@ def open_screen(name, answers=None, documents=(), result=None, case=None):
 @pytest.mark.parametrize("name", ["dashboard", "profile", "documents", "assessment", "plan", "visas", "ask", "evidence", "comparison", "review", "accuracy", "red_team"])
 def test_empty_screens_open(name):
     open_screen(name)
+
+
+@pytest.mark.parametrize("function", ["idea", "problem", "use"])
+def test_learning_pages_open(function):
+    page = open_screen("learning", function=function)
+    assert page.title[0].value == text(f"learning.{function}.title")
 
 
 def test_an_answer_is_saved():

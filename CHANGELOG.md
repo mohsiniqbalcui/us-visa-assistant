@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0
+
+- **Learning:** a new part of the menu with three pages for new users: the idea, the problem it solves and how to use the app.
+
 ## 1.3.0
 
 Security for the AI agents. Each part has its own branch: `hidden-instruction-protection`, `hide-personal-details`, `reviewer-sign-in` and `red-team-page`.
