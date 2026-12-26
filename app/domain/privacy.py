@@ -1,6 +1,6 @@
 """Finds personal details in a text and puts a neutral word in their place, before a language model reads it.
 
-Plain functions only. The original text stays inside the app, because the fixed rules need the name to check whose document it is.
+Plain functions only. The candidate's name stays readable, so the model can tell whose document it reads. Other people are hidden.
 Each detail gets its own marker, such as [id-number-1]. When the model quotes a marker, the app puts the real words back.
 """
 import re
@@ -45,25 +45,14 @@ def known_name(resume: str) -> str:
     return candidate_name(resume) or (candidate_name(labelled.group(1)) if labelled else "")
 
 
-def _name_patterns(name: str) -> list[tuple[str, re.Pattern]]:
-    """The whole name in any spelling, then its parts. A part needs a capital letter, so a word such as "field" stays."""
-    parts = name.split()
-    found = [("candidate", re.compile(r"\b" + r"[\s,]+".join(map(re.escape, parts)) + r"\b", re.I)),
-             # "Hartwig, Lena" is common on certificates.
-             ("candidate", re.compile(r"\b" + re.escape(parts[-1]) + r",\s*" + r"\s+".join(map(re.escape, parts[:-1])) + r"\b", re.I))]
-    for part in reversed(parts):
-        # Initials and very short parts would match far too often.
-        if len(part) > 2:
-            kind = "candidate-surname" if part == parts[-1] else "candidate-first-name"
-            found.append((kind, re.compile(rf"\b(?:{re.escape(part)}|{re.escape(part.upper())})\b")))
-    return found
-
-
 class Hider:
-    """Hides the details of one request and can put them back into the reply. Make a new one for each request."""
+    """Hides the details of one request and can put them back into the reply. Make a new one for each request.
+
+    names are the candidates, whose own names are not hidden.
+    """
 
     def __init__(self, names: list[str] = ()):
-        self.names = [n for n in names if n]
+        self.surnames = {n.split()[-1].lower() for n in names if n}
         self.originals: dict[str, str] = {}  # marker -> the real words, in the order they were found
 
     def _marker(self, kind: str, value: str) -> str:
@@ -81,27 +70,23 @@ class Hider:
             value = match.group(part)
             if kind == "phone" and not is_phone(value):
                 return value
+            # "Ms Hartwig" can be the candidate, and that name stays.
+            if kind == "person" and value.split()[-1].lower() in self.surnames:
+                return match.group(0)
             before, after = text[match.start():match.start(part)], text[match.end(part):match.end()]
             return before + self._marker(kind, value) + after
         return pattern.sub(replace, text)
 
     def hide(self, text: str) -> str:
         """The text as the model may see it."""
-        # Addresses on the internet often hold the name, so they go first and stay in one piece.
-        for kind in ("email", "link"):
-            text = self._hide(kind, PATTERNS[kind], text)
-        for name in self.names:
-            for kind, pattern in _name_patterns(name):
-                text = self._hide(kind, pattern, text)
         for kind, pattern in PATTERNS.items():
-            if kind not in ("email", "link"):
-                text = self._hide(kind, pattern, text)
+            text = self._hide(kind, pattern, text)
         return text
 
     def restore(self, value):
         """Put the real words back into a reply. Works on texts, lists and dictionaries."""
         if isinstance(value, str):
-            # The last marker may hold an earlier one, such as a name inside an address.
+            # The last marker may hold an earlier one, such as a phone number inside an address.
             for marker, original in reversed(self.originals.items()):
                 value = value.replace(marker, original)
             return value

@@ -176,7 +176,7 @@ def test_the_model_on_every_screen_hides_personal_details(monkeypatch):
     resume = {"name": "cv.txt", "kind": "resume", "text": "Lena Hartwig\nPassport: C01X00T478", "passages": 1, "claims": [], "quotes": [], "degree": None}
     page = open_screen("documents", documents=[resume])
     shown = page.code[0].value
-    assert "Hartwig" not in shown and "C01X00T478" not in shown and "[candidate-1]" in shown
+    assert "Lena Hartwig" in shown and "C01X00T478" not in shown and "[id-number-1]" in shown
     monkeypatch.setattr(common.st, "session_state", SimpleNamespace(documents=[resume], consent=True))
     assert isinstance(common.allowed_model(), PrivateLLM) and common.allowed_model().names == ["Lena Hartwig"]
 
