@@ -1,5 +1,6 @@
 """Opens every screen the way Streamlit does and checks that none of them fails."""
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 from streamlit.testing.v1 import AppTest
@@ -166,6 +167,18 @@ def test_with_accounts_only_a_password_opens_the_reviewer_page(monkeypatch):
     page.run()
     assert page.session_state["user"] is None
     sign_in.service.clear()
+
+
+def test_the_model_on_every_screen_hides_personal_details(monkeypatch):
+    from app.llm.private import PrivateLLM
+    from tests.conftest import FakeLLM
+    monkeypatch.setattr(common, "model", lambda: FakeLLM())
+    resume = {"name": "cv.txt", "kind": "resume", "text": "Lena Hartwig\nPassport: C01X00T478", "passages": 1, "claims": [], "quotes": [], "degree": None}
+    page = open_screen("documents", documents=[resume])
+    shown = page.code[0].value
+    assert "Hartwig" not in shown and "C01X00T478" not in shown and "[candidate-1]" in shown
+    monkeypatch.setattr(common.st, "session_state", SimpleNamespace(documents=[resume], consent=True))
+    assert isinstance(common.allowed_model(), PrivateLLM) and common.allowed_model().names == ["Lena Hartwig"]
 
 
 def test_changed_documents_are_noticed():
