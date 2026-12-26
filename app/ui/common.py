@@ -7,6 +7,7 @@ from streamlit.errors import StreamlitSecretNotFoundError
 from app.config import Settings, load_settings
 from app.database.repository import Repository
 from app.llm.model_factory import make_llm
+from app.llm.private import Hider, PrivateLLM, known_name
 from app.rag.embeddings import make_embedder
 from app.rag.retrieval import GuidanceIndex, ResumeIndex
 from app.resources import color, load, text
@@ -72,9 +73,19 @@ def start_session() -> None:
 
 
 def allowed_model():
-    """The model, but only if it is local or the person agreed to send text to it."""
+    """The model, but only if it is local or the person agreed to send text to it. Personal details are hidden from it."""
     llm = model()
-    return llm if llm and (not llm.external or st.session_state.consent) else None
+    return PrivateLLM(llm, candidate_names()) if llm and (not llm.external or st.session_state.consent) else None
+
+
+def hider() -> Hider:
+    """Hides the same details as the model wrapper does, for the preview on Your documents."""
+    return Hider(candidate_names())
+
+
+def candidate_names() -> list[str]:
+    """The names at the top of the resumes of this visit."""
+    return [name for d in st.session_state.documents if d["kind"] == "resume" and (name := known_name(d["text"]))]
 
 
 def consent_box() -> None:

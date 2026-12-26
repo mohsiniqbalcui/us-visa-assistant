@@ -8,6 +8,9 @@ from app.resources import text
 from app.services.cv_parser import DocumentError, extract_text, hide_contact_details
 from app.ui import common
 
+# How much of a document the preview shows.
+PREVIEW = 3000
+
 
 def show() -> None:
     session = st.session_state
@@ -72,6 +75,21 @@ def document_card(document: dict) -> None:
         for fact in document["quotes"]:
             st.markdown(f"**{claims[fact['claim']]['label']}.** {common.safe(fact['statement'])}")
             st.markdown("> " + common.safe(" ".join(fact["quote"].split())))
+        ai_view(document)
+
+
+def ai_view(document: dict) -> None:
+    """Show the text exactly as the AI would get it, so the person can check what is hidden before they agree."""
+    with st.expander(text("privacy.title")):
+        hider = common.hider()
+        shown = hider.hide(document["text"])
+        counts = ", ".join(f"{text('privacy.kinds.' + kind)} ({number})" for kind, number in hider.counts().items())
+        st.write(text("privacy.hidden", kinds=counts) if counts else text("privacy.nothing"))
+        if not hider.names:
+            st.warning(text("privacy.no_name"))
+        st.caption(text("privacy.limits"))
+        # A plain text box, so nothing in the document can turn into a link or a picture.
+        st.code(shown[:PREVIEW], language=None, wrap_lines=True)
 
 
 def read_with_ai(document: dict) -> None:
