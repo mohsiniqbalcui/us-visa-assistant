@@ -68,9 +68,9 @@ To run the model on your own computer instead, set `LLM_PROVIDER=huggingface` in
 
 ## Personal details stay out of the AI
 
-Every request to the language model goes through `app/llm/private.py`. It replaces the candidate's name, contact details,
-address, birth date, nationality, passport and USCIS numbers, and titled names such as "Dr Osei", with markers such as
-`[passport-1]`. The real words are put back into the reply inside the app, so quotes can still be checked.
+Every request to the language model goes through `app/llm/private.py`. It replaces contact details, address, birth
+date, nationality, passport and USCIS numbers, and other people with a title, such as "Dr Osei", with markers such as
+`[id-number-1]`. The candidate's own name is not hidden. The real words are put back into the reply inside the app, so quotes can still be checked.
 
 The patterns are in `app/domain/privacy.py`. They can miss a detail, and employers, schools and prizes are not hidden. "Your documents"
 shows the exact text that the AI would get.

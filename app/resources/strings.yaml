@@ -70,7 +70,7 @@ home:
   delete_button: Delete everything
 consent:
   label: "I agree to send text to {name}"
-  help: "The AI features send your answers, the description of your work and document text to Groq, a hosted service. Your name, contact details, address, birth date and ID numbers are replaced with markers first. Employers, schools and job details are not. Open Your documents to see the exact text. Without your agreement nothing is sent."
+  help: "The AI features send your answers, the description of your work and document text to Groq, a hosted service. Your contact details, address, birth date and ID numbers are replaced with markers first. Your name, employers, schools and job details are not. Open Your documents to see the exact text. Without your agreement nothing is sent."
   local: "The AI model runs inside this app. Nothing is sent to another AI service."
 profile:
   title: Your profile
@@ -118,12 +118,8 @@ privacy:
   title: See what the AI gets from this document
   hidden: "Hidden from the AI: {kinds}."
   nothing: No personal details were found in this document.
-  no_name: No name was found at the top of a resume, so the candidate's name is not hidden. Put the name on the first line of the resume.
-  limits: The search follows fixed patterns and can miss a detail. Other people are only hidden when a title such as Dr or Ms stands before the name. Employers, schools and prizes stay, because the check needs them.
+  limits: The search follows fixed patterns and can miss a detail. The candidate's name stays. Other people are only hidden when a title such as Dr or Ms stands before the name. Employers, schools and prizes stay, because the check needs them.
   kinds:
-    candidate: candidate's name
-    candidate-surname: candidate's surname
-    candidate-first-name: candidate's first name
     person: another person
     email: e-mail address
     link: link

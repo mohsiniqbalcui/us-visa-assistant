@@ -84,7 +84,7 @@ def hider() -> Hider:
 
 
 def candidate_names() -> list[str]:
-    """The names at the top of the resumes of this visit."""
+    """The names at the top of the resumes of this visit. They stay readable for the AI."""
     return [name for d in st.session_state.documents if d["kind"] == "resume" and (name := known_name(d["text"]))]
 
 

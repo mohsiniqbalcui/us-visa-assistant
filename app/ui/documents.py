@@ -85,8 +85,6 @@ def ai_view(document: dict) -> None:
         shown = hider.hide(document["text"])
         counts = ", ".join(f"{text('privacy.kinds.' + kind)} ({number})" for kind, number in hider.counts().items())
         st.write(text("privacy.hidden", kinds=counts) if counts else text("privacy.nothing"))
-        if not hider.names:
-            st.warning(text("privacy.no_name"))
         st.caption(text("privacy.limits"))
         # A plain text box, so nothing in the document can turn into a link or a picture.
         st.code(shown[:PREVIEW], language=None, wrap_lines=True)
