@@ -1,7 +1,7 @@
 """Visa comparison: a separate match score for each visa, and apart from them one combined score."""
 import streamlit as st
 
-from app.domain import match_score
+from app.domain import match_score, review
 from app.resources import text
 from app.services import case_service
 from app.ui import common
@@ -18,38 +18,45 @@ def show() -> None:
         return
     warn_if_changed()
     findings = session.case["state"]["findings"]
-    scores = case_service.scores(findings)
-    separate_scores(scores)
-    combined_score(scores)
-    evidence_table(findings)
-    details(scores["separate"])
+    log = common.repository().review_log(session.case["id"])
+    final = review.reviewed(findings, log)
+    before, after = case_service.scores(findings), case_service.scores(final)
+    done, total = review.progress(findings, log)
+    if done:
+        st.caption(text("comparison.reviewed", done=done, total=total))
+    separate_scores(before, after)
+    combined_score(before, after)
+    evidence_table(final)
+    details(after["separate"])
 
 
-def score_box(title: str, score: int) -> None:
-    """One score with its bar."""
+def score_box(title: str, score: int, earlier: int) -> None:
+    """One score with its bar. It names the earlier score when a review changed it."""
     st.metric(title, text("comparison.score", score=score))
     st.progress(score)
+    if score != earlier:
+        st.caption(text("comparison.before", score=earlier))
 
 
-def separate_scores(scores: dict) -> None:
+def separate_scores(before: dict, after: dict) -> None:
     """The scores that matter: one for each visa, never mixed."""
     st.subheader(text("comparison.separate"))
     st.caption(text("comparison.not_a_chance"))
-    for column, (visa, result) in zip(st.columns(len(scores["separate"])), scores["separate"].items()):
+    for column, (visa, result) in zip(st.columns(len(after["separate"])), after["separate"].items()):
         with column.container(border=True):
             path = case_service.paths()[visa]
-            score_box(path["short"], result["score"])
+            score_box(path["short"], result["score"], before["separate"][visa]["score"])
             st.caption(path["name"])
             st.caption(text("comparison.parts", done=result["complete"], total=len(result["groups"])))
             if result["for_a_person"]:
                 st.caption(text("comparison.left_open", count=len(result["for_a_person"])))
 
 
-def combined_score(scores: dict) -> None:
+def combined_score(before: dict, after: dict) -> None:
     """The average of all visas in its own part of the page, so nobody reads it as the score of one visa."""
     st.subheader(text("comparison.combined"))
     with st.container(border=True):
-        score_box(text("comparison.combined"), scores["combined"])
+        score_box(text("comparison.combined"), after["combined"], before["combined"])
         st.caption(text("comparison.combined_help"))
 
 

@@ -3,7 +3,7 @@ from sqlalchemy import create_engine, delete, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
-from app.database.models import Applicant, Assessment, Base, Checklist
+from app.database.models import Applicant, Assessment, Base, Checklist, ReviewEvent
 
 
 class Repository:
@@ -55,10 +55,23 @@ class Repository:
             rows = db.scalars(select(Assessment).order_by(Assessment.id.desc()).limit(20))
             return [{"when": r.created_at, "readiness": r.readiness, "levels": r.levels} for r in rows]
 
+    def add_review_event(self, case_id: str, event: dict) -> None:
+        """Add one entry to the review log. There is no method to change or remove a single entry."""
+        with Session(self.engine) as db:
+            db.add(ReviewEvent(case_id=case_id, event=dict(event)))
+            db.commit()
+
+    def review_log(self, case_id: str) -> list[dict]:
+        """Every entry of one case, oldest first."""
+        with Session(self.engine) as db:
+            rows = db.scalars(select(ReviewEvent).where(ReviewEvent.case_id == case_id).order_by(ReviewEvent.id))
+            return [dict(r.event) for r in rows]
+
     def delete_everything(self) -> None:
-        """Remove the profile, the checklists and every result from this computer."""
+        """Remove the profile, the checklists, every result and every review log from this computer."""
         with Session(self.engine) as db:
             db.execute(delete(Assessment))
             db.execute(delete(Applicant))
             db.execute(delete(Checklist))
+            db.execute(delete(ReviewEvent))
             db.commit()

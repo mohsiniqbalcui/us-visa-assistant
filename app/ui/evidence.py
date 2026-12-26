@@ -1,6 +1,7 @@
 """Evidence check: every resume claim marked as proven, weak or missing, with the official text beside it."""
 import hashlib
 import json
+import uuid
 
 import streamlit as st
 
@@ -53,7 +54,7 @@ def sample_box(open_now: bool) -> None:
         if st.button(text("evidence.sample_load"), key="load_sample"):
             for document in session.documents:
                 session.resume.remove(document["name"])
-            # A new candidate also starts a new case.
+            # A new candidate also starts a new case with its own log.
             session.documents, session.case = [], None
             add_document(text("evidence.sample_resume"), "resume", samples[chosen]["resume"])
             for document in samples[chosen]["documents"]:
@@ -62,13 +63,16 @@ def sample_box(open_now: bool) -> None:
 
 
 def run() -> None:
-    """Run the agents and show each finished step."""
+    """Run the agents, show each finished step and write the run into the log."""
     session = st.session_state
     with st.status(text("evidence.running")) as status:
         state = case_service.check_case(session.documents, common.allowed_model(),
                                         on_step=lambda step: st.write(text(f"evidence.steps.{step}")))
         status.update(label=text("evidence.finished"), state="complete")
-    session.case = {"state": state, "fingerprint": fingerprint()}
+    # A repeated check stays in the same case, so earlier decisions on unchanged findings remain.
+    case_id = session.case["id"] if session.case else uuid.uuid4().hex
+    session.case = {"id": case_id, "state": state, "fingerprint": fingerprint()}
+    case_service.record_check(common.repository(), case_id, state)
 
 
 def show_result(state: dict) -> None:
@@ -96,6 +100,7 @@ def show_result(state: dict) -> None:
             finding_card(item, state["doubts"].get(item["id"]))
     st.write(text("evidence.next"))
     st.page_link(st.session_state.pages["comparison"])
+    st.page_link(st.session_state.pages["review"])
 
 
 def finding_card(item: dict, doubt: str | None) -> None:
@@ -105,7 +110,7 @@ def finding_card(item: dict, doubt: str | None) -> None:
 
 
 def finding_text(item: dict, doubt: str | None) -> None:
-    """What the claim says, what the document says, and what the rule asks for."""
+    """What the claim says, what the document says, and what the rule asks for. The Reviewer screen uses this too."""
     words = case_service.criteria()[item["criterion"]]
     st.markdown(f"**{words['label']}** {common.evidence_label(item['status'])}", unsafe_allow_html=True)
     left, right = st.columns(2)

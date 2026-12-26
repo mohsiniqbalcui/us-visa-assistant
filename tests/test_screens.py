@@ -27,7 +27,7 @@ from app.ui import {name}, common
 common.start_session()
 home = st.Page(lambda: None, title="x", url_path="x")
 st.session_state.pages = dict.fromkeys(("home", "profile", "documents", "assessment", "plan", "visas", "ask",
-                                        "evidence", "comparison"), home)
+                                        "evidence", "comparison", "review"), home)
 st.navigation([home])
 {name}.show()
 """
@@ -49,7 +49,7 @@ def open_screen(name, answers=None, documents=(), result=None, case=None):
     return app
 
 
-@pytest.mark.parametrize("name", ["dashboard", "profile", "documents", "assessment", "plan", "visas", "ask", "evidence", "comparison"])
+@pytest.mark.parametrize("name", ["dashboard", "profile", "documents", "assessment", "plan", "visas", "ask", "evidence", "comparison", "review"])
 
 
 def test_empty_screens_open(name):
@@ -124,7 +124,7 @@ def test_question_without_a_model_shows_sources():
     assert not app.exception and len(app.expander) == 5
 
 
-def test_a_sample_candidate_goes_through_check_and_comparison():
+def test_a_sample_candidate_goes_through_check_comparison_and_review():
     check = open_screen("evidence")
     check.button(key="load_sample").click().run()
     check.button(key="run_check").click().run()
@@ -133,6 +133,14 @@ def test_a_sample_candidate_goes_through_check_and_comparison():
     # The three separate scores come first and the combined one after them.
     scores = open_screen("comparison", case=case)
     assert [m.label for m in scores.metric] == ["EB-2 NIW", "EB-1A", "O-1A", "Combined match score"]
+    page = open_screen("review", case=case)
+    first = case["state"]["findings"][0]["id"]
+    save = next(b for b in page.button if first in b.form_id)
+    save.click().run()
+    assert "Enter your name at the top first." in [e.value for e in page.error]
+    page.text_input(key="w_reviewer").set_value("Sam Lee").run()
+    next(b for b in page.button if first in b.form_id).click().run()
+    assert not page.exception and common.repository().review_log(case["id"])[-1]["reviewer"] == "Sam Lee"
 
 
 def test_changed_documents_are_noticed():

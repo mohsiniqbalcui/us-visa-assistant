@@ -1,6 +1,6 @@
 """The LangGraph workflow of the case review.
 
-claims -> proof -> second opinion -> END
+claims -> proof -> second opinion -> END, then a person reviews every finding on the Reviewer screen.
 """
 from typing import TypedDict
 

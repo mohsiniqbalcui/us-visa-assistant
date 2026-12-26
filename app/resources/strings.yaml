@@ -15,6 +15,7 @@ nav:
   reviewers: For employers and law firms
   evidence: Evidence check
   comparison: Visa comparison
+  review: Reviewer
 levels:
   strong: Strong evidence
   partial: Developing evidence
@@ -45,7 +46,7 @@ home:
   other_visas_text: Compare the visa types and go through a checklist for each one.
   open_visas: See all visa types
   case_review: Checking a candidate's file?
-  case_review_text: Compare each resume claim with the documents, and see a match score for three visas.
+  case_review_text: Compare each resume claim with the documents, see a match score for three visas, and record your review.
   open_case_review: Open the evidence check
   progress: "{done} of {total} required answers given"
   files: "Documents added: {count}"
@@ -269,7 +270,7 @@ ai_errors:
   bad_reply: The AI answer could not be read. Try again.
   shown: "{reason} The result below comes from the fixed rules."
 
-# ---------- Case review: evidence check and visa comparison ----------
+# ---------- Case review: evidence check, visa comparison and reviewer ----------
 evidence:
   title: Evidence check
   intro: Every claim in the resume is compared with the documents and marked as proven, weak or missing. Fixed rules set the mark. The AI may add claims and raise doubts, but it cannot change a mark.
@@ -297,6 +298,7 @@ evidence:
     proven: Proven
     weak: Weak
     missing: Missing
+    not_a_claim: Not a claim
   status_help: '"Proven" means that an uploaded document says the same and has the kind of proof the rule asks for. The app cannot check whether a document is genuine, and an attorney still has to judge its quality.'
   reasons:
     no_document: No document was found for this claim.
@@ -332,8 +334,10 @@ comparison:
   not_a_chance: A match score shows how much of a visa's list has evidence. It is not a chance of approval.
   parts: "Parts fully proven: {done} of {total}"
   left_open: "Points a person has to judge, not in the score: {count}"
+  before: "Before the review: {score}"
   combined: Combined match score
   combined_help: The plain average of the separate scores. A candidate needs only one visa, so the separate scores matter more.
+  reviewed: "The scores include the reviewer's decisions: {done} of {total} findings reviewed."
   table: Evidence by visa
   point: Point
   not_used: Not used
@@ -344,3 +348,45 @@ comparison:
   for_a_person: Points that a person has to judge
   for_a_person_help: No document settles these by itself, so they are not in the score.
   niw_note: This score uses only the documents. The Assessment page also uses the applicant's answers, so the two can differ.
+review:
+  title: Reviewer
+  intro: An attorney or HR person approves or corrects every finding. Each step is recorded.
+  first_run: Run the evidence check first. Its findings appear here for review.
+  name: Your name
+  role: Your role
+  roles:
+    attorney: Attorney
+    hr: HR
+    other: Other
+    app: App
+  identity: The app does not check who types this name.
+  progress: "{done} of {total} findings reviewed"
+  open_only: Show only findings without a decision
+  all_done: Every finding has a decision.
+  decision: Your decision
+  note: Reason
+  note_help: Needed when you change the mark.
+  save: Save decision
+  decided: "{action} by {reviewer} ({role}): {after}"
+  approved: Approved
+  corrected: Corrected
+  errors:
+    reviewer_missing: Enter your name at the top first.
+    note_missing: Write a reason, because your decision differs from the app's mark.
+  log: Review log
+  log_ok: The log is complete and unchanged.
+  log_broken: The log was changed after it was written. Do not rely on it.
+  log_visit: The log is kept only for this visit. Download it before you leave.
+  log_saved: The log is saved on this computer.
+  line_checked: "{when}: the app checked {documents} documents. Proven {proven}, weak {weak}, missing {missing}."
+  line_approved: "{when}: {reviewer} ({role}) approved {criterion} as {after}."
+  line_corrected: "{when}: {reviewer} ({role}) changed {criterion} from {before} to {after}."
+  line_note: "Reason: {note}"
+  download_file: Download the case file
+  download_log: Download the log
+casefile:
+  title: "Case file: {name}"
+  no_name: candidate without a name
+  draft: "Draft. {done} of {total} findings are reviewed."
+  reviewed: "Reviewed. All {total} findings have a decision."
+  findings: Findings

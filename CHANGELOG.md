@@ -6,6 +6,7 @@ New part of the menu, "For employers and law firms". The pages for applicants wo
 
 - **Evidence check:** every resume claim is marked as proven, weak or missing, next to the official text.
 - **Visa comparison:** a separate match score for EB-2 NIW, EB-1A and O-1A, and apart from them one combined score.
+- **Reviewer:** a person approves or corrects each finding. Every step goes into a log that shows later changes.
 - "Your documents" has a third kind, "My own statement or plan", which never counts as proof of an achievement.
 
 ## 1.1.0

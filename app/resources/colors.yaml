@@ -15,10 +15,12 @@ evidence:          # background of each evidence label
   proven: "#d5efe0"
   weak: "#ffedc7"
   missing: "#ffdcd6"
+  not_a_claim: "#e4e7f2"
 on_evidence:       # text on each evidence label
   proven: "#0d4a2b"
   weak: "#5a3c00"
   missing: "#7a1c10"
+  not_a_claim: "#3a4263"
 on_status:         # text on each level label
   strong: "#0d4a2b"
   partial: "#5a3c00"

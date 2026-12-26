@@ -40,3 +40,11 @@ class Assessment(Base):
     readiness: Mapped[str] = mapped_column(String(50))
     levels: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class ReviewEvent(Base):
+    """One entry of the review log. Rows are only added. It holds no resume text and no document text."""
+    __tablename__ = "review_events"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    case_id: Mapped[str] = mapped_column(String(50), index=True)
+    event: Mapped[dict] = mapped_column(JSON)
