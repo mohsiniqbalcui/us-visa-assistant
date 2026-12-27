@@ -1,5 +1,6 @@
 """Things every screen shares: services, session data and small display helpers."""
 import os
+from datetime import date
 
 import streamlit as st
 from streamlit.errors import StreamlitSecretNotFoundError
@@ -173,11 +174,17 @@ def show_label(level: str) -> None:
     st.markdown(label(level), unsafe_allow_html=True)
 
 
+def last_checked(day) -> str:
+    """When a rule was last compared with its official page."""
+    return text("pipeline.last_checked", date=date.fromisoformat(str(day)).strftime("%d %b %Y"))
+
+
 def show_source(chunk: dict) -> None:
     """One official passage with its origin."""
     source = chunk["source"]
     with st.expander(f"{source['short_title']}, {chunk['section']}"):
         st.markdown(safe(chunk["text"]))
+        st.caption(last_checked(source["accessed"]))
         st.link_button(text("ask.open_source"), source["url"])
 
 

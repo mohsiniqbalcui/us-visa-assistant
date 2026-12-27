@@ -15,6 +15,10 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
 
+# The workflow writes its status to its own branch of the public repository. A copy of the project can point to its own.
+STATUS_URL = "https://raw.githubusercontent.com/mohsiniqbalcui/us-visa-assistant/pipeline-status/status.json"
+
+
 @dataclass(frozen=True)
 class Settings:
     """Everything that can change without editing code."""
@@ -28,6 +32,7 @@ class Settings:
     knowledge_dir: Path
     index_dir: Path
     reviewers: str = ""  # the reviewer accounts, with scrambled passwords
+    status_url: str = ""  # where the rule update publishes its last result
 
 
 def load_settings() -> Settings:
@@ -46,4 +51,5 @@ def load_settings() -> Settings:
         knowledge_dir=ROOT / "knowledge_base",
         index_dir=data_dir / "index",
         reviewers=os.getenv("REVIEWERS", "").strip(),
+        status_url=os.getenv("PIPELINE_STATUS_URL", "").strip() or STATUS_URL,
     )

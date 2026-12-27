@@ -198,5 +198,5 @@ def finding_text(item: dict, doubt: str | None) -> None:
 
 def show_rule(visa: str, source: dict) -> None:
     """The official words for one visa, with a link to the page they come from."""
-    st.caption(f"{text('evidence.rule')}, {case_service.paths()[visa]['short']}: [{source['title']}]({source['url']})")
+    st.caption(f"{text('evidence.rule')}, {case_service.paths()[visa]['short']}: [{source['title']}]({source['url']}). {common.last_checked(source['accessed'])}")
     st.markdown(common.safe(source["text"]))

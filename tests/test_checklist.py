@@ -36,7 +36,7 @@ def test_every_visa_has_facts_and_official_sources(visa):
     sources = [s for s in load_sources(ROOT / "knowledge_base") if visa["id"] in s.get("visas", ["eb2_niw"])]
     assert {"uscis", "regulations"} <= {s["collection"] for s in sources}
     # Every green card type has its row of the Visa Bulletin, and temporary visas have none.
-    assert (visa["kind"] == "green_card") == (visa.get("line") in words["bulletin"]["lines"])
+    assert (visa["kind"] == "green_card") == (visa.get("line") in load("bulletin")["lines"])
     assert not breaks_promise_rule(str(visa))
 
 

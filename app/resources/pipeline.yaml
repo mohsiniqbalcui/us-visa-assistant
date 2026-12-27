@@ -1,0 +1,24 @@
+# pipeline.yaml: the settings of the rule update, which runs by itself every day. See app/services/pipeline_service.py.
+# Only these official sites may be a source. The quality check refuses every other address.
+official_hosts: [www.uscis.gov, travel.state.gov, www.law.cornell.edu, www.ecfr.gov]
+# The countries of the Visa Bulletin tables, in the order of its columns.
+countries: {other: Most countries, china: Mainland China, india: India, mexico: Mexico, philippines: Philippines}
+# The names of the table rows.
+lines: {eb1: EB-1, eb2: EB-2, eb3: EB-3 skilled workers and professionals, eb3_other: EB-3 other workers}
+charts: {final: final action date, filing: date for filing}
+headings: {final: final action dates, filing: dates for filing}
+# The files in knowledge_base/visa_bulletins that are written from the dates, one for each group of visas.
+bulletin_files:
+  eb1: {name: employment-based first preference (EB-1), short: EB-1, visas: [eb1a, eb1b, eb1c], lines: [eb1]}
+  eb2: {name: employment-based second preference (EB-2), short: EB-2, visas: [eb2_niw, eb2_perm], lines: [eb2]}
+  eb3: {name: employment-based third preference (EB-3), short: EB-3, visas: [eb3_skilled, eb3_professional, eb3_other], lines: [eb3, eb3_other]}
+# The words of these files. The search quotes them, so they are whole sentences.
+bulletin_words:
+  title: "Visa Bulletin for {month} - {name}"
+  short_title: "Visa Bulletin, {month} ({short})"
+  heading: "{line}, {heading}"
+  body: "In the {month} Visa Bulletin the {line} {chart} by country of birth is: {dates}."
+  dated: "{country}, {date}"
+  open: "{country}, current, so there is no waiting line"
+  closed: "{country}, unavailable, so no visas can be given"
+  note: "Our own plain-language summary, written by the rule update. It goes out of date every month."

@@ -2,7 +2,7 @@
 import streamlit as st
 
 from app.resources import text
-from app.ui import accuracy, assessment, ask, common, comparison, dashboard, documents, evidence, learning, plan, profile, red_team, review, visas
+from app.ui import accuracy, assessment, ask, common, comparison, dashboard, documents, evidence, learning, pipeline, plan, profile, red_team, review, visas
 
 
 def main() -> None:
@@ -26,11 +26,12 @@ def main() -> None:
         st.Page(comparison.show, title=text("nav.comparison"), icon=":material/balance:", url_path="comparison"),
         st.Page(review.show, title=text("nav.review"), icon=":material/rate_review:", url_path="review"),
     ]
-    # The tests of the app itself are for professionals. Simple mode leaves them out of the menu, but their links keep working.
+    # The tests and the data of the app itself are for professionals. Simple mode leaves them out of the menu, but their links keep working.
     shown = "visible" if common.professional() else "hidden"
     test_pages = [
         st.Page(accuracy.show, title=text("nav.accuracy"), icon=":material/speed:", url_path="accuracy", visibility=shown),
         st.Page(red_team.show, title=text("nav.red_team"), icon=":material/security:", url_path="red-team", visibility=shown),
+        st.Page(pipeline.show, title=text("nav.pipeline"), icon=":material/sync:", url_path="rule-updates", visibility=shown),
     ]
     # Three short pages that explain the app to new users.
     learning_pages = [
@@ -40,7 +41,7 @@ def main() -> None:
     ]
     # Pages link to each other through this list.
     st.session_state.pages = dict(zip(("home", "profile", "documents", "assessment", "plan", "visas", "ask",
-                                       "evidence", "comparison", "review", "accuracy", "red_team",
+                                       "evidence", "comparison", "review", "accuracy", "red_team", "pipeline",
                                        "learn_idea", "learn_problem", "learn_use"), pages + case_pages + test_pages + learning_pages))
     chosen = st.navigation({text("nav.learning"): learning_pages, text("nav.applicants"): pages, text("nav.reviewers"): case_pages,
                             text("nav.tests"): test_pages})

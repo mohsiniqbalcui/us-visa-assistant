@@ -18,8 +18,9 @@ nav:
   review: Reviewer
   accuracy: Accuracy test
   red_team: Red team
+  pipeline: Rule updates
   learning: Learning
-  tests: Tests of the app
+  tests: Behind the app
   next: "Next: {page}"
   learn_idea: The idea
   learn_problem: The problem it solves
@@ -131,7 +132,7 @@ learning:
       - title: Simple
         text: The start for everyone. You see the result, the gaps and the next step.
       - title: Professional
-        text: Adds points, sources, matches in your documents and the tests of the app. Switch at the top of any page.
+        text: Adds points, sources, matches in your documents and the pages behind the app. Switch at the top of any page.
     applicants:
       - title: Answer the questions
         text: Choose what is true today. It is fine to have weak points, because the plan is built from them.
@@ -311,6 +312,11 @@ assessment:
   stale: "These sources were last checked more than 45 days ago. Look for changes before you rely on them: {names}."
   download: Download the report
   line: Your place in the visa line
+  # The country of birth in the sentences below.
+  born: {india: India, china: mainland China, other: most other countries}
+  line_date: "For people born in {born}, EB-2 final action in the {month} Visa Bulletin is at {date}. That is about {years} years back."
+  line_open_now: "For people born in {born}, there is no EB-2 waiting line in the {month} Visa Bulletin."
+  line_closed: "For people born in {born}, no EB-2 visas are available in the {month} Visa Bulletin."
   line_old: "This note is from the {month} Visa Bulletin and is out of date. Open the current bulletin."
 steps:
   intake: Answers complete
@@ -737,3 +743,102 @@ red_team:
     edited_log:
       title: Editing the review log
       trick: Somebody changes a decision in the log after it was saved.
+# ---------- Rule updates: the pipeline that keeps the rules current ----------
+pipeline:
+  title: Rule updates
+  intro: Visa rules and waiting lines change. Every day the app reads the official pages, compares them with its own rules, checks the quality and asks for approval. Nothing goes live until a person approves it.
+  last_checked: "Last checked {date}"
+  last_run: The last run
+  no_status: The daily check has not run yet, or its status cannot be reached now. The checks below run inside the app and work without it.
+  steps:
+    collect: Read the official pages
+    compare: Compare with our rules
+    quality: Check the quality
+    propose: Prepare the change
+  states:
+    passed: Passed
+    look: Needs a look
+    failed: Stopped
+    skipped: Not run
+  numbers:
+    read: Pages read
+    total: Pages in total
+    same: Sources unchanged
+    changed: Sources changed
+    unread: Sources not readable
+    broken: Broken links
+    dates: Visa dates changed
+    checks: Checks done
+    stopped: Checks not passed
+    files: Files to approve
+  waiting: A change passed the checks and waits for approval.
+  open_request: Open the change on GitHub
+  nothing_waiting: No change is waiting for approval.
+  attention: This needs a person
+  needs:
+    bulletin_due: "The dates from the {month} Visa Bulletin run out soon, and the official site does not let programs read the new one. Open {url}, copy the whole page and paste it into the workflow \"Rule updates\"."
+    bulletin_unreadable: "The Visa Bulletin could not be read: {reason} Compare it with {url}."
+    broken_link: "{title}: the official link no longer works. Find the new address of {url}."
+    wording_changed: "{title}: sentences that we quote are no longer on the official page ({count}). Read {url} and rewrite our file."
+    quality_failed: "Stopped by the check \"{check}\": {found}"
+  needs_other: Open the last run on GitHub to see one more point.
+  bulletin_errors:
+    no_month: "The text does not name the month of a Visa Bulletin."
+    two_months: "The text names two different months."
+    tables_changed: "The two employment tables are not complete, or their form has changed."
+    bad_date: "A date in the tables does not exist."
+  live: The rules this app uses now
+  live_text: "Waiting lines from the {month} Visa Bulletin. These checks ran when you opened this page."
+  checks:
+    dates_complete: Every visa line has a date for every country
+    dates_readable: Every date is a real date
+    dates_make_sense: No waiting line lies in the future, and no filing date comes before its final action date
+    month_is_newer: The bulletin is newer than the one in use
+    moves_are_normal: No date moves back or makes a very big jump
+    months_agree: The tables and the search use the same month
+    links_are_official: Every source links to an official site
+    check_dates_valid: Every source says when it was last checked
+    visas_have_sources: Every visa type has an official source
+    sources_are_fresh: Every source was checked in the last 45 days
+  try: Try the checks
+  try_text: Paste the text of a Visa Bulletin, or load a made-up example, and see what the pipeline would do. Nothing is saved.
+  try_good: Load a good example
+  try_bad: Load a bad example
+  try_box: Text of the bulletin
+  try_passed: "The {month} bulletin passes the checks. The pipeline would now ask a person for approval."
+  try_failed: "The {month} bulletin is stopped here. The live app would keep its old dates."
+  try_same: No date is different from the ones in use.
+  sources: "All official sources ({count})"
+  source_states:
+    same: Unchanged
+    newer: New date, same wording
+    changed: Wording changed
+    unread: Not readable
+    broken: Broken link
+  history: Earlier runs
+  table:
+    line: Visa line
+    country: Born in
+    before: Before
+    after: After
+    source: Source
+    result: Result
+    official: Date on the official page
+    when: Run
+    passed: Steps done
+    files: Files to approve
+    attention: Open points
+  request:
+    intro: "The daily check of the official sources found something. Nothing is live yet."
+    dates: "Waiting lines: the {month} Visa Bulletin"
+    no_moves: "The {month} Visa Bulletin has the same dates as the one before."
+    unusual: Unusual, so please compare it with the official page
+    newer: "These pages have a new official date, and every sentence we quote is still there: {names}."
+    approve: "The quality checks passed. Compare the dates with the official page, then choose **Merge pull request** to make them live. Close the request to keep the old rules."
+  command:
+    about: Checks the official sources and prepares a change for approval.
+    bulletin: a text file with the copied Visa Bulletin page
+    write: write the new files into this folder
+    accept: remember today's wording differences as wanted
+    status: the status file for the page Rule updates
+    summary: a file for the report in words

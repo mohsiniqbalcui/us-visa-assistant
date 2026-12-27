@@ -457,14 +457,7 @@ claims:
     label: Reasons to waive the job offer
     look_for: Founder, own business, job creation, urgent public health or national security work, rare expertise
     guidance: factors in favor of waiving the job offer and labor certification
+# The dates themselves come from bulletin.yaml, see app/services/bulletin_service.py.
 visa_line:
-  month: January 2027
-  valid_until: '2027-01-31'
-  india: For people born in India, EB-2 final action in the January 2027 Visa Bulletin is at 1 March 2014. The line
-    is very long.
-  china: For people born in mainland China, EB-2 final action in the January 2027 Visa Bulletin is at 1 April 2022.
-    The line is several years long.
-  other: For most other countries, EB-2 final action in the January 2027 Visa Bulletin is at 1 January 2026, about
-    a year back.
   all: Your place in line normally starts on the day a petition is properly filed, so waiting has a cost too. That
     place only helps if the petition is approved. Discuss this trade-off with an attorney.

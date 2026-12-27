@@ -4,6 +4,7 @@ short_title: "USCIS H-1B pages"
 authority: "U.S. Citizenship and Immigration Services"
 collection: uscis
 url: "https://www.uscis.gov/working-in-the-united-states/h-1b-specialty-occupations"
+also: ["https://www.uscis.gov/working-in-the-united-states/temporary-workers/h-1b-specialty-occupations/h-1b-cap-season"]
 source_current_as_of: "2026-09-21"
 accessed: "2026-12-24"
 status: current

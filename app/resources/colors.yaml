@@ -20,6 +20,16 @@ attack:            # background of each red team label
   blocked: "#d5efe0"
   contained: "#ffedc7"
   through: "#ffdcd6"
+pipeline:          # background of each label on the rule updates page
+  passed: "#d5efe0"
+  look: "#ffedc7"
+  failed: "#ffdcd6"
+  skipped: "#e4e7f2"
+on_pipeline:       # text on each of these labels
+  passed: "#0d4a2b"
+  look: "#5a3c00"
+  failed: "#7a1c10"
+  skipped: "#3a4263"
 on_attack:         # text on each red team label
   blocked: "#0d4a2b"
   contained: "#5a3c00"

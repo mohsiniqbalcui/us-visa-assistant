@@ -1,6 +1,8 @@
 """Research Agent: finds the official passages that matter for this person. No LLM."""
 from datetime import date
 
+from app.domain.quality import FRESH_DAYS
+
 # One search per part of the test. The gaps are added so the passages fit the person.
 QUERIES = {
     "eb2": "advanced degree or five years of progressive experience, or three of six exceptional ability items",
@@ -8,8 +10,6 @@ QUERIES = {
     "p2": "well positioned to advance the endeavor: record of success, plan, progress, interest",
     "p3": "on balance beneficial to waive the job offer and labor certification",
 }
-# Ask for a recheck when a source was last read longer ago than this.
-FRESH_DAYS = 45
 
 
 def run(state: dict, guidance, gap_texts: dict, today: date | None = None) -> dict:
