@@ -1,4 +1,4 @@
-"""Gets plain text out of an uploaded PDF, Word or text file."""
+"""Gets plain text out of an uploaded PDF, Word or text file, or out of a photo."""
 import io
 
 import docx
@@ -6,10 +6,12 @@ import pymupdf
 
 from app.domain.guard import clean
 from app.domain.privacy import PATTERNS, is_phone
+from app.services.scan_reader import picture_to_pdf
 from app.services.visible_text import read_pdf, read_word
 
 MAX_BYTES = 10 * 1024 * 1024
 MAX_PAGES = 60
+PICTURES = ("png", "jpg", "jpeg", "webp")
 
 
 class DocumentError(Exception):
@@ -36,6 +38,10 @@ def read_file(filename: str, data: bytes) -> tuple[str, list[dict]]:
                 if pdf.needs_pass:
                     raise DocumentError("locked")
                 content, alerts = read_pdf(pdf, MAX_PAGES)
+        elif ending in PICTURES:
+            # A photo becomes a PDF page and then goes the same way as a scan.
+            with picture_to_pdf(data) as pdf:
+                content, alerts = read_pdf(pdf, MAX_PAGES)
         elif ending == "docx":
             content, alerts = read_word(docx.Document(io.BytesIO(data)))
         elif ending == "txt":
@@ -48,8 +54,8 @@ def read_file(filename: str, data: bytes) -> tuple[str, list[dict]]:
         raise DocumentError("unreadable") from error
     # Characters that nobody sees can hide a message in any kind of file.
     content, more = clean(content)
-    # A scanned page has pictures but no text.
-    if len(content.split()) < 20:
+    # Neither the text nor the pictures gave enough words. A photo of a certificate has fewer words than a page.
+    if len(content.split()) < (8 if any(a["kind"] == "picture" for a in alerts) else 20):
         raise DocumentError("no_text")
     return content, alerts + more
 

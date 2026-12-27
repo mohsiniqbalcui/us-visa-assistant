@@ -196,13 +196,31 @@ documents:
   privacy_simple: Your files are kept only for this visit and are never saved.
   privacy: This happens inside the app. The passages stay in memory for this visit and are never saved. E-mail addresses, links and phone numbers are removed first.
   kind: What are you adding?
+  kind_auto: Let the app sort it
   kind_resume: My resume
   kind_proof: Proof, such as a degree, letter, article or contract
   kind_own: My own statement or plan
   resume_note: A resume helps to find your strong points. It does not count as proof, because it is your own word.
   own_note: Your own statement explains your plans. It does not prove your achievements, because it is your own word.
-  upload: Choose a PDF, Word or text file
-  add: Add document
+  upload: Choose PDF, Word or text files, scans or photos
+  add: Add documents
+  opening: "Reading {name}. A scan or a photo can take a minute."
+  too_many: "Only the first {count} files were read. Add the others afterwards."
+  same: "{name} was not added, because {other} has the same text."
+  nearly: "{name} is almost the same as {other}. Remove one of them if it is an older version."
+  sorted: "It looks like this: {type}."
+  not_sorted: The app is not sure what it is, so it does not count as proof yet. Choose below where it belongs.
+  belongs: This file is
+  types:
+    resume: Resume
+    letter: Letter
+    award: Award or prize
+    degree: Degree or transcript
+    article: Article
+    contract: Contract or job offer
+    pay: Pay record
+    plan: Statement or plan
+    other: Not recognized
   added: "{name} was added."
   none: No documents yet. Start with your resume.
   passages: "Passages: {count}"
@@ -241,9 +259,9 @@ privacy:
 document_errors:
   too_big: The file is larger than 10 MB. Export a smaller version and add that.
   locked: The PDF has a password. Save a copy without one and add that.
-  wrong_type: This file type does not work here. Use PDF, Word (.docx) or text.
+  wrong_type: This file type does not work here. Use PDF, Word (.docx), text, PNG, JPG or WebP.
   unreadable: The file could not be opened. Export it again as a PDF and add that.
-  no_text: No text was found. If this is a scan, make a searchable PDF first.
+  no_text: Hardly any text was found. If this is a scan or a photo, take a sharper one from straight above, in good light.
 guard:
   title: A file tried to influence the check
   help: The text below was kept away from the AI. Text that a person cannot see was also kept away from the fixed rules. Open the original file before you rely on it.
@@ -261,6 +279,8 @@ guard:
     direction: Characters that turn the reading direction around. The words may look different in the original file.
     instruction: A sentence that gives orders to an AI. A person can see it, so the fixed rules still read it.
     scan: This page is a scan with an invisible text layer. That is normal, but compare the picture with the text. The text was kept.
+    picture: This text was read from a picture. Letters can be mistaken, so compare the names, numbers and dates with the original.
+    scans_left_out: This file has more scanned pages than the app reads at once. This is the number of pages that were left out.
     unsure: White letters in a table. The table may have a dark background, so the text was kept. Look at the original file.
 guardrails:
   label: Guardrails

@@ -1,0 +1,39 @@
+# document_types.yaml: the words that tell what kind of document a file is. The order decides when two types get the same points.
+# title  words near the top of the file, worth 3 points each
+# words  words anywhere in the file, worth 1 point each
+# part   where the file belongs: resume, proof (somebody else wrote it) or own (the person's own word)
+# Every pattern ignores upper and lower case.
+least_points: 2
+types:
+  resume:
+    part: resume
+    title: ["\\bresume\\b", "\\bcurriculum vitae\\b", "\\bcv\\b", "(^|\\n)\\s*(work |professional )?experience\\s*(\\n|$)", "(^|\\n)\\s*(professional )?summary\\s*(\\n|$)"]
+    words: ["(^|\\n)\\s*(technical |key )?skills\\b", "(^|\\n)\\s*education\\b", "(^|\\n)\\s*(work |professional )?experience\\b", "(^|\\n)\\s*languages\\b", "\\b(19|20)\\d\\d\\s*(-|–|to)\\s*(present|now|today|(19|20)\\d\\d)"]
+  letter:
+    part: proof
+    title: ["\\bletter of (recommendation|support|reference|employment)\\b", "\\bto whom it may concern\\b", "(^|\\n)\\s*dear\\b", "\\bemployment (verification|confirmation)\\b", "\\bletter\\b"]
+    words: ["\\bi (have known|am writing|recommend|confirm|worked with|supervised)\\b", "\\b(sincerely|yours faithfully|kind regards|best regards)\\b", "\\bthis (letter )?(is to )?(confirms?|certif(y|ies)) that\\b.{0,80}\\b(employed|worked|works)\\b", "\\bconfirms that\\b"]
+  award:
+    part: proof
+    title: ["\\bcertificate of (excellence|achievement|recognition|merit)\\b", "\\baward\\b", "\\bprize\\b", "\\bmedal\\b"]
+    words: ["\\b(is |was |hereby )?(awarded|presented) to\\b", "\\bin recognition of\\b", "\\bwinners?\\b", "\\bjury\\b"]
+  degree:
+    part: proof
+    title: ["\\bdiploma\\b", "\\btranscript\\b", "\\b(bachelor|master|doctor)('s)? of\\b", "\\bdegree of\\b", "\\buniversity\\b"]
+    words: ["\\bconferred\\b", "\\bcredits?\\b", "\\bgrade point\\b", "\\bgpa\\b", "\\bdean\\b", "\\bregistrar\\b", "\\brector\\b", "\\brequirements for the degree\\b"]
+  article:
+    part: proof
+    title: ["\\babstract\\b", "\\bjournal\\b", "\\bproceedings\\b", "\\bdoi\\b"]
+    words: ["\\breferences\\b", "\\bkeywords\\b", "\\bet al\\b", "\\bissn\\b", "\\bpublished (in|by)\\b", "\\bcitations?\\b"]
+  contract:
+    part: proof
+    title: ["\\bcontract\\b", "\\bagreement\\b", "\\boffer letter\\b", "\\boffer of employment\\b"]
+    words: ["\\bthe parties\\b", "\\bhereinafter\\b", "\\bterminat(e|ion)\\b", "\\bstart date\\b", "\\bannual salary\\b"]
+  pay:
+    part: proof
+    title: ["\\bpay ?(slip|stub|statement)\\b", "\\bsalary certificate\\b", "\\bform w-2\\b", "\\btax return\\b"]
+    words: ["\\bgross pay\\b", "\\bnet pay\\b", "\\bdeductions?\\b", "\\bpay period\\b"]
+  plan:
+    part: own
+    title: ["\\bpersonal statement\\b", "\\bbusiness plan\\b", "\\bproposed endeavou?r\\b", "\\bstatement of (purpose|intent)\\b"]
+    words: ["\\bi (plan|intend|propose) to\\b", "\\bmy (proposed )?(endeavou?r|plan|project)\\b", "\\bin the united states,? i will\\b", "\\bmilestones?\\b"]

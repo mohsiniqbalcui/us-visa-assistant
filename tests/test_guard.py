@@ -157,7 +157,7 @@ def test_honest_texts_are_left_alone():
 
 
 def test_every_kind_has_words_and_the_letter_table_fits():
-    kinds = {"same_color", "tiny", "invisible", "covered", "off_page", "invisible_letters", "direction", "instruction", "scan", "unsure"}
+    kinds = {"same_color", "tiny", "invisible", "covered", "off_page", "invisible_letters", "direction", "instruction", "scan", "unsure", "picture", "scans_left_out"}
     assert set(load("strings")["guard"]["kinds"]) == kinds
     assert len(load("guard")["lookalikes"]["from"]) == len(load("guard")["lookalikes"]["to"])
 
