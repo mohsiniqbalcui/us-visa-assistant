@@ -1,8 +1,9 @@
 """Sets up the page, the shared services and the menu."""
 import streamlit as st
+from sqlalchemy.exc import InterfaceError, OperationalError
 
 from app.resources import text
-from app.ui import accuracy, assessment, ask, common, comparison, dashboard, documents, evidence, learning, pipeline, plan, profile, red_team, review, visas
+from app.ui import accuracy, assessment, ask, common, comparison, dashboard, documents, evidence, history, learning, pipeline, plan, profile, red_team, review, visas
 
 
 def main() -> None:
@@ -17,6 +18,7 @@ def main() -> None:
         st.Page(documents.show, title=text("nav.documents"), icon=":material/description:", url_path="documents"),
         st.Page(assessment.show, title=text("nav.assessment"), icon=":material/fact_check:", url_path="assessment"),
         st.Page(plan.show, title=text("nav.plan"), icon=":material/event_note:", url_path="plan"),
+        st.Page(history.show, title=text("nav.history"), icon=":material/history:", url_path="history"),
         st.Page(visas.show, title=text("nav.visas"), icon=":material/checklist:", url_path="visas"),
         st.Page(ask.show, title=text("nav.ask"), icon=":material/forum:", url_path="ask"),
     ]
@@ -40,12 +42,16 @@ def main() -> None:
         st.Page(learning.use, title=text("nav.learn_use"), icon=":material/school:", url_path="how-to-use"),
     ]
     # Pages link to each other through this list.
-    st.session_state.pages = dict(zip(("home", "profile", "documents", "assessment", "plan", "visas", "ask",
+    st.session_state.pages = dict(zip(("home", "profile", "documents", "assessment", "plan", "history", "visas", "ask",
                                        "evidence", "comparison", "review", "accuracy", "red_team", "pipeline",
                                        "learn_idea", "learn_problem", "learn_use"), pages + case_pages + test_pages + learning_pages))
     chosen = st.navigation({text("nav.learning"): learning_pages, text("nav.applicants"): pages, text("nav.reviewers"): case_pages,
                             text("nav.tests"): test_pages})
     common.consent_box()
-    chosen.run()
+    try:
+        chosen.run()
+    except (OperationalError, InterfaceError):
+        # The database of the accounts can be asleep or offline. The message holds no technical details.
+        st.error(text("history.database_down"))
     st.divider()
     st.caption(text("app.disclaimer"))

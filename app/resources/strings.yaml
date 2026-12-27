@@ -9,6 +9,7 @@ nav:
   documents: Your documents
   assessment: Assessment
   plan: Plan
+  history: Your history
   visas: Visa types
   ask: Ask about the rules
   applicants: For applicants
@@ -70,9 +71,7 @@ home:
   no_files: No documents yet
   last_result: Last result
   no_result: Not run yet
-  history: Earlier results
-  history_when: Date
-  history_result: Result
+  open_history: See your results over time
   status: How the app is set up
   llm_on: "AI explanations: {name}"
   llm_off: "AI explanations are off. Add GROQ_API_KEY to the .env file, or to Secrets if the app is hosted, and restart the app. The rules, the search and the plan work without it."
@@ -81,6 +80,7 @@ home:
   sources: "{count} official sources, last checked {date}"
   delete_title: Delete my data
   delete_saved: Your answers and results are saved only on this computer. Documents are forgotten when you close or reload the page.
+  delete_account: "This deletes your account with all answers, checklists and results. Documents are never saved, so they go too."
   delete_visit: Your answers, results and documents are kept only for this visit. They are forgotten when you close or reload the page.
   delete_confirm: I want to delete my answers and results. This cannot be undone.
   delete_button: Delete everything
@@ -169,6 +169,7 @@ learning:
       missing: No document supports the claim.
     data_title: What happens to your data
     data_saved: Your answers and results are saved only on this computer. Documents are forgotten when you close or reload the page.
+    data_account: Your answers, checklists and results are saved in your account until you delete it on the page Your history. Documents are never saved. This is a public test app, so use made-up details.
     data_visit: Everything is forgotten when you close or reload the page, so download your report before you leave. This is a public test app, so use made-up details.
     data_ai: Nothing is sent to a hosted AI service unless you tick the agreement in the menu on the left.
 consent:
@@ -179,6 +180,7 @@ profile:
   title: Your profile
   intro: Choose what is true today, not what you hope to have.
   saved: Your answers are saved on this computer as you go.
+  account: Your answers are saved in your account as you go.
   visit: Your answers are kept only for this visit, so download the report before you leave.
   occupation: What occupation will you work in?
   occupation_example: For example, software engineer
@@ -407,6 +409,7 @@ visas:
   checklist: Your checklist
   checklist_help: Answer what is true today. Some points are up to the employer, so ask them.
   saved: Your answers are saved on this computer.
+  account: Your answers are saved in your account.
   visit: Your answers are kept only for this visit, so download the checklist before you leave.
   need_all: Every point is needed.
   need_some: "At least {count} needed."
@@ -571,6 +574,7 @@ review:
   log_steps: "Steps so far: {count}"
   log_ok: The log is complete and unchanged.
   log_broken: The log was changed after it was written. Do not rely on it.
+  log_account: The log is kept only for this visit. Download it before you leave.
   log_visit: The log is kept only for this visit. Download it before you leave.
   log_saved: The log is saved on this computer.
   line_checked: "{when}: the app checked {documents} documents. Proven {proven}, weak {weak}, missing {missing}."
@@ -862,3 +866,40 @@ pipeline:
     accept: remember today's wording differences as wanted
     status: the status file for the page Rule updates
     summary: a file for the report in words
+# ---------- Your history: results over time, and the account that keeps them ----------
+history:
+  title: Your history
+  intro: Run the assessment again when something has changed, and see here how far you have come.
+  none: No results yet. Run the assessment to get the first one.
+  progress: From your first result to now
+  first: "First, {date}"
+  now: "Now, {date}"
+  all: All results
+  when: Date
+  result: Result
+  only_visit: Your results are kept only for this visit. This app has no database for accounts, so nothing can be saved for later.
+  not_saved: Your results are kept only for this visit. Sign in or make an account to keep them.
+  signed_in: "Signed in as **{name}**. Your answers, checklists and results are saved."
+  sign_in: Sign in
+  sign_out: Sign out
+  join: Make an account
+  username: User name
+  username_help: 3 to 30 small letters, numbers, dots or dashes. Do not use your real name or your e-mail address.
+  password: Password
+  password_new: "Password, at least {count} characters"
+  again: The same password again
+  replaces: The saved answers replace the ones of this visit.
+  keeps: The answers and results of this visit move into the new account.
+  what_title: What is saved
+  what: "Your user name, a scrambled form of your password, your answers, the description of your planned work, your checklists and the level of each result. Never saved: your documents, their text, your real name and your e-mail address. You can delete everything at any time, and an account that nobody opens for a year is deleted."
+  no_reset: There is no way to reset a lost password, because the app does not know your e-mail address. Write it down.
+  agree: I agree that the app saves these details in its database.
+  must_agree: Tick the agreement first.
+  database_down: The database does not answer right now. Try again in a minute.
+  errors:
+    bad_name: Use 3 to 30 small letters, numbers, dots or dashes for the user name.
+    short_password: The password is too short.
+    different: The two passwords are different.
+    name_taken: This user name is taken. Choose another one.
+    too_many: Too many new accounts were made in the last hour. Try again later.
+    wrong: The name or password is wrong, or there were too many tries. After 5 wrong tries an account is closed for 5 minutes.

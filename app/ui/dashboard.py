@@ -53,10 +53,9 @@ def show() -> None:
         st.write(text("home.case_review_text"))
         st.page_link(session.pages["evidence"], label=text("home.open_case_review"))
 
-    if len(history) > 1:
-        with st.expander(text("home.history")):
-            st.table([{text("home.history_when"): h["when"].strftime("%d %b %Y"),
-                       text("home.history_result"): text(f"readiness.{h['readiness']}.title")} for h in history])
+    # The account and the earlier results have their own page.
+    if common.accounts_on() or len(history) > 1:
+        st.page_link(session.pages["history"], label=text("home.open_history"), icon=":material/history:")
     # How the app is set up matters only to the person who runs it.
     if common.professional():
         setup_status()
