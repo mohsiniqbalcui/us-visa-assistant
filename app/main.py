@@ -3,7 +3,7 @@ import streamlit as st
 from sqlalchemy.exc import InterfaceError, OperationalError
 
 from app.resources import text
-from app.ui import accuracy, assessment, ask, common, comparison, dashboard, documents, evidence, history, learning, pipeline, plan, profile, red_team, review, visas
+from app.ui import accuracy, assessment, ask, common, comparison, dashboard, documents, evidence, history, learning, pipeline, plan, profile, red_team, review, usage, visas
 
 
 def main() -> None:
@@ -34,6 +34,7 @@ def main() -> None:
         st.Page(accuracy.show, title=text("nav.accuracy"), icon=":material/speed:", url_path="accuracy", visibility=shown),
         st.Page(red_team.show, title=text("nav.red_team"), icon=":material/security:", url_path="red-team", visibility=shown),
         st.Page(pipeline.show, title=text("nav.pipeline"), icon=":material/sync:", url_path="rule-updates", visibility=shown),
+        st.Page(usage.show, title=text("nav.usage"), icon=":material/bar_chart:", url_path="usage", visibility=shown),
     ]
     # Three short pages that explain the app to new users.
     learning_pages = [
@@ -43,7 +44,7 @@ def main() -> None:
     ]
     # Pages link to each other through this list.
     st.session_state.pages = dict(zip(("home", "profile", "documents", "assessment", "plan", "history", "visas", "ask",
-                                       "evidence", "comparison", "review", "accuracy", "red_team", "pipeline",
+                                       "evidence", "comparison", "review", "accuracy", "red_team", "pipeline", "usage",
                                        "learn_idea", "learn_problem", "learn_use"), pages + case_pages + test_pages + learning_pages))
     chosen = st.navigation({text("nav.learning"): learning_pages, text("nav.applicants"): pages, text("nav.reviewers"): case_pages,
                             text("nav.tests"): test_pages})

@@ -87,6 +87,8 @@ def show_checklist(visa: dict) -> None:
                     answers[item["id"]] = choice
     if answers != saved:
         common.repository().save_checklist(visa["id"], answers)
+        # Only the visa type counts, and not the answers.
+        common.count("visa", [visa["id"]])
     show_result(visa, answers)
 
 

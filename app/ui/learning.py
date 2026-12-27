@@ -48,6 +48,8 @@ def use() -> None:
     st.subheader(text("learning.use.data_title"))
     st.write(text(f"learning.use.data_{common.place()}"))
     st.write(text("learning.use.data_ai"))
+    if common.settings().usage_numbers:
+        st.write(text("learning.use.data_usage"))
 
 
 def cards(items: list[dict]) -> None:

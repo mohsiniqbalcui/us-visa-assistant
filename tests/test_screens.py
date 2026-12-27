@@ -22,6 +22,7 @@ def private_setup(tmp_path, monkeypatch, guidance):
     monkeypatch.setattr(common, "model", lambda: None)
     common.saved_repository.clear()
     common._members.clear()
+    common._usage.clear()
     sign_in.service.clear()
 
 
@@ -31,7 +32,7 @@ from app.ui import {name}, common
 common.start_session()
 home = st.Page(lambda: None, title="x", url_path="x")
 st.session_state.pages = dict.fromkeys(("home", "profile", "documents", "assessment", "plan", "history", "visas", "ask",
-                                        "evidence", "comparison", "review", "accuracy", "red_team", "pipeline",
+                                        "evidence", "comparison", "review", "accuracy", "red_team", "pipeline", "usage",
                                         "learn_idea", "learn_problem", "learn_use"), home)
 st.navigation([home])
 {name}.{function}()
@@ -55,7 +56,7 @@ def open_screen(name, answers=None, documents=(), result=None, case=None, functi
     return app
 
 
-@pytest.mark.parametrize("name", ["dashboard", "profile", "documents", "assessment", "plan", "history", "visas", "ask", "evidence", "comparison", "review", "accuracy", "red_team", "pipeline"])
+@pytest.mark.parametrize("name", ["dashboard", "profile", "documents", "assessment", "plan", "history", "visas", "ask", "evidence", "comparison", "review", "accuracy", "red_team", "pipeline", "usage"])
 @pytest.mark.parametrize("mode", ["simple", "professional"])
 def test_empty_screens_open(name, mode):
     open_screen(name, mode=mode)

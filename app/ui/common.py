@@ -20,6 +20,7 @@ from app.services.account_service import IDLE_SECONDS
 from app.services.case_service import may_switch_off
 from app.services.checklist_service import all_visas
 from app.services.member_service import Members, bring_along
+from app.services.usage_service import Usage
 
 log = logging.getLogger(__name__)
 
@@ -46,6 +47,34 @@ def guidance() -> GuidanceIndex:
 def saved_repository() -> Repository:
     """The database file on this computer."""
     return Repository(settings().database_url)
+
+
+@st.cache_resource(show_spinner=False)
+def _usage() -> Usage:
+    return Usage(make_engine(settings().database_url))
+
+
+def usage() -> Usage | None:
+    """The counters, or None when they are switched off or their database does not answer."""
+    if not settings().usage_numbers:
+        return None
+    try:
+        return _usage()
+    except SQLAlchemyError as error:
+        log.warning("The database for usage numbers does not answer (%s).", type(error).__name__)
+        return None
+
+
+def count(event: str, items: list[str]) -> None:
+    """Count each thing once per visit, so one person who clicks often does not change the picture.
+
+    What was counted is remembered only in this visit and never stored together.
+    """
+    counted = st.session_state.setdefault("counted", set())
+    fresh = [i for i in dict.fromkeys(items) if (event, i) not in counted]
+    if fresh and (counters := usage()):
+        counted.update((event, i) for i in fresh)
+        counters.add(event, fresh)
 
 
 def accounts_on() -> bool:

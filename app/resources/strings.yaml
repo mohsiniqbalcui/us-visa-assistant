@@ -20,6 +20,7 @@ nav:
   accuracy: Accuracy test
   red_team: Red team
   pipeline: Rule updates
+  usage: Usage numbers
   learning: Learning
   tests: Behind the app
   next: "Next: {page}"
@@ -171,6 +172,7 @@ learning:
     data_saved: Your answers and results are saved only on this computer. Documents are forgotten when you close or reload the page.
     data_account: Your answers, checklists and results are saved in your account until you delete it on the page Your history. Documents are never saved. This is a public test app, so use made-up details.
     data_visit: Everything is forgotten when you close or reload the page, so download your report before you leave. This is a public test app, so use made-up details.
+    data_usage: The app counts how often each visa type is checked and which evidence is missing. These numbers hold nothing about you.
     data_ai: Nothing is sent to a hosted AI service unless you tick the agreement in the menu on the left.
 consent:
   label: "I agree to send text to {name}"
@@ -903,3 +905,20 @@ history:
     name_taken: This user name is taken. Choose another one.
     too_many: Too many new accounts were made in the last hour. Try again later.
     wrong: The name or password is wrong, or there were too many tries. After 5 wrong tries an account is closed for 5 minutes.
+# ---------- Usage numbers ----------
+usage:
+  title: Usage numbers
+  intro: See which visa types people check and which evidence is missing most often. The numbers help to decide what to improve next.
+  private_title: What is counted, and what is not
+  private: The app adds one to a daily counter, once per visit. It stores no name, no account, no answer, no document, no internet address and no way to connect two numbers to one person. Numbers below {least} are not shown exactly.
+  made_up: Checks of the made-up candidates are not counted as missing evidence.
+  "off": Usage numbers are switched off in the settings.
+  none: Nothing was counted yet.
+  since: "Counted since {date}"
+  period: Period
+  periods: {"30": Last 30 days, "365": Last 12 months}
+  visa: Visa types that people check
+  gap: Gaps in the EB-2 NIW assessment
+  missing: Claims without a document in the evidence check
+  result: Results of the EB-2 NIW assessment
+  few: "Fewer than {least}"

@@ -48,6 +48,9 @@ def run() -> None:
     session.result = {**state, "fingerprint": fingerprint(), "ai_name": llm.name if llm and state["explanations"] else None}
     repository = common.repository()
     repository.save_assessment(repository.save_profile(session.profile), state)
+    common.count("visa", ["eb2_niw"])
+    common.count("result", [state["readiness"]])
+    common.count("gap", [g["key"] for g in state["result"]["gaps"]])
 
 
 def show_result(state: dict) -> None:

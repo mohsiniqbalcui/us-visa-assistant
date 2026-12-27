@@ -1,7 +1,7 @@
 """Tables for the first version. SQLAlchemy lets the same tables move to PostgreSQL later."""
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
-from sqlalchemy import JSON, DateTime, ForeignKey, String, Text
+from sqlalchemy import JSON, Date, DateTime, ForeignKey, String, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -84,3 +84,12 @@ class MemberAssessment(Base):
     readiness: Mapped[str] = mapped_column(String(50))
     levels: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class UsageCount(Base):
+    """How often something happened on one day. There is no person, no visit, no address and no free text in this table."""
+    __tablename__ = "usage_counts"
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    event: Mapped[str] = mapped_column(String(30), primary_key=True)
+    item: Mapped[str] = mapped_column(String(50), primary_key=True)
+    count: Mapped[int] = mapped_column(default=0)

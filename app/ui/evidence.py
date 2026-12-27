@@ -127,6 +127,9 @@ def run() -> None:
     case_id = session.case["id"] if session.case else uuid.uuid4().hex
     session.case = {"id": case_id, "state": state, "fingerprint": fingerprint()}
     case_service.record_check(common.repository(), case_id, state)
+    # The made-up candidates would drown the real numbers, so they are not counted.
+    if not any(d.get("made_up") for d in session.documents):
+        common.count("missing", [f["criterion"] for f in state["findings"] if f["status"] == "missing"])
 
 
 def show_result(state: dict) -> None:
