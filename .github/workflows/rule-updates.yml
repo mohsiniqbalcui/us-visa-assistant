@@ -51,6 +51,7 @@ jobs:
           git diff --cached --quiet && echo "changed=no" >> "$GITHUB_OUTPUT" || echo "changed=yes" >> "$GITHUB_OUTPUT"
 
       - name: Test the app with the new files
+        id: tests
         if: steps.run.outputs.ok == 'yes' && steps.run.outputs.changed == 'yes'
         run: |
           # The tests do not need the large language and embedding libraries.
@@ -76,6 +77,14 @@ jobs:
               URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$MAIN...proposed-rule-update?expand=1"
           fi
           echo "url=$URL" >> "$GITHUB_OUTPUT"
+
+      - name: Note when the tests stopped the change
+        if: always() && steps.tests.outcome == 'failure'
+        run: |
+          jq '.attention += [{"kind": "tests_failed"}] | .files = []' "$RUNNER_TEMP/status.json" > "$RUNNER_TEMP/new.json"
+          mv "$RUNNER_TEMP/new.json" "$RUNNER_TEMP/status.json"
+          printf '\n**The tests of the app failed with the new files, so no change was proposed.** [Open the run](%s)\n' \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> "$RUNNER_TEMP/summary.md"
 
       - name: Keep one notice for a person
         if: always() && steps.run.outputs.ok != ''

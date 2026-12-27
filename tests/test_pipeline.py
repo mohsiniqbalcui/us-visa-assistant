@@ -1,6 +1,7 @@
 """The rule update: reading a bulletin, the quality checks, the comparison with official pages and the prepared change."""
 import copy
 import json
+import re
 import shutil
 from datetime import date
 
@@ -56,10 +57,13 @@ def project(tmp_path, old):
         path.unlink()
     for name, content in new.items():
         (tmp_path / name).write_text(content)
-    # Every source was checked three days ago.
+    # Every source was checked three days ago. Fixed dates keep these tests working after a real update.
     for path in source_files(tmp_path / "knowledge_base"):
         header = read_source(path)[0]
-        path.write_text(path.read_text().replace(str(header["accessed"]), "2026-12-24"))
+        content = re.sub(r"^accessed: .*$", 'accessed: "2026-12-24"', path.read_text(), flags=re.M)
+        if header["collection"] == "uscis":
+            content = re.sub(r"^source_current_as_of: .*$", 'source_current_as_of: "2026-12-01"', content, flags=re.M)
+        path.write_text(content)
     return tmp_path
 
 
@@ -232,13 +236,14 @@ def test_changed_wording_needs_a_person_and_is_not_renewed(project):
 
 
 def test_a_new_official_date_with_the_same_words_is_proposed(project):
-    header = read_source(project / "knowledge_base/uscis/eb1_overview.md")[0]
-    read = site(project, {header["source_current_as_of"]: "2026-12-26"})
+    path = project / "knowledge_base/uscis/eb1_overview.md"
+    path.write_text(path.read_text().replace("2026-12-01", "2026-11-30"))
+    read = site(project, {"2026-11-30": "2026-12-26"})
     run = Run(project, read, TODAY)
     report = run.run()
     assert [s["file"] for s in report["sources"] if s["state"] == "newer"] == ["uscis/eb1_overview.md"]
     run.write()
-    assert read_source(project / "knowledge_base/uscis/eb1_overview.md")[0]["source_current_as_of"] == "2026-12-26"
+    assert read_source(path)[0]["source_current_as_of"] == "2026-12-26"
 
 
 def test_problems_of_a_site_are_named(project):
@@ -280,3 +285,10 @@ def test_the_examples_do_what_their_buttons_say():
     good, bad = (status_service.try_bulletin(status_service.example(broken)) for broken in (False, True))
     assert good["passed"] and good["changes"]
     assert not bad["passed"]
+
+
+def test_findings_are_shown_in_words():
+    from app.services.pipeline_service import in_words
+    assert in_words("eb2 final india: 1 Mar 2014 > 1 Jan 2030") == "EB-2, final action date, India: 1 Mar 2014 > 1 Jan 2030"
+    assert in_words("eb3_other china") == "EB-3 other workers, Mainland China"
+    assert in_words("uscis/a.md: http://x") == "uscis/a.md: http://x"

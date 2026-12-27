@@ -5,7 +5,7 @@ import streamlit as st
 
 from app.resources import color, load, text
 from app.services import status_service
-from app.services.pipeline_service import STEPS, attention_line
+from app.services.pipeline_service import STEPS, attention_line, in_words
 from app.ui import common
 
 
@@ -94,7 +94,7 @@ def check_list(report: list[dict]) -> None:
         for line in report:
             st.markdown(f"{state_label(line['state'])} {text('pipeline.checks.' + line['check'])}", unsafe_allow_html=True)
             if line["found"]:
-                st.caption(common.safe(", ".join(line["found"][:8])))
+                st.caption(common.safe("; ".join(map(in_words, line["found"][:8]))))
 
 
 def try_it() -> None:

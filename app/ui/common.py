@@ -264,6 +264,9 @@ def show_alerts(alerts: list[dict]) -> None:
         return
     if tricks(alerts):
         st.error(f"**{text('guard.title')}.** {text('guard.help')}", icon=":material/gpp_maybe:")
+    elif all(a["kind"] == "picture" for a in alerts):
+        # A scan or a photo is normal, so the note only asks to compare the words.
+        st.info(f"**{text('guard.note_title')}.** {text('guard.picture_help')}", icon=":material/document_scanner:")
     else:
         st.info(f"**{text('guard.note_title')}.** {text('guard.note_help')}", icon=":material/find_in_page:")
     with st.expander(text("guard.show", count=len(alerts))):

@@ -222,7 +222,7 @@ def describe(report: dict) -> str:
             lines += [f"> {row['title']}: {sentence}\n" for sentence in row["lost"]]
     unusual = [q for q in report["quality"] if q["state"] == "look"]
     if unusual:
-        lines += [f"## {text('pipeline.request.unusual')}", ""] + [f"- {text('pipeline.checks.' + q['check'])}: {', '.join(q['found'])}" for q in unusual] + [""]
+        lines += [f"## {text('pipeline.request.unusual')}", ""] + [f"- {text('pipeline.checks.' + q['check'])}: {'; '.join(map(in_words, q['found']))}" for q in unusual] + [""]
     newer = [s["title"] for s in report["sources"] if s["state"] == "newer"]
     if newer:
         lines += [text("pipeline.request.newer", names=", ".join(newer)), ""]
@@ -231,13 +231,23 @@ def describe(report: dict) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+def in_words(found: str) -> str:
+    """A finding of the quality check with names instead of our short keys, such as "EB-2, final action date, India"."""
+    names = load("pipeline")
+    match = re.match(r"(\w+) (?:(final|filing) )?(\w+)", found)
+    if not match or match.group(1) not in names["lines"] or match.group(3) not in names["countries"]:
+        return found
+    parts = [names["lines"][match.group(1)], names["charts"].get(match.group(2)), names["countries"][match.group(3)]]
+    return ", ".join(p for p in parts if p) + found[match.end():]
+
+
 def attention_line(item: dict) -> str:
     """One point that needs a person, in words."""
     values = {k: v for k, v in item.items() if k != "kind"}
     if item["kind"] == "bulletin_unreadable":
         values["reason"] = text(f"pipeline.bulletin_errors.{item['reason']}")
     if item["kind"] == "quality_failed":
-        values = {"check": text(f"pipeline.checks.{item['check']}"), "found": ", ".join(item["found"])}
+        values = {"check": text(f"pipeline.checks.{item['check']}"), "found": "; ".join(map(in_words, item["found"]))}
     return text(f"pipeline.needs.{item['kind']}", **values)
 
 

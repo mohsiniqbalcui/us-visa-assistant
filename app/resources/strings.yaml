@@ -271,6 +271,7 @@ guard:
   help: The text below was kept away from the AI. Text that a person cannot see was also kept away from the fixed rules. Open the original file before you rely on it.
   note_title: Compare this file with the original
   note_help: The app could not tell whether a person can see all of its text. This is often harmless. The text was kept.
+  picture_help: The app read the text from a picture. Check the names, numbers and dates below, because letters can be mistaken.
   show: "What was found: {count}"
   line: "Hidden text or orders to the AI found: {count}."
   kinds:
@@ -807,6 +808,7 @@ pipeline:
     broken_link: "{title}: the official link no longer works. Find the new address of {url}."
     wording_changed: "{title}: sentences that we quote are no longer on the official page ({count}). Read {url} and rewrite our file."
     quality_failed: "Stopped by the check \"{check}\": {found}"
+    tests_failed: The tests of the app failed with the new files, so no change was proposed. Open the last run on GitHub.
   needs_other: Open the last run on GitHub to see one more point.
   bulletin_errors:
     no_month: "The text does not name the month of a Visa Bulletin."
