@@ -2,6 +2,8 @@
 # It never touches the live app: the change goes live only when a person merges the pull request.
 name: Rule updates
 on:
+  push:
+    branches: [claude/project-thread-xa0gdl]
   schedule:
     - cron: "17 5 * * *"   # every day at 05:17 UTC
   workflow_dispatch:
