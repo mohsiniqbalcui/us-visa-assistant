@@ -2,7 +2,7 @@
 
 ## 1.6.0
 
-The data pipeline. Each part has its own branch: `automatic-rule-updates`, `document-intake`, `saved-history` and `usage-numbers`.
+The data pipeline, from the official pages to the numbers about its use.
 
 - **Rule updates:** a daily check of the official pages. A change becomes a pull request and goes live only when a person merges it.
 - **Data quality checks:** a missing or impossible date, a link to another site or an outdated source stops the update. Every rule shows when it was last checked.
