@@ -11,6 +11,7 @@ nav:
   plan: Plan
   history: Your history
   visas: Visa types
+  job_market: Job market insights
   ask: Ask about the rules
   applicants: For applicants
   reviewers: For employers and law firms
@@ -924,3 +925,46 @@ usage:
   missing: Claims without a document in the evidence check
   result: Results of the EB-2 NIW assessment
   few: "Fewer than {least}"
+job_market:
+  title: Job market insights
+  none: There are no job market numbers yet. They appear here after the first data update.
+  intro: "See which jobs US employers were certified to fill with foreign workers, what they offered to pay, and where. The numbers cover the US fiscal year {year}, which ended on September 30."
+  limits: "**These numbers do not say how strong your petition is.** An EB-2 NIW needs no employer and no labor certification, so NIW cases are not counted here. High demand for a job is also not proof that your own work has national importance."
+  program: Which jobs
+  programs: {perm: Green card jobs (PERM), lca: "Work visa jobs (H-1B, H-1B1, E-3)"}
+  program_help:
+    perm: Jobs that an employer wants to fill permanently. This is the usual first step for EB-3 and for EB-2 with a job offer.
+    lca: Applications that an employer needs before it can ask for a work visa. They include renewals and changes of employer, and one application can cover several jobs.
+  occupation: Occupation
+  cases: Certified applications
+  pay_middle: Typical pay per year
+  pay_range: Usual range
+  range: "{low} to {high}"
+  few: Too few cases
+  help:
+    cases: Applications that the US Department of Labor certified in this year.
+    pay_middle: Half of the certified applications offered less, and half offered more. When the employer gave a range, the lower end counts.
+    pay_range: The middle half of the applications offered pay in this range.
+  top_employers: Employers with the most applications
+  top_states: States with the most applications
+  all: All occupations together
+  decisions: {certified: Certified, denied: Denied, withdrawn: Withdrawn}
+  share: Certified of all decided
+  share_help: This share is about the employer's application at the Department of Labor. It says nothing about the later visa or green card petition at USCIS. Withdrawn applications are left out of it.
+  table: {occupations: Occupations, states: States, employers: Employers, cases: Certified applications, pay: Typical pay, range: Usual range, check: Check, value: Found, limit: Limit, result: Result}
+  quality: How the data was checked
+  quality_text: Databricks cleans the official files and checks them. It writes no summary when a check fails.
+  checks:
+    repeated_rows: Cases that were in the files more than once
+    no_status: Cases without a clear decision
+    no_date: Cases without a date
+    no_occupation: Cases without an occupation
+    no_usable_pay: Cases without a believable pay
+    no_state: Cases without a state
+    other_year: Cases from another year
+    decided_against_official: Difference to the official number of decisions
+    certified_against_official: Difference to the official number of certified cases
+  results: {passed: Passed, look: Needs a look, failed: Failed}
+  files: "Official files: {files}"
+  source: "Source: US Department of Labor, Office of Foreign Labor Certification. Summary made on {date}. Employers entered this information themselves, and it can contain mistakes."
+  open_source: Open the official data page

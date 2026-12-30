@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.0
+
+- **Job market insights:** a page with the jobs that US employers were certified to fill, the pay they offered, and the largest employers and states.
+  It stays out of the menu until `app/resources/job_market.json` exists.
+- **Databricks notebook:** `databricks/job_market_insights.py` cleans the public files of the US Department of Labor, checks them against the official
+  totals and writes that small file. Contact details of people are never copied.
+
 ## 1.6.0
 
 The data pipeline, from the official pages to the numbers about its use.
