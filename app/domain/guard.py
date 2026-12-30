@@ -20,7 +20,7 @@ TAGS = re.compile("[\U000e0000-\U000e007f]+")
 # How much of a removed text is shown to the reviewer.
 SHOWN = 300
 # These only ask the reviewer to look at the original. The text was kept, and nobody is accused of a trick.
-ONLY_NOTES = ("scan", "unsure")
+ONLY_NOTES = ("scan", "unsure", "picture", "scans_left_out")
 
 
 def alert(kind: str, text: str) -> dict:

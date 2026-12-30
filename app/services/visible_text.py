@@ -8,6 +8,7 @@ import pymupdf
 from docx.enum.dml import MSO_THEME_COLOR
 
 from app.domain.guard import alert
+from app.services import scan_reader
 
 # Smaller letters than this (in points) cannot be read on a printed page.
 TINY = 3
@@ -17,6 +18,8 @@ SAME_COLOR, NO_CONTRAST = 24, 40
 FAINT = 40
 # A picture that covers this part of the page makes it a scan. The text layer of a scan is invisible on purpose.
 SCAN = 0.5
+# A page with a picture and fewer words than this is read from the picture. Our guess.
+FEW_WORDS = 15
 # Pages are drawn a little larger, so thin letters keep their color.
 ZOOM = 1.5
 
@@ -44,13 +47,13 @@ def _pdf_kind(span: dict, box: pymupdf.Rect, pixels: np.ndarray, scan: bool) -> 
 
 def read_pdf(pdf: pymupdf.Document, max_pages: int) -> tuple[str, list[dict]]:
     """The visible text of a PDF, and a warning for each hidden part."""
-    lines, alerts = [], []
+    lines, alerts, scans, unread = [], [], 0, 0
     for page in list(pdf)[:max_pages]:
         # Draw the page, because only the picture shows what a person really sees.
         image = page.get_pixmap(matrix=pymupdf.Matrix(ZOOM, ZOOM), colorspace=pymupdf.csRGB, alpha=False)
         pixels = np.frombuffer(image.samples, np.uint8).reshape(image.height, image.width, 3)
         scan = any(abs(pymupdf.Rect(i["bbox"]) & page.rect) > SCAN * abs(page.rect) for i in page.get_image_info())
-        hidden = []
+        hidden, before = [], len(lines)
         # Positions of text do not know that a page is turned, but the drawn picture does. The matrix brings them together.
         for block in page.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT)["blocks"]:
             for line in block.get("lines", []):
@@ -63,12 +66,42 @@ def read_pdf(pdf: pymupdf.Document, max_pages: int) -> tuple[str, list[dict]]:
                         kept += span["text"]
                 if kept.strip():
                     lines.append(kept)
+        # A page with a picture and hardly any text is a scan, so read the words in the picture.
+        if scan_reader.has_picture(page) and len(" ".join(lines[before:]).split()) < FEW_WORDS:
+            if scans < scan_reader.MAX_SCANS:
+                scans += 1
+                words, faint = _read_scan(page, pixels)
+                # The picture shows the whole page, so it replaces the few words that were found before.
+                if len(words) > len(lines) - before:
+                    lines[before:] = words
+                    hidden += [("picture", " ".join(words))] if words else []
+                hidden += faint
+            else:
+                unread += 1
         # Text outside the page is left out by the PDF library already. It is read here only for the warning.
         for span in page.get_texttrace():
             if not (pymupdf.Rect(span["bbox"]) * page.rotation_matrix).intersects(page.rect):
                 hidden.append(("off_page", "".join(chr(c[0]) for c in span["chars"])))
         alerts += _joined(hidden)
+    if unread:
+        alerts.append(alert("scans_left_out", str(unread)))
     return "\n".join(lines), alerts
+
+
+def _read_scan(page: pymupdf.Page, pixels: np.ndarray) -> tuple[list[str], list[tuple[str, str]]]:
+    """The words in a picture. A program can also read letters that are too faint or too small for a person, so those are left out."""
+    words, hidden = [], []
+    for text, box in scan_reader.read_page(page):
+        if not text.strip():
+            continue
+        x0, y0, x1, y1 = (max(0, int(v * ZOOM)) for v in box * page.rotation_matrix)
+        if box.height < TINY:
+            hidden.append(("tiny", text))
+        elif scan_reader.contrast(pixels[y0:y1 + 1, x0:x1 + 1]) < NO_CONTRAST:
+            hidden.append(("same_color", text))
+        else:
+            words.append(text)
+    return words, hidden
 
 
 def _joined(hidden: list[tuple[str, str]]) -> list[dict]:

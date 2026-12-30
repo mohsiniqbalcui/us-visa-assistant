@@ -8,6 +8,7 @@ from app.domain import checklist
 from app.rag.faiss_store import DEFAULT_VISA
 from app.rag.ingestion import load_sources
 from app.resources import load, text
+from app.services.bulletin_service import out_of_date
 from app.services.checklist_service import all_visas, make_checklist, need_line, step_line
 from app.ui import common
 
@@ -86,6 +87,8 @@ def show_checklist(visa: dict) -> None:
                     answers[item["id"]] = choice
     if answers != saved:
         common.repository().save_checklist(visa["id"], answers)
+        # Only the visa type counts, and not the answers.
+        common.count("visa", [visa["id"]])
     show_result(visa, answers)
 
 
@@ -109,15 +112,15 @@ def show_result(visa: dict, answers: dict) -> None:
 
 def waiting_line(line: str) -> None:
     """The monthly Visa Bulletin dates. They turn into a warning once the month has passed."""
-    bulletin = load("visas")["bulletin"]
+    bulletin = load("bulletin")
     st.subheader(text("visas.line"))
-    if date.today() > date.fromisoformat(bulletin["valid_until"]):
+    if out_of_date():
         st.warning(text("assessment.line_old", month=bulletin["month"]))
     else:
         st.write(text("visas.line_help", month=bulletin["month"]))
         dates = bulletin["lines"][line]
         st.table([{text("visas.line_country"): name, text("visas.line_final"): dates["final"][key],
-                   text("visas.line_filing"): dates["filing"][key]} for key, name in bulletin["countries"].items()])
+                   text("visas.line_filing"): dates["filing"][key]} for key, name in load("pipeline")["countries"].items()])
     st.link_button(text("visas.line_open"), bulletin["url"])
 
 
@@ -133,6 +136,6 @@ def show_sources(visa_id: str) -> None:
     old = stale(sources, date.today())
     if old:
         st.warning(text("assessment.stale", names=", ".join(old)))
-    st.markdown("\n".join(f"- [{s['short_title']}]({s['url']})" for s in sources))
+    st.markdown("\n".join(f"- [{s['short_title']}]({s['url']}). {common.last_checked(s['accessed'])}" for s in sources))
     # The Ask page starts with this visa type.
     st.page_link(st.session_state.pages["ask"], label=text("visas.ask"))

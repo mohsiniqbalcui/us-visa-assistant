@@ -1,4 +1,6 @@
 """Your documents: upload, embed and compare a resume, and link proof to claims."""
+import re
+
 import streamlit as st
 
 from app.agents.document_agent import read_document
@@ -6,12 +8,15 @@ from app.domain.guard import for_ai
 from app.llm.base import LLMError
 from app.rag.retrieval import compare
 from app.resources import text
-from app.services.cv_parser import DocumentError
-from app.services.document_service import make_document, read_upload
+from app.services.cv_parser import PICTURES, DocumentError
+from app.services.document_service import make_document, read_upload, sort_document, twin
 from app.ui import common
 
 # How much of a document the preview shows.
 PREVIEW = 3000
+# Where a file can belong, and how many files one upload may have.
+KINDS = ("resume", "proof", "own")
+MAX_FILES = 10
 
 
 def show() -> None:
@@ -32,23 +37,44 @@ def show() -> None:
 
 
 def upload_form() -> None:
-    """Add one file. Its text is split, embedded and put into the FAISS index in memory."""
+    """Add one or more files. Each text is split, embedded and put into the FAISS index in memory."""
     with st.form("upload", clear_on_submit=True):
-        kind = st.radio(text("documents.kind"), ["resume", "proof", "own"], format_func=lambda k: text(f"documents.kind_{k}"), horizontal=True)
-        file = st.file_uploader(text("documents.upload"), type=["pdf", "docx", "txt"])
+        kind = st.radio(text("documents.kind"), ["auto", *KINDS], format_func=lambda k: text(f"documents.kind_{k}"), horizontal=True)
+        files = st.file_uploader(text("documents.upload"), type=["pdf", "docx", "txt", *PICTURES], accept_multiple_files=True)
         sent = st.form_submit_button(text("documents.add"), type="primary")
-    if not (sent and file):
+    if not (sent and files):
         return
+    if len(files) > MAX_FILES:
+        st.warning(text("documents.too_many", count=MAX_FILES))
+    # Files that look like a resume go first, because its name helps to sort the others.
+    for file in sorted(files[:MAX_FILES], key=lambda f: not re.search(r"resume|\bcv\b|curriculum", re.sub(r"[_.-]+", " ", f.name), flags=re.I)):
+        with st.spinner(text("documents.opening", name=common.safe(file.name))):
+            add_upload(file.name, file.getvalue(), kind)
+
+
+def add_upload(name: str, data: bytes, kind: str) -> None:
+    """Read one file, skip it when it is here already, sort it and add it. Each result is said on screen."""
+    shown = common.safe(name)
     try:
         # Text that a person cannot see is left out here, before the rules or the AI read anything.
         # Contact details are of no use for the comparison, so they are dropped as well.
-        content, alerts = read_upload(file.name, file.getvalue())
+        content, alerts = read_upload(name, data)
     except DocumentError as error:
-        st.error(text(f"document_errors.{error.kind}"))
+        st.error(f"{shown}: {text(f'document_errors.{error.kind}')}")
         return
-    count = add_document(file.name, kind, content, alerts)
-    done = text("documents.added", name=common.safe(file.name))
+    alike, other = twin(name, content, st.session_state.documents)
+    if alike == "same":
+        # The same proof twice would look like more evidence than there is.
+        st.warning(text("documents.same", name=shown, other=common.safe(other)))
+        return
+    found, part = sort_document(name, content, common.candidate_names())
+    count = add_document(name, part if kind == "auto" else kind, content, alerts, type=found)
+    done = text("documents.added", name=shown)
+    if kind == "auto":
+        done += " " + (text("documents.sorted", type=text(f"documents.types.{found}")) if found != "other" else text("documents.not_sorted"))
     st.success(f"{done} {text('documents.passages', count=count)}" if common.professional() else done)
+    if alike == "nearly":
+        st.warning(text("documents.nearly", name=shown, other=common.safe(other)))
 
 
 def add_document(name: str, kind: str, content: str, hidden: list[dict] | None = None, **more) -> int:
@@ -66,8 +92,14 @@ def document_card(document: dict) -> None:
     session, claims, name = st.session_state, common.words()["claims"], document["name"]
     with st.container(border=True):
         st.markdown(f"**{common.safe(name)}**")
-        kind = text(f"documents.kind_{document['kind']}")
-        st.caption(f"{kind}. {text('documents.passages', count=document['passages'])}" if common.professional() else kind)
+        facts = [text(f"documents.types.{document['type']}")] if document.get("type", "other") != "other" else []
+        if common.professional():
+            facts.append(text("documents.passages", count=document["passages"]))
+        if facts:
+            st.caption(". ".join(facts))
+        # The app can sort a file wrongly, so the person always has the last word.
+        document["kind"] = st.selectbox(text("documents.belongs"), KINDS, index=KINDS.index(document["kind"]),
+                                        format_func=lambda k: text(f"documents.kind_{k}"), key=f"kind_{name}")
         common.show_alerts([{**a, "file": name} for a in document.get("alerts", [])])
         if document["kind"] == "proof":
             document["claims"] = st.multiselect(text("documents.supports"), list(claims), default=document["claims"],

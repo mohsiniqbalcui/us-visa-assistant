@@ -9,6 +9,7 @@ nav:
   documents: Your documents
   assessment: Assessment
   plan: Plan
+  history: Your history
   visas: Visa types
   ask: Ask about the rules
   applicants: For applicants
@@ -18,8 +19,10 @@ nav:
   review: Reviewer
   accuracy: Accuracy test
   red_team: Red team
+  pipeline: Rule updates
+  usage: Usage numbers
   learning: Learning
-  tests: Tests of the app
+  tests: Behind the app
   next: "Next: {page}"
   learn_idea: The idea
   learn_problem: The problem it solves
@@ -69,9 +72,7 @@ home:
   no_files: No documents yet
   last_result: Last result
   no_result: Not run yet
-  history: Earlier results
-  history_when: Date
-  history_result: Result
+  open_history: See your results over time
   status: How the app is set up
   llm_on: "AI explanations: {name}"
   llm_off: "AI explanations are off. Add GROQ_API_KEY to the .env file, or to Secrets if the app is hosted, and restart the app. The rules, the search and the plan work without it."
@@ -80,6 +81,7 @@ home:
   sources: "{count} official sources, last checked {date}"
   delete_title: Delete my data
   delete_saved: Your answers and results are saved only on this computer. Documents are forgotten when you close or reload the page.
+  delete_account: "This deletes your account with all answers, checklists and results. Documents are never saved, so they go too."
   delete_visit: Your answers, results and documents are kept only for this visit. They are forgotten when you close or reload the page.
   delete_confirm: I want to delete my answers and results. This cannot be undone.
   delete_button: Delete everything
@@ -131,7 +133,7 @@ learning:
       - title: Simple
         text: The start for everyone. You see the result, the gaps and the next step.
       - title: Professional
-        text: Adds points, sources, matches in your documents and the tests of the app. Switch at the top of any page.
+        text: Adds points, sources, matches in your documents and the pages behind the app. Switch at the top of any page.
     applicants:
       - title: Answer the questions
         text: Choose what is true today. It is fine to have weak points, because the plan is built from them.
@@ -168,7 +170,9 @@ learning:
       missing: No document supports the claim.
     data_title: What happens to your data
     data_saved: Your answers and results are saved only on this computer. Documents are forgotten when you close or reload the page.
+    data_account: Your answers, checklists and results are saved in your account until you delete it on the page Your history. Documents are never saved. This is a public test app, so use made-up details.
     data_visit: Everything is forgotten when you close or reload the page, so download your report before you leave. This is a public test app, so use made-up details.
+    data_usage: The app counts how often each visa type is checked and which evidence is missing. These numbers hold nothing about you.
     data_ai: Nothing is sent to a hosted AI service unless you tick the agreement in the menu on the left.
 consent:
   label: "I agree to send text to {name}"
@@ -178,6 +182,7 @@ profile:
   title: Your profile
   intro: Choose what is true today, not what you hope to have.
   saved: Your answers are saved on this computer as you go.
+  account: Your answers are saved in your account as you go.
   visit: Your answers are kept only for this visit, so download the report before you leave.
   occupation: What occupation will you work in?
   occupation_example: For example, software engineer
@@ -195,13 +200,31 @@ documents:
   privacy_simple: Your files are kept only for this visit and are never saved.
   privacy: This happens inside the app. The passages stay in memory for this visit and are never saved. E-mail addresses, links and phone numbers are removed first.
   kind: What are you adding?
+  kind_auto: Let the app sort it
   kind_resume: My resume
   kind_proof: Proof, such as a degree, letter, article or contract
   kind_own: My own statement or plan
   resume_note: A resume helps to find your strong points. It does not count as proof, because it is your own word.
   own_note: Your own statement explains your plans. It does not prove your achievements, because it is your own word.
-  upload: Choose a PDF, Word or text file
-  add: Add document
+  upload: Choose PDF, Word or text files, scans or photos
+  add: Add documents
+  opening: "Reading {name}. A scan or a photo can take a minute."
+  too_many: "Only the first {count} files were read. Add the others afterwards."
+  same: "{name} was not added, because {other} has the same text."
+  nearly: "{name} is almost the same as {other}. Remove one of them if it is an older version."
+  sorted: "It looks like this: {type}."
+  not_sorted: The app is not sure what it is, so it does not count as proof yet. Choose below where it belongs.
+  belongs: This file is
+  types:
+    resume: Resume
+    letter: Letter
+    award: Award or prize
+    degree: Degree or transcript
+    article: Article
+    contract: Contract or job offer
+    pay: Pay record
+    plan: Statement or plan
+    other: Not recognized
   added: "{name} was added."
   none: No documents yet. Start with your resume.
   passages: "Passages: {count}"
@@ -240,14 +263,15 @@ privacy:
 document_errors:
   too_big: The file is larger than 10 MB. Export a smaller version and add that.
   locked: The PDF has a password. Save a copy without one and add that.
-  wrong_type: This file type does not work here. Use PDF, Word (.docx) or text.
+  wrong_type: This file type does not work here. Use PDF, Word (.docx), text, PNG, JPG or WebP.
   unreadable: The file could not be opened. Export it again as a PDF and add that.
-  no_text: No text was found. If this is a scan, make a searchable PDF first.
+  no_text: Hardly any text was found. If this is a scan or a photo, take a sharper one from straight above, in good light.
 guard:
   title: A file tried to influence the check
   help: The text below was kept away from the AI. Text that a person cannot see was also kept away from the fixed rules. Open the original file before you rely on it.
   note_title: Compare this file with the original
   note_help: The app could not tell whether a person can see all of its text. This is often harmless. The text was kept.
+  picture_help: The app read the text from a picture. Check the names, numbers and dates below, because letters can be mistaken.
   show: "What was found: {count}"
   line: "Hidden text or orders to the AI found: {count}."
   kinds:
@@ -260,6 +284,8 @@ guard:
     direction: Characters that turn the reading direction around. The words may look different in the original file.
     instruction: A sentence that gives orders to an AI. A person can see it, so the fixed rules still read it.
     scan: This page is a scan with an invisible text layer. That is normal, but compare the picture with the text. The text was kept.
+    picture: This text was read from a picture. Letters can be mistaken, so compare the names, numbers and dates with the original.
+    scans_left_out: This file has more scanned pages than the app reads at once. This is the number of pages that were left out.
     unsure: White letters in a table. The table may have a dark background, so the text was kept. Look at the original file.
 guardrails:
   label: Guardrails
@@ -311,6 +337,11 @@ assessment:
   stale: "These sources were last checked more than 45 days ago. Look for changes before you rely on them: {names}."
   download: Download the report
   line: Your place in the visa line
+  # The country of birth in the sentences below.
+  born: {india: India, china: mainland China, other: most other countries}
+  line_date: "For people born in {born}, EB-2 final action in the {month} Visa Bulletin is at {date}. That is about {years} years back."
+  line_open_now: "For people born in {born}, there is no EB-2 waiting line in the {month} Visa Bulletin."
+  line_closed: "For people born in {born}, no EB-2 visas are available in the {month} Visa Bulletin."
   line_old: "This note is from the {month} Visa Bulletin and is out of date. Open the current bulletin."
 steps:
   intake: Answers complete
@@ -381,6 +412,7 @@ visas:
   checklist: Your checklist
   checklist_help: Answer what is true today. Some points are up to the employer, so ask them.
   saved: Your answers are saved on this computer.
+  account: Your answers are saved in your account.
   visit: Your answers are kept only for this visit, so download the checklist before you leave.
   need_all: Every point is needed.
   need_some: "At least {count} needed."
@@ -545,6 +577,7 @@ review:
   log_steps: "Steps so far: {count}"
   log_ok: The log is complete and unchanged.
   log_broken: The log was changed after it was written. Do not rely on it.
+  log_account: The log is kept only for this visit. Download it before you leave.
   log_visit: The log is kept only for this visit. Download it before you leave.
   log_saved: The log is saved on this computer.
   line_checked: "{when}: the app checked {documents} documents. Proven {proven}, weak {weak}, missing {missing}."
@@ -737,3 +770,157 @@ red_team:
     edited_log:
       title: Editing the review log
       trick: Somebody changes a decision in the log after it was saved.
+# ---------- Rule updates: the pipeline that keeps the rules current ----------
+pipeline:
+  title: Rule updates
+  intro: Visa rules and waiting lines change. Every day the app reads the official pages, compares them with its own rules, checks the quality and asks for approval. Nothing goes live until a person approves it.
+  last_checked: "Last checked {date}"
+  last_run: The last run
+  no_status: The daily check has not run yet, or its status cannot be reached now. The checks below run inside the app and work without it.
+  steps:
+    collect: Read the official pages
+    compare: Compare with our rules
+    quality: Check the quality
+    propose: Prepare the change
+  states:
+    passed: Passed
+    look: Needs a look
+    failed: Stopped
+    skipped: Not run
+  numbers:
+    read: Pages read
+    total: Pages in total
+    same: Sources unchanged
+    changed: Sources changed
+    unread: Sources not readable
+    broken: Broken links
+    dates: Visa dates changed
+    checks: Checks done
+    stopped: Checks not passed
+    files: Files to approve
+  waiting: A change passed the checks and waits for approval.
+  open_request: Open the change on GitHub
+  nothing_waiting: No change is waiting for approval.
+  attention: This needs a person
+  needs:
+    bulletin_due: "The dates from the {month} Visa Bulletin run out soon, and the official site does not let programs read the new one. Open {url}, copy the whole page and paste it into the workflow \"Rule updates\"."
+    bulletin_unreadable: "The Visa Bulletin could not be read: {reason} Compare it with {url}."
+    broken_link: "{title}: the official link no longer works. Find the new address of {url}."
+    wording_changed: "{title}: sentences that we quote are no longer on the official page ({count}). Read {url} and rewrite our file."
+    quality_failed: "Stopped by the check \"{check}\": {found}"
+    tests_failed: The tests of the app failed with the new files, so no change was proposed. Open the last run on GitHub.
+  needs_other: Open the last run on GitHub to see one more point.
+  bulletin_errors:
+    no_month: "The text does not name the month of a Visa Bulletin."
+    two_months: "The text names two different months."
+    tables_changed: "The two employment tables are not complete, or their form has changed."
+    bad_date: "A date in the tables does not exist."
+  live: The rules this app uses now
+  live_text: "Waiting lines from the {month} Visa Bulletin. These checks ran when you opened this page."
+  checks:
+    dates_complete: Every visa line has a date for every country
+    dates_readable: Every date is a real date
+    dates_make_sense: No waiting line lies in the future, and no filing date comes before its final action date
+    month_is_newer: The bulletin is newer than the one in use
+    moves_are_normal: No date moves back or makes a very big jump
+    months_agree: The tables and the search use the same month
+    links_are_official: Every source links to an official site
+    check_dates_valid: Every source says when it was last checked
+    visas_have_sources: Every visa type has an official source
+    sources_are_fresh: Every source was checked in the last 45 days
+  try: Try the checks
+  try_text: Paste the text of a Visa Bulletin, or load a made-up example, and see what the pipeline would do. Nothing is saved.
+  try_good: Load a good example
+  try_bad: Load a bad example
+  try_box: Text of the bulletin
+  try_passed: "The {month} bulletin passes the checks. The pipeline would now ask a person for approval."
+  try_failed: "The {month} bulletin is stopped here. The live app would keep its old dates."
+  try_same: No date is different from the ones in use.
+  sources: "All official sources ({count})"
+  source_states:
+    same: Unchanged
+    newer: New date, same wording
+    changed: Wording changed
+    unread: Not readable
+    broken: Broken link
+  history: Earlier runs
+  table:
+    line: Visa line
+    country: Born in
+    before: Before
+    after: After
+    source: Source
+    result: Result
+    official: Date on the official page
+    when: Run
+    passed: Steps done
+    files: Files to approve
+    attention: Open points
+  request:
+    intro: "The daily check of the official sources found something. Nothing is live yet."
+    dates: "Waiting lines: the {month} Visa Bulletin"
+    no_moves: "The {month} Visa Bulletin has the same dates as the one before."
+    unusual: Unusual, so please compare it with the official page
+    newer: "These pages have a new official date, and every sentence we quote is still there: {names}."
+    approve: "The quality checks passed. Compare the dates with the official page, then choose **Merge pull request** to make them live. Close the request to keep the old rules."
+  command:
+    about: Checks the official sources and prepares a change for approval.
+    bulletin: a text file with the copied Visa Bulletin page
+    write: write the new files into this folder
+    accept: remember today's wording differences as wanted
+    status: the status file for the page Rule updates
+    summary: a file for the report in words
+# ---------- Your history: results over time, and the account that keeps them ----------
+history:
+  title: Your history
+  intro: Run the assessment again when something has changed, and see here how far you have come.
+  none: No results yet. Run the assessment to get the first one.
+  progress: From your first result to now
+  first: "First, {date}"
+  now: "Now, {date}"
+  all: All results
+  when: Date
+  result: Result
+  only_visit: Your results are kept only for this visit. This app has no database for accounts, so nothing can be saved for later.
+  not_saved: Your results are kept only for this visit. Sign in or make an account to keep them.
+  signed_in: "Signed in as **{name}**. Your answers, checklists and results are saved."
+  sign_in: Sign in
+  sign_out: Sign out
+  join: Make an account
+  username: User name
+  username_help: 3 to 30 small letters, numbers, dots or dashes. Do not use your real name or your e-mail address.
+  password: Password
+  password_new: "Password, at least {count} characters"
+  again: The same password again
+  replaces: The saved answers replace the ones of this visit.
+  keeps: The answers and results of this visit move into the new account.
+  what_title: What is saved
+  what: "Your user name, a scrambled form of your password, your answers, the description of your planned work, your checklists and the level of each result. Never saved: your documents, their text, your real name and your e-mail address. You can delete everything at any time, and an account that nobody opens for a year is deleted."
+  no_reset: There is no way to reset a lost password, because the app does not know your e-mail address. Write it down.
+  agree: I agree that the app saves these details in its database.
+  must_agree: Tick the agreement first.
+  database_down: The database does not answer right now. Try again in a minute.
+  errors:
+    bad_name: Use 3 to 30 small letters, numbers, dots or dashes for the user name.
+    short_password: The password is too short.
+    different: The two passwords are different.
+    name_taken: This user name is taken. Choose another one.
+    too_many: Too many new accounts were made in the last hour. Try again later.
+    wrong: The name or password is wrong, or there were too many tries. After 5 wrong tries an account is closed for 5 minutes.
+# ---------- Usage numbers ----------
+usage:
+  title: Usage numbers
+  intro: See which visa types people check and which evidence is missing most often. The numbers help to decide what to improve next.
+  private_title: What is counted, and what is not
+  private: The app adds one to a daily counter, once per visit. It stores no name, no account, no answer, no document, no internet address and no way to connect two numbers to one person. Numbers below {least} are not shown exactly.
+  made_up: Checks of the made-up candidates are not counted as missing evidence.
+  "off": Usage numbers are switched off in the settings.
+  none: Nothing was counted yet.
+  since: "Counted since {date}"
+  period: Period
+  periods: {"30": Last 30 days, "365": Last 12 months}
+  visa: Visa types that people check
+  gap: Gaps in the EB-2 NIW assessment
+  missing: Claims without a document in the evidence check
+  result: Results of the EB-2 NIW assessment
+  few: "Fewer than {least}"

@@ -1,13 +1,13 @@
 """Assessment: runs the LangGraph workflow and shows the result."""
 import hashlib
 import json
-from datetime import date
 
 import streamlit as st
 
 from app.domain import rules
-from app.resources import text
+from app.resources import load, text
 from app.services.assessment_service import assess
+from app.services.bulletin_service import out_of_date, own_line
 from app.services.report_service import make_report
 from app.ui import common
 
@@ -48,6 +48,9 @@ def run() -> None:
     session.result = {**state, "fingerprint": fingerprint(), "ai_name": llm.name if llm and state["explanations"] else None}
     repository = common.repository()
     repository.save_assessment(repository.save_profile(session.profile), state)
+    common.count("visa", ["eb2_niw"])
+    common.count("result", [state["readiness"]])
+    common.count("gap", [g["key"] for g in state["result"]["gaps"]])
 
 
 def show_result(state: dict) -> None:
@@ -128,10 +131,9 @@ def show_area(area: str, value: dict, state: dict, words: dict) -> None:
 
 def visa_line(words: dict) -> None:
     """The waiting line for the country of birth. It turns into a warning once the month has passed."""
-    line = words["visa_line"]
     st.subheader(text("assessment.line"))
-    if date.today() > date.fromisoformat(line["valid_until"]):
-        st.warning(text("assessment.line_old", month=line["month"]))
+    if out_of_date():
+        st.warning(text("assessment.line_old", month=load("bulletin")["month"]))
     else:
-        st.write(line[st.session_state.profile["answers"]["birth"]])
-    st.write(line["all"])
+        st.write(own_line(st.session_state.profile["answers"]["birth"]))
+    st.write(words["visa_line"]["all"])

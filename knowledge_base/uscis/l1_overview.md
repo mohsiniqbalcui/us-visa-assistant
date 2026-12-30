@@ -4,6 +4,7 @@ short_title: "USCIS L-1 pages"
 authority: "U.S. Citizenship and Immigration Services"
 collection: uscis
 url: "https://www.uscis.gov/working-in-the-united-states/temporary-workers/l-1a-intracompany-transferee-executive-or-manager"
+also: ["https://www.uscis.gov/working-in-the-united-states/temporary-workers/l-1b-intracompany-transferee-specialized-knowledge"]
 source_current_as_of: "2026-08-31"
 accessed: "2026-12-24"
 status: current

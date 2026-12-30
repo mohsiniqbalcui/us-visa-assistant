@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.6.0
+
+The data pipeline, from the official pages to the numbers about its use.
+
+- **Rule updates:** a daily check of the official pages. A change becomes a pull request and goes live only when a person merges it.
+- **Data quality checks:** a missing or impossible date, a link to another site or an outdated source stops the update. Every rule shows when it was last checked.
+- **Status page:** "Rule updates" shows each step, when it last ran and what passed, and lets everybody try the checks.
+- **Document intake:** scans and photos are read inside the app, files are sorted by type, and duplicates are found. Several files can be added at once.
+- **Your history:** results over time. With a PostgreSQL database, applicants can make an account, and delete it with one button.
+- **Usage numbers:** which visas are checked and what is missing most often, without any personal detail.
+
 ## 1.5.0
 
 - **Guardrails switch:** on the evidence check, a switch turns the guardrails off and on for made-up candidates. A table shows

@@ -1,0 +1,58 @@
+# bulletin.yaml: the waiting lines of the monthly Visa Bulletin. The rule update writes this file, so do not edit it by hand.
+# final = the final action date, filing = the date for filing. See README, "Automatic rule updates".
+month: January 2027
+valid_until: '2027-01-31'
+url: https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-january-2027.html
+lines:
+  eb1:
+    final:
+      other: No line
+      china: 1 Oct 2023
+      india: 1 Jun 2023
+      mexico: No line
+      philippines: No line
+    filing:
+      other: No line
+      china: 1 Jul 2024
+      india: 1 Jul 2024
+      mexico: No line
+      philippines: No line
+  eb2:
+    final:
+      other: 1 Jan 2026
+      china: 1 Apr 2022
+      india: 1 Mar 2014
+      mexico: 1 Jan 2026
+      philippines: 1 Jan 2026
+    filing:
+      other: 15 Aug 2026
+      china: 1 Jan 2023
+      india: 15 Jan 2015
+      mexico: 15 Aug 2026
+      philippines: 15 Aug 2026
+  eb3:
+    final:
+      other: 15 Aug 2024
+      china: 22 Jun 2023
+      india: 22 May 2014
+      mexico: 15 Aug 2024
+      philippines: 15 Nov 2023
+    filing:
+      other: 1 Nov 2024
+      china: 1 Apr 2024
+      india: 15 Jan 2015
+      mexico: 1 Nov 2024
+      philippines: 1 Jan 2024
+  eb3_other:
+    final:
+      other: 1 Jun 2022
+      china: 1 Oct 2019
+      india: 22 May 2014
+      mexico: 1 Jun 2022
+      philippines: 1 Jan 2022
+    filing:
+      other: 1 Sep 2022
+      china: 1 Oct 2020
+      india: 15 Jan 2015
+      mexico: 1 Sep 2022
+      philippines: 1 Jun 2022

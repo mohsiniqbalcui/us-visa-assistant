@@ -1,18 +1,28 @@
 """Things every screen shares: services, session data and small display helpers."""
+import logging
 import os
+import time
+from datetime import date
 
 import streamlit as st
+from sqlalchemy.exc import SQLAlchemyError
 from streamlit.errors import StreamlitSecretNotFoundError
 
 from app.config import Settings, load_settings
-from app.database.repository import Repository
+from app.database.repository import Repository, is_postgres, make_engine
 from app.domain.guard import tricks
 from app.llm.model_factory import make_llm
 from app.llm.private import Hider, PrivateLLM, known_name
 from app.rag.embeddings import make_embedder
 from app.rag.retrieval import GuidanceIndex, ResumeIndex
 from app.resources import color, load, text
+from app.services.account_service import IDLE_SECONDS
 from app.services.case_service import may_switch_off
+from app.services.checklist_service import all_visas
+from app.services.member_service import Members, bring_along
+from app.services.usage_service import Usage
+
+log = logging.getLogger(__name__)
 
 
 @st.cache_resource
@@ -39,8 +49,93 @@ def saved_repository() -> Repository:
     return Repository(settings().database_url)
 
 
+@st.cache_resource(show_spinner=False)
+def _usage() -> Usage:
+    return Usage(make_engine(settings().database_url))
+
+
+def usage() -> Usage | None:
+    """The counters, or None when they are switched off or their database does not answer."""
+    if not settings().usage_numbers:
+        return None
+    try:
+        return _usage()
+    except SQLAlchemyError as error:
+        log.warning("The database for usage numbers does not answer (%s).", type(error).__name__)
+        return None
+
+
+def count(event: str, items: list[str]) -> None:
+    """Count each thing once per visit, so one person who clicks often does not change the picture.
+
+    What was counted is remembered only in this visit and never stored together.
+    """
+    counted = st.session_state.setdefault("counted", set())
+    fresh = [i for i in dict.fromkeys(items) if (event, i) not in counted]
+    if fresh and (counters := usage()):
+        counted.update((event, i) for i in fresh)
+        counters.add(event, fresh)
+
+
+def accounts_on() -> bool:
+    """Applicants can make an account when a PostgreSQL database is set up and the app does not belong to one person alone."""
+    return is_postgres(settings().database_url) and not settings().save_data
+
+
+@st.cache_resource(show_spinner=False)
+def _members() -> Members:
+    return Members(make_engine(settings().database_url))
+
+
+def members() -> Members | None:
+    """The accounts, or None while the database does not answer. A failure is not remembered, so the next click tries again."""
+    try:
+        return _members()
+    except SQLAlchemyError as error:
+        # Only the kind of the error goes into the log, because its text can hold the address of the database.
+        log.warning("The database for accounts does not answer (%s).", type(error).__name__)
+        return None
+
+
+def open_account(member_id: int, username: str, new: bool) -> None:
+    """Show the data of this account from now on. A new account starts with the answers of the visit."""
+    session, saved = st.session_state, members().data(member_id)
+    if new:
+        bring_along(repository(), saved, list(all_visas()))
+    session.repository, session.member = saved, {"id": member_id, "name": username}
+    session.member_seen = time.monotonic()
+    session.profile, session.result = saved.load_profile(), None
+    forget_widgets()
+
+
+def account_gone() -> bool:
+    """True when the account was deleted in another window. A database that does not answer is no reason to sign out."""
+    try:
+        accounts = members()
+        return accounts is not None and not accounts.exists(st.session_state.member["id"])
+    except SQLAlchemyError:
+        return False
+
+
+def close_account() -> None:
+    """Sign out. Everything of this visit goes too, so the next person at the computer sees nothing."""
+    mode = st.session_state.get("mode")
+    st.session_state.clear()
+    if mode:
+        st.session_state.mode = mode
+
+
+def forget_widgets() -> None:
+    """Drop the answers that the question widgets remember, so the pages show the saved ones."""
+    for key in [k for k in st.session_state if str(k).startswith(("w_", "c_"))]:
+        del st.session_state[key]
+
+
 def repository() -> Repository:
-    """The saved database, or one in memory for this visitor only, so visitors never see each other's data."""
+    """The saved database, or one in memory for this visitor only, so visitors never see each other's data.
+
+    After a sign-in, the visitor's own repository is the one of the account.
+    """
     if settings().save_data:
         return saved_repository()
     if "repository" not in st.session_state:
@@ -50,7 +145,9 @@ def repository() -> Repository:
 
 def place() -> str:
     """Picks the wording that tells people where their data is."""
-    return "saved" if settings().save_data else "visit"
+    if settings().save_data:
+        return "saved"
+    return "account" if st.session_state.get("member") else "visit"
 
 
 @st.cache_resource
@@ -65,6 +162,12 @@ def words() -> dict:
 
 def start_session() -> None:
     """Prepare the data for this visit. Documents and their index live only here."""
+    if st.session_state.get("member"):
+        # A forgotten open screen signs itself out, like the reviewer page does.
+        if time.monotonic() - st.session_state.member_seen > IDLE_SECONDS or account_gone():
+            close_account()
+        else:
+            st.session_state.member_seen = time.monotonic()
     if "profile" not in st.session_state:
         st.session_state.profile = repository().load_profile()
         st.session_state.documents = []
@@ -161,6 +264,9 @@ def show_alerts(alerts: list[dict]) -> None:
         return
     if tricks(alerts):
         st.error(f"**{text('guard.title')}.** {text('guard.help')}", icon=":material/gpp_maybe:")
+    elif all(a["kind"] == "picture" for a in alerts):
+        # A scan or a photo is normal, so the note only asks to compare the words.
+        st.info(f"**{text('guard.note_title')}.** {text('guard.picture_help')}", icon=":material/document_scanner:")
     else:
         st.info(f"**{text('guard.note_title')}.** {text('guard.note_help')}", icon=":material/find_in_page:")
     with st.expander(text("guard.show", count=len(alerts))):
@@ -173,11 +279,17 @@ def show_label(level: str) -> None:
     st.markdown(label(level), unsafe_allow_html=True)
 
 
+def last_checked(day) -> str:
+    """When a rule was last compared with its official page."""
+    return text("pipeline.last_checked", date=date.fromisoformat(str(day)).strftime("%d %b %Y"))
+
+
 def show_source(chunk: dict) -> None:
     """One official passage with its origin."""
     source = chunk["source"]
     with st.expander(f"{source['short_title']}, {chunk['section']}"):
         st.markdown(safe(chunk["text"]))
+        st.caption(last_checked(source["accessed"]))
         st.link_button(text("ask.open_source"), source["url"])
 
 

@@ -6,7 +6,7 @@
 # - "instead" is one item that can replace the whole group, such as a major award.
 # - "&name" marks a group and "*name" uses it again, so shared wording exists only once.
 # - "full_check: true" marks the visa type that has its own detailed assessment in this app.
-# - "line" is the row of the monthly Visa Bulletin at the end of this file.
+# - "line" is the row of the monthly Visa Bulletin in bulletin.yaml.
 kinds:
   green_card: Green card
   temporary: Temporary work visa
@@ -370,24 +370,3 @@ visas:
     - {id: past_role, text: "That job was managerial, executive or needed specialized knowledge", proof: Description of the duties}
     - {id: knowledge, text: "I have special knowledge of the company's products, services or methods, or advanced knowledge of its processes", proof: Letter that explains the knowledge and how long it takes to learn}
     - {id: role, text: The US job needs this knowledge, proof: Detailed duties of the US job}
-
-# The waiting line. Update every month from the Visa Bulletin, together with knowledge_base/visa_bulletins.
-# final = the final action date, filing = the date for filing.
-bulletin:
-  month: January 2027
-  valid_until: '2027-01-31'
-  url: https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-january-2027.html
-  countries: {other: Most countries, china: Mainland China, india: India, mexico: Mexico, philippines: Philippines}
-  lines:
-    eb1:
-      final: {other: No line, china: 1 Oct 2023, india: 1 Jun 2023, mexico: No line, philippines: No line}
-      filing: {other: No line, china: 1 Jul 2024, india: 1 Jul 2024, mexico: No line, philippines: No line}
-    eb2:
-      final: {other: 1 Jan 2026, china: 1 Apr 2022, india: 1 Mar 2014, mexico: 1 Jan 2026, philippines: 1 Jan 2026}
-      filing: {other: 15 Aug 2026, china: 1 Jan 2023, india: 15 Jan 2015, mexico: 15 Aug 2026, philippines: 15 Aug 2026}
-    eb3:
-      final: {other: 15 Aug 2024, china: 22 Jun 2023, india: 22 May 2014, mexico: 15 Aug 2024, philippines: 15 Nov 2023}
-      filing: {other: 1 Nov 2024, china: 1 Apr 2024, india: 15 Jan 2015, mexico: 1 Nov 2024, philippines: 1 Jan 2024}
-    eb3_other:
-      final: {other: 1 Jun 2022, china: 1 Oct 2019, india: 22 May 2014, mexico: 1 Jun 2022, philippines: 1 Jan 2022}
-      filing: {other: 1 Sep 2022, china: 1 Oct 2020, india: 15 Jan 2015, mexico: 1 Sep 2022, philippines: 1 Jun 2022}

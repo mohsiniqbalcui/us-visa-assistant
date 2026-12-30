@@ -65,7 +65,7 @@ answers -> intake -> documents -> eligibility -> evidence -> research -> prongs 
 - **FAISS** compares them. The guidance index is saved in `data/index`. The resume index stays in memory for the visit.
 - **Groq** writes explanations, reads documents and answers questions, after the person agrees. The quality check removes text
   that cites a source it was not given, or that promises a decision.
-- **SQLite** stores answers and results on your computer. PostgreSQL can come later by changing `DATABASE_URL` and adding its driver.
+- **SQLite** stores answers and results on your computer. **PostgreSQL** keeps the accounts of a hosted app.
 
 To run the model on your own computer instead, set `LLM_PROVIDER=huggingface` in `.env`. It is slower and less accurate.
 
@@ -144,9 +144,68 @@ page needs no key. Each trick file can be downloaded and added on "Your document
 
 Run it in Terminal with `.venv/bin/python -m app.services.red_team_service`. It ends with an error when an attack gets through.
 
+## Automatic rule updates
+
+```
+official pages -> read -> compare with our rules -> check the quality -> pull request -> a person merges it -> live app
+```
+
+The workflow `.github/workflows/rule-updates.yml` runs every day at 05:17 UTC. Nothing goes live without you.
+
+- **Read:** it opens the USCIS pages, the regulations on eCFR and the links we show.
+- **Compare:** every sentence that we quote must still be on the official page. It also looks for a newer official date.
+- **Check:** the rules in `app/domain/quality.py` stop missing or impossible dates, an older month, links to other sites and visa types without a source.
+- **Ask:** a change becomes a pull request. **Merge it to make it live, or close it to keep the old rules.** Points that a program
+  cannot solve, such as new wording, are collected in one issue called "Rule updates need your attention".
+
+The page "Rule updates" (Professional mode) shows each step, when it last ran and what passed. The workflow keeps that status on the
+branch `pipeline-status`, so the live app does not restart every day.
+
+**Once, so the workflow may open pull requests:** on GitHub open Settings > Actions > General, tick "Allow GitHub Actions to create and approve
+pull requests" and save. Without it, the issue holds a link that opens the pull request by hand.
+
+**Once a month, the Visa Bulletin:** travel.state.gov does not let programs read it. When our dates are about to run out, the issue tells you.
+Open the new bulletin, copy the whole page (Command + A, Command + C), then on GitHub choose Actions > Rule updates > Run workflow, paste it and run.
+The dates are read, checked and put into a pull request.
+
+By hand: `.venv/bin/python -m app.services.pipeline_service`, with `--bulletin file.txt` for a bulletin and `--write` to change the files.
+GitHub stops scheduled workflows after 60 days without a change in the repository, and its Actions page has a button to start them again.
+
+## Scans, photos and sorting
+
+- Scanned PDFs and photos (PNG, JPG, WebP) are read inside the app with Tesseract, which is part of PyMuPDF. The first 15 scanned pages of
+  a file are read. Only English is included, see `app/resources/ocr/README.md`.
+- Letters too faint or too small for a person are left out, like in other files. The app asks people to compare names, numbers and dates.
+- `app/domain/intake.py` suggests what a file is, with the words in `app/resources/document_types.yaml`. A file that it does not know never
+  counts as proof, and the person can change the choice. On our 20 made-up candidates it puts 77 of 78 files in the right place, but the words were
+  chosen with these files in view, so expect more mistakes with real ones.
+- The same file twice is refused, because it would look like more proof. A nearly equal file gives a warning.
+
+## Accounts and history with PostgreSQL
+
+Without a database, the hosted app forgets everything after the visit. With one, applicants can make an account on "Your history".
+
+1. Make a PostgreSQL database, for example at https://neon.com or https://supabase.com, and copy its connection address.
+2. Put it into the Secrets box of the hosted app, and never into the code:
+
+       DATABASE_URL = "postgresql://user:password@host/name?sslmode=require"
+
+3. Do not add `SAVE_DATA` there. The tables are made at the next start.
+
+Saved are the user name, a scrambled password, the answers, the description of the planned work, the checklists and the level of each result. Documents and
+their text are never saved. "Delete my data" removes the account with everything in it, and an account that nobody opens for a year is deleted. A lost
+password cannot be reset, because the app does not know who the person is. The service that runs the database can read what is saved, so have the
+privacy text checked before real people use it.
+
+## Usage numbers
+
+`app/services/usage_service.py` adds one to a daily counter for each visa type that is checked, each gap and each missing document, once per visit. The
+table has four columns: day, event, item and count. Numbers below 5 are not shown exactly. `USAGE_NUMBERS=no` switches it off. Without PostgreSQL,
+the hosted app loses the numbers whenever it is rebuilt.
+
 ## Visa types
 
-- `app/resources/visas.yaml` holds every visa type with its facts, checklist and Visa Bulletin dates. To add one, add an entry
+- `app/resources/visas.yaml` holds every visa type with its facts and checklist. The Visa Bulletin dates are in `bulletin.yaml`. To add one, add an entry
   there and its official sources in `knowledge_base` with a `visas:` line. The screens need no change.
 - `app/domain/checklist.py` counts the answers. No AI is involved, and a complete checklist never means that a petition will succeed.
 - The search keeps the visa types apart, so the EB-2 NIW assessment never uses a rule of another visa.
@@ -169,11 +228,12 @@ when it is approved. These branches keep each version as it was:
 | `app/agents`, `app/workflows` | The agents and the LangGraph workflow | `commonMain` use cases |
 | `app/rag`, `app/llm`, `app/database`, `app/services` | Search, models, storage, files and the report | data layer |
 | `app/ui` | Streamlit screens | the UI for each platform |
-| `app/resources` | `strings.yaml`, `questionnaire.yaml`, `visas.yaml`, `criteria.yaml`, `guard.yaml`, `colors.yaml` | `strings.xml`, `colors.xml` |
+| `app/resources` | `strings.yaml`, `questionnaire.yaml`, `visas.yaml`, `criteria.yaml`, `guard.yaml`, `bulletin.yaml`, `pipeline.yaml`, `document_types.yaml`, `colors.yaml` | `strings.xml`, `colors.xml` |
 | `app/prompts` | Instructions for the LLM | resources |
+| `.github/workflows` | The daily rule update, and the tests for every pull request | build pipeline |
 | `evaluation` | Made-up candidates with the right answers, and the attacks | test resources |
 | `knowledge_base` | Official sources with their origin | resources |
-| `tests` | Run with `.venv/bin/python -m pytest` | `commonTest` |
+| `tests` | Run with `.venv/bin/python -m pytest`. With `TEST_DATABASE_URL`, the account tests use that PostgreSQL database and empty it | `commonTest` |
 
 ## What is a guess
 
@@ -182,7 +242,6 @@ The points behind the match scores, the point cut-offs, the "half of the strong 
 
 ## Keep it up to date
 
-- `knowledge_base` holds excerpts checked on 24 December 2026. The app warns when a source it uses was checked over 45 days ago.
-- The Visa Bulletin dates in `questionnaire.yaml`, in `visas.yaml` and in `knowledge_base/visa_bulletins` change every month.
+- The rule update above looks after `knowledge_base` and the Visa Bulletin dates. The app warns when a source was checked over 45 days ago.
 - The H-1B note in `visas.yaml` depends on a running court case about the 100,000 dollar payment.
 - Groq retires models. If the app says the model was not found, set `GROQ_MODEL` from https://console.groq.com/docs/models.
