@@ -5,15 +5,24 @@ from app.domain import roadmap, rules
 from app.resources import text
 from app.services.evidence_service import documented_claims
 from app.services.report_service import step_text
-from app.ui import common
+from app.ui import common, steps
 
 
 def show() -> None:
     session, words = st.session_state, common.words()
+    if session.result:
+        steps.note("reached", "plan")
+    steps.bar("plan")
     st.title(text("plan.title"))
     if not session.result:
-        st.info(text("plan.first_run"))
-        st.page_link(session.pages["assessment"])
+        # The files are gone after a visit, so a returning person has to run the result again.
+        why = "run_again" if session.has_result else "first_run"
+        # With open questions the result page would only send people on, so go there directly.
+        if rules.missing_answers(session.profile["answers"]):
+            steps.locked(text("plan.locked"), text("plan.questions_first"), text("assessment.to_questions"), "questions")
+        else:
+            steps.locked(text("plan.locked"), text(f"plan.{why}"), text("plan.to_result"), "result")
+        steps.foot("plan")
         return
     state = session.result
     st.write(text("plan.intro"))
@@ -21,12 +30,12 @@ def show() -> None:
     st.caption(text("plan.guess"))
     # One block for each period that has something to do.
     for month in roadmap.MILESTONES:
-        steps = [s for s in state["plan"] if s["month"] == month]
-        if not steps:
+        todo = [s for s in state["plan"] if s["month"] == month]
+        if not todo:
             continue
         with st.container(border=True):
             st.markdown(f"**{text('plan.month', months=month)}**")
-            for number, step in enumerate(steps):
+            for number, step in enumerate(todo):
                 title, action = step_text(step, words)
                 # The tick is only a reminder for this visit. It does not change the result.
                 st.checkbox(f"**{title}** {action}", key=f"done_{month}_{number}_{step['key']}")
@@ -34,6 +43,7 @@ def show() -> None:
         st.write(text("plan.empty"))
     if common.professional():
         what_if(words)
+    steps.foot("plan")
 
 
 def what_if(words: dict) -> None:

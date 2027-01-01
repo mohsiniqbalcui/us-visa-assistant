@@ -107,6 +107,9 @@ def open_account(member_id: int, username: str, new: bool) -> None:
     session.member_seen = time.monotonic()
     session.profile, session.result = saved.load_profile(), None
     session.situation = saved.load_situation()
+    # The step bar looks again what this account has finished.
+    for key in ("has_result", "topic", "start_step"):
+        session.pop(key, None)
     forget_widgets()
 
 
@@ -209,6 +212,8 @@ def day(value) -> str:
 def top_row() -> None:
     """The switch between Simple and Professional, and the agreement for the AI. Main puts it above or below the page."""
     with st.container(horizontal=True, horizontal_alignment="right", vertical_alignment="center", key="top_row"):
+        if st.session_state.get("member"):
+            st.page_link(st.session_state.pages["history"], label=safe(st.session_state.member["name"]), icon=":material/account_circle:", width="content")
         st.caption(text("mode.professional_help" if professional() else "mode.simple_help"), width="content")
         # The choice is kept under its own name, because Streamlit can forget a widget when the page changes.
         st.session_state.setdefault("mode_box", st.session_state.setdefault("mode", "simple"))

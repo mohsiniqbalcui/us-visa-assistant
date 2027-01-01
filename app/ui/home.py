@@ -8,7 +8,7 @@ import streamlit as st
 from app.resources import color, load, text
 from app.services.cv_parser import PICTURES
 from app.services.path_service import facts
-from app.ui import common, documents, history
+from app.ui import common, documents, history, steps
 
 
 def words(key: str):
@@ -21,7 +21,7 @@ def show() -> None:
     problems()
     picker()
     rights()
-    steps()
+    how()
     start_now()
 
 
@@ -48,8 +48,10 @@ def hero() -> None:
         left, right = st.columns([7, 5], gap="large", vertical_alignment="center")
         with left:
             st.html(f"<h1>{escape(text('front.title'))}</h1><p class='lead'>{escape(text('front.intro'))}</p>")
-            if st.button(text("front.start"), key="hero_start", type="primary"):
-                st.switch_page(st.session_state.pages["start"])
+            # People who have started already go straight to their next step.
+            started = st.session_state.get("member") or "done" in steps.current().values()
+            if st.button(text("front.continue" if started else "front.start"), key="hero_start", type="primary"):
+                steps.go_on() if started else steps.go("resume")
         e = {key: escape(value) for key, value in words("example").items()}
         right.html(f"<div class='card'><p class='tag'>{e['label']}</p><p class='have'>{e['status']}</p><p class='limit'>{e['limits']}</p>"
                    f"<p class='wish'>{e['wish']}</p>"
@@ -81,7 +83,7 @@ def picker() -> None:
             common.save_situation({**st.session_state.situation, "status": chosen})
             # The question on the next page has to start with this answer.
             st.session_state.pop("w_status", None)
-            st.switch_page(st.session_state.pages["start"])
+            steps.go("visa")
 
 
 def rights() -> None:
@@ -107,7 +109,7 @@ def rights_table(goals: dict, columns: dict) -> str:
     return f"<div class='rights'><table><thead><tr><th></th>{head}</tr></thead><tbody>{rows}</tbody></table></div>"
 
 
-def steps() -> None:
+def how() -> None:
     """How it works, in the order people do it."""
     items = "".join(f"<li><h3>{escape(s['title'])}</h3><p>{escape(s['text'])}</p></li>" for s in words("how"))
     st.html(f"<section class='part'><h2>{escape(text('front.how_title'))}</h2><ol class='how'>{items}</ol></section>")
@@ -123,15 +125,16 @@ def start_now() -> None:
             st.markdown(f"#### {text('front.now_resume')}")
             st.write(text("front.now_resume_text"))
             if resume_form("front"):
-                st.switch_page(session.pages["start"])
+                steps.go("resume")
         with right:
             st.markdown(f"#### {text('front.now_account')}")
             if session.get("member"):
                 st.write(text("front.now_member", name=common.safe(session.member["name"])))
-                st.page_link(session.pages["start"], label=text("front.now_open"), icon=":material/arrow_forward:")
+                if st.button(text("front.now_open"), key="now_on", icon=":material/arrow_forward:"):
+                    steps.go_on()
             elif common.accounts_on():
                 st.write(text("front.now_account_text"))
-                history.account_forms()
+                history.account_forms(new_first=True)
             else:
                 st.write(text("front.now_account_off"))
 

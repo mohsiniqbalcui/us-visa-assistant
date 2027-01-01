@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.9.0
+
+Guided steps, so people always see what is done and what comes next.
+
+- **Step bar:** account, resume, your visa, questions, proof, result and plan. A finished step gets a check mark, and every step is a button.
+  Account, resume and proof can be skipped. A skipped step gets no check mark.
+- **After the account:** a new account opens the next step with a short welcome. A returning account goes on where it stopped.
+- **Questions:** one topic at a time, with a mark on each answered question and the number that is still open.
+- **No dead ends:** the result and the plan say what is missing and have one button that leads there.
+- The account keeps which steps are finished. Files are still never saved.
+
 ## 1.8.0
 
 A new front door for people who already live with a US visa. Version 1.7.0 is the job market page, which has its own pull request.

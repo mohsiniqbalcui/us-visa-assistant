@@ -58,9 +58,6 @@ home:
   intro: Find your strong points, see what is missing, and decide whether to prepare a filing or build your profile first.
   loading: Loading the search model. The first start downloads about 90 MB.
   steps: What to do
-  step_profile: Answer the questions
-  step_documents: Add your resume and proof
-  step_assessment: Run the assessment
   new_here: New here? See how to use the app
   other: Something else?
   other_visas: Looking for O-1, EB-1, EB-3, H-1B or L-1?
@@ -70,10 +67,7 @@ home:
   case_review_text: Compare each resume claim with the documents, see a match score for three visas, and record your review.
   open_case_review: Open the evidence check
   progress: "{done} of {total} required answers given"
-  files: "Documents added: {count}"
-  no_files: No documents yet
   last_result: Last result
-  no_result: Not run yet
   open_history: See your results over time
   status: How the app is set up
   llm_on: "AI explanations: {name}"
@@ -87,6 +81,36 @@ home:
   delete_visit: Your answers, results and documents are kept only for this visit. They are forgotten when you close or reload the page.
   delete_confirm: I want to delete my answers and results. This cannot be undone.
   delete_button: Delete everything
+# ---------- The step bar with the check marks ----------
+steps_bar:
+  count: "{done} of {total} steps done."
+  count_skipped: "{done} of {total} steps done, {skipped} skipped."
+  coming: "Next: {step}"
+  all_done: Everything is done. Run the result again when something has changed.
+  names:
+    account: Account
+    resume: Resume
+    visa: Your visa
+    questions: Questions
+    proof: Proof
+    result: Result
+    plan: Plan
+  about:
+    account: Keeps your answers, so you can stop and come back.
+    resume: Helps to find your strong points.
+    visa: What you have today, what you want, and which visas fit.
+    questions: Four short topics for the full EB-2 NIW check.
+    proof: Degrees, letters, articles or contracts that support your answers.
+    result: See what is strong and what is missing.
+    plan: What to do first, and how long it can take.
+  states: {done: Done, skipped: Skipped. You can still do it, next: Do this now, open: Not done yet}
+  back: Back
+  "on": "Continue to {step}"
+  skip: Skip for now
+  open: Open
+  open_done: Look again
+  welcome_new: "Your account is ready, {name}. Your answers are saved from now on. Start here with this step: {step}."
+  welcome_back: "Welcome back, {name}. Your saved answers are here. Go on with this step: {step}."
 # ---------- Learning: three pages for new users ----------
 learning:
   open: "Open {page}"
@@ -194,9 +218,15 @@ profile:
   endeavor_help: Name the project, the problem it solves, who benefits, and how you will do it. USCIS calls this the proposed endeavor.
   choose: Choose one
   many: Tick all that apply, or none.
-  left: "Still open: {names}. Choose the tab above to continue."
-  left_list: Show the open questions
-  complete: All required answers are given. Add your documents next.
+  count: "{open} required questions are still open in this topic."
+  count_one: One required question is still open in this topic.
+  topic_done: This topic is complete.
+  optional: Optional
+  before: "Back to {name}"
+  after: "Next topic: {name}"
+  left: "Almost there. Still open: {names}."
+  left_go: Go to the open question
+  complete: All required answers are given.
 documents:
   title: Your documents
   intro: The app splits each document into short passages, turns them into numbers with the embedding model and compares them with the official guidance.
@@ -317,10 +347,13 @@ assessment:
   title: Assessment
   intro: Fixed rules decide the level of each part. The AI only explains the result and has to cite official sources.
   intro_simple: See how strong each required part looks today, and what is missing.
-  missing_simple: "Not yet assessed. Required answers still open: {count}"
+  locked: First answer the questions
+  locked_why: "{done} of {total} required questions are answered, and {open} are still open. Your result needs all of them. Most need one click."
+  to_first: Start with the first question
+  to_questions: Go to the next open question
   run: Run the assessment
   again: Run it again
-  missing: "Not yet assessed. These answers are still open: {names}"
+  missing: "Still open: {names}"
   running: Checking your profile
   finished: Assessment finished
   changed: Your answers or documents changed after this result. Run it again.
@@ -370,6 +403,10 @@ plan:
   title: Your plan
   intro: Start at the top. The most serious gaps come first within each period.
   first_run: Run the assessment first. The plan is built from its result.
+  run_again: Your files are not kept between visits. Add them again if you have some, then run the result once more to see your plan.
+  to_result: Go to the result
+  locked: First get your result
+  questions_first: The plan is built from your result, and the result needs all required answers. Some are still open.
   guess: The periods are our own guesses, not USCIS figures.
   wait: "Rough time to close the main gaps: {months} months"
   no_wait: No gap shows that calls for waiting. Have an attorney test the evidence.
@@ -899,7 +936,7 @@ history:
   replaces: The saved answers replace the ones of this visit.
   keeps: The answers and results of this visit move into the new account.
   what_title: What is saved
-  what: "Your user name, a scrambled form of your password, your answers, the description of your planned work, your current visa with its dates and your wishes from Find my visa, your checklists and the level of each result. Never saved: your documents, their text, your real name and your e-mail address. You can delete everything at any time, and an account that nobody opens for a year is deleted."
+  what: "Your user name, a scrambled form of your password, your answers, the description of your planned work, your current visa with its dates and your wishes from Find my visa, your checklists, the steps you finished and the level of each result. Never saved: your documents, their text, your real name and your e-mail address. You can delete everything at any time, and an account that nobody opens for a year is deleted."
   no_reset: There is no way to reset a lost password, because the app does not know your e-mail address. Write it down.
   agree: I agree that the app saves these details in its database.
   must_agree: Tick the agreement first.
@@ -989,7 +1026,8 @@ front:
   now_account_text: An account keeps your answers, so you can come back when something changes.
   now_account_off: Accounts are not switched on in this app yet. You can use everything without one, and download your results before you leave.
   now_member: "You are signed in as {name}. Your answers are saved."
-  now_open: Open Find my visa
+  now_open: Go on with my next step
+  continue: Go on where I stopped
 footer:
   about: Helps people on US visas see their limits, their strong points and a better path.
   people: For you
@@ -999,25 +1037,20 @@ footer:
 # ---------- Find my visa ----------
 start:
   title: Find my visa
-  intro: Three short steps. You can change every answer later.
   privacy: Use made-up details in this public test app, and leave out passport and case numbers.
-  step_account: Account
-  step_resume: Resume
-  step_now: Where you stand
-  account_title: 1. Keep your answers, or go on without an account
-  account_open: Sign in or make an account
+  account_title: Keep your answers with an account
   account_skip: You do not need an account. Without one, everything is forgotten when you close or reload the page.
-  account_off: Accounts are not switched on in this app yet, so everything is forgotten when you close or reload the page. You can go straight on.
   signed_in: "Signed in as {name}. Your answers are saved. Documents never are."
-  resume_title: 2. Add your resume
+  resume_title: Add your resume
   resume_upload: "Choose a PDF, Word or text file, a scan or a photo"
   resume_add: Read my resume
   resume_none: Without a resume you still see your options, but not which ones fit your background.
   resume_read: "Your resume speaks about: {points}."
   resume_years: "Years of work found: {years}."
   resume_nothing: The app found no degree or achievement in your resume. Check that it names them in plain words.
+  resume_gone: You added a resume in an earlier visit. Files are never saved, so add it again if you want it compared with the visas.
   resume_note: This is what your resume says. It is not proof yet.
-  now_title: 3. Where you stand and what you want
+  now_title: Where you stand and what you want
   status: Which visa do you have today?
   expiry: When does your stay end?
   expiry_help: Use the date on your I-94, and not the date on the visa sticker. Students use the end date of their program or work permit. Leave it empty if you do not know.

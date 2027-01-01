@@ -14,7 +14,7 @@ from app.resources import text
 from app.services.usage_service import LEAST, Usage, names
 from app.ui import common
 from tests.conftest import RESUME, WEAK
-from tests.test_screens import open_screen, private_setup  # noqa: F401  the fixture runs by itself
+from tests.test_screens import open_screen, press, private_setup  # noqa: F401  the fixture runs by itself
 
 
 @pytest.fixture
@@ -59,8 +59,8 @@ def test_the_screens_count_once_per_visit_and_hide_small_numbers(usage, monkeypa
     monkeypatch.setattr(common, "_usage", lambda: usage)
     files = [{"name": "cv.pdf", "kind": "resume", "text": RESUME, "passages": 2, "claims": [], "quotes": [], "degree": None}]
     page = open_screen("assessment", WEAK, files)
-    page.button[0].click().run()
-    page.button[0].click().run()
+    press(page, "assessment.run")
+    press(page, "assessment.again")
     assert not page.exception and usage.totals("visa", 1) == {"eb2_niw": 1} and usage.totals("gap", 1)
     # A made-up candidate does not count, and an own file does.
     for made_up, counted in ((True, False), (False, True)):

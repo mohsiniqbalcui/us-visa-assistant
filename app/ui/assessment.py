@@ -9,7 +9,7 @@ from app.resources import load, text
 from app.services.assessment_service import assess
 from app.services.bulletin_service import out_of_date, own_line
 from app.services.report_service import make_report
-from app.ui import common
+from app.ui import common, steps
 
 
 def fingerprint() -> str:
@@ -21,20 +21,28 @@ def fingerprint() -> str:
 
 def show() -> None:
     session = st.session_state
+    steps.bar("result")
     st.title(text("assessment.title"))
     st.write(text("assessment.intro" if common.professional() else "assessment.intro_simple"))
     missing = rules.missing_answers(session.profile["answers"])
     if missing:
-        st.info(text("assessment.missing", names=common.question_names(missing)) if common.professional()
-                else text("assessment.missing_simple", count=len(missing)))
-        st.page_link(session.pages["profile"])
+        # Say in one sentence what is missing, with one button that goes to the first open question.
+        done = len(rules.REQUIRED) - len(missing)
+        steps.locked(text("assessment.locked"), text("assessment.locked_why", done=done, total=len(rules.REQUIRED), open=len(missing)),
+                     text("assessment.to_questions" if done else "assessment.to_first"), "questions")
+        if common.professional():
+            st.caption(text("assessment.missing", names=common.question_names(missing)))
+        steps.foot("result", ready=False)
         return
     if st.button(text("assessment.again" if session.result else "assessment.run"), type="primary"):
         run()
+        # Draw the page again, so the step bar shows the new check mark.
+        st.rerun()
     if session.result:
         if session.result["fingerprint"] != fingerprint():
             st.warning(text("assessment.changed"))
         show_result(session.result)
+    steps.foot("result", ready=bool(session.result))
 
 
 def run() -> None:
@@ -48,6 +56,7 @@ def run() -> None:
     session.result = {**state, "fingerprint": fingerprint(), "ai_name": llm.name if llm and state["explanations"] else None}
     repository = common.repository()
     repository.save_assessment(repository.save_profile(session.profile), state)
+    session.has_result = True
     common.count("visa", ["eb2_niw"])
     common.count("result", [state["readiness"]])
     common.count("gap", [g["key"] for g in state["result"]["gaps"]])
@@ -97,7 +106,6 @@ def show_result(state: dict) -> None:
             st.markdown(f"- {common.safe(question)}")
     visa_line(words)
     st.download_button(text("assessment.download"), make_report(state, words, state["ai_name"]), "eb2-niw-report.md", "text/markdown")
-    common.next_step("plan")
 
 
 def show_area(area: str, value: dict, state: dict, words: dict) -> None:

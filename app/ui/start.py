@@ -3,30 +3,31 @@ from datetime import date
 
 import streamlit as st
 
-from app.domain import paths
+from app.domain import journey, paths
 from app.resources import color, text
 from app.services import path_service
 from app.services.case_service import criteria
 from app.services.checklist_service import all_visas
 from app.services.path_report import make_report
-from app.ui import common, history, home
+from app.ui import common, history, home, steps
 
 
 def show() -> None:
+    """One step at a time. The step bar or the buttons decide which one."""
     session = st.session_state
-    st.title(text("start.title"))
-    st.write(text("start.intro"))
-    st.caption(text("start.privacy"))
-    account_step()
-    resume_step()
-    situation_step()
-    if not session.situation["status"]:
-        return
-    status = path_service.facts()["statuses"][session.situation["status"]]
-    st.divider()
-    time_left(status)
-    limits(status)
-    options(status)
+    # A resume from the opening page counts before the step is chosen.
+    steps.files_added()
+    # Without a choice, open the first of the three steps that is not finished.
+    here = session.get("start_step")
+    if here not in PARTS or here not in steps.all_steps():
+        coming = journey.next_step(steps.current())
+        here = session.start_step = coming if coming in PARTS else "visa"
+    # The bar is filled at the end, so an upload gets its check mark at once.
+    top = st.container()
+    PARTS[here]()
+    with top:
+        steps.bar(here)
+    steps.foot(here, ready=here != "visa" or bool(session.situation["status"]))
 
 
 # ---------- The three steps ----------
@@ -34,25 +35,23 @@ def show() -> None:
 def account_step() -> None:
     """An account is an offer. Nobody has to make one to see the options."""
     session = st.session_state
-    st.subheader(text("start.account_title"))
+    st.title(text("start.account_title"))
     if session.get("member"):
         st.success(text("start.signed_in", name=common.safe(session.member["name"])))
-    elif common.accounts_on():
-        st.write(text("start.account_skip"))
-        with st.expander(text("start.account_open"), icon=":material/person_add:"):
-            history.account_forms()
     else:
-        # One person's own computer saves the answers without an account.
-        st.write(text("learning.use.data_saved") if common.place() == "saved" else text("start.account_off"))
+        st.write(text("start.account_skip"))
+        history.account_forms(new_first=True)
 
 
 def resume_step() -> None:
     """The resume, and what the fixed rules found in it."""
-    st.subheader(text("start.resume_title"))
+    st.title(text("start.resume_title"))
+    st.caption(text("start.privacy"))
     home.resume_form("start")
     found = path_service.resume_record(st.session_state.documents)
     if found is None:
-        st.caption(text("start.resume_none"))
+        again = "resume" in st.session_state.situation["reached"]
+        st.info(text("start.resume_gone")) if again else st.caption(text("start.resume_none"))
         return
     with st.container(border=True):
         names = [words["label"] for key, words in criteria().items() if key in found["claims"]]
@@ -66,7 +65,7 @@ def situation_step() -> None:
     """The current visa, its dates, and the wishes. Nothing is kept before the person presses the button."""
     session, data = st.session_state, path_service.facts()
     now, statuses = session.situation, data["statuses"]
-    st.subheader(text("start.now_title"))
+    st.title(text("start.now_title"))
     # Streamlit forgets the widgets when the page closes, so they start with the saved values.
     first = {"w_status": now["status"] or None, "w_expiry": read_day(now["expiry"]), "w_job_ended": bool(now["job_end"]),
              "w_job_end": read_day(now["job_end"]), "w_birth": session.profile["answers"].get("birth"), "w_wish": now["wish"],
@@ -105,6 +104,8 @@ def situation_step() -> None:
         st.caption(text("start.found", goals=", ".join(data["goals"][g]["label"] for g in session.named_goals)))
     if st.button(text("start.find"), type="primary", key="find"):
         save(status, data)
+    if now["status"]:
+        result(statuses[now["status"]])
 
 
 def save(status: str | None, data: dict) -> None:
@@ -119,7 +120,7 @@ def save(status: str | None, data: dict) -> None:
     ended = data["statuses"][status]["grace"] and session.get("w_job_ended") and session.get("w_job_end")
     expiry = session.get("w_expiry") if data["statuses"][status]["inside"] else None
     common.save_situation({
-        "status": status, "expiry": expiry.isoformat() if expiry else "", "job_end": session.w_job_end.isoformat() if ended else "",
+        **before, "status": status, "expiry": expiry.isoformat() if expiry else "", "job_end": session.w_job_end.isoformat() if ended else "",
         "facts": [f for f in data["facts"] if session.get(f"w_fact_{f}") and (f != "two_year" or status == "j1")],
         "goals": [g for g in data["goals"] if g in picked or g in found], "wish": wish})
     # The country of birth belongs to the profile, so the EB-2 NIW check knows it too.
@@ -130,8 +131,20 @@ def save(status: str | None, data: dict) -> None:
     st.rerun()
 
 
+def result(status: dict) -> None:
+    """The time left, the limits and the options, as soon as the current visa is known."""
+    st.divider()
+    time_left(status)
+    limits(status)
+    options(status)
+
+
 def read_day(value: str) -> date | None:
     return date.fromisoformat(value) if value else None
+
+
+# The first three steps of the guide and the function that draws each one.
+PARTS = {"account": account_step, "resume": resume_step, "visa": situation_step}
 
 
 # ---------- The result ----------

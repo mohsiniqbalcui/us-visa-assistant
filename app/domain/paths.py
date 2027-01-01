@@ -23,7 +23,9 @@ DENIAL = r"\b(not|never|no|don'?t|doesn'?t)\b"
 
 def empty() -> dict:
     """The situation of a person who has told us nothing yet."""
-    return {"status": "", "expiry": "", "job_end": "", "facts": [], "goals": [], "wish": ""}
+    return {"status": "", "expiry": "", "job_end": "", "facts": [], "goals": [], "wish": "",
+            # Which steps of the guide were reached or skipped, see journey.py.
+            "reached": [], "skipped": []}
 
 
 def read_wishes(wish: str, goals: dict) -> list[str]:

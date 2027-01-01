@@ -10,7 +10,7 @@ from app.rag.retrieval import compare
 from app.resources import text
 from app.services.cv_parser import PICTURES, DocumentError
 from app.services.document_service import make_document, read_upload, sort_document, twin
-from app.ui import common
+from app.ui import common, steps
 
 # How much of a document the preview shows.
 PREVIEW = 3000
@@ -21,19 +21,22 @@ MAX_FILES = 10
 
 def show() -> None:
     session = st.session_state
+    # The bar is filled at the end, so a file that is added now gets its check mark at once.
+    top = st.container()
     st.title(text("documents.title"))
     st.write(text("documents.intro" if common.professional() else "documents.intro_simple"))
     st.caption(text("documents.privacy" if common.professional() else "documents.privacy_simple"))
     upload_form()
     if not session.documents:
         st.info(text("documents.none"))
-        return
     for document in list(session.documents):
         document_card(document)
     # The matches by meaning never change a result, so Simple mode leaves them out.
-    if common.professional():
+    if common.professional() and session.documents:
         comparison()
-    common.next_step("assessment")
+    with top:
+        steps.bar("proof")
+    steps.foot("proof")
 
 
 def upload_form() -> None:
@@ -113,6 +116,7 @@ def document_card(document: dict) -> None:
         if buttons.button(text("documents.remove"), key=f"remove_{name}"):
             session.resume.remove(name)
             session.documents = [d for d in session.documents if d["name"] != name]
+            steps.file_removed()
             st.rerun()
         for fact in document["quotes"]:
             st.markdown(f"**{claims[fact['claim']]['label']}.** {common.safe(fact['statement'])}")

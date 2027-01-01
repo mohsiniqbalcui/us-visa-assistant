@@ -4,7 +4,7 @@ import streamlit as st
 from app.domain import rules
 from app.rag.ingestion import load_sources
 from app.resources import text
-from app.ui import common
+from app.ui import common, steps
 
 
 def show() -> None:
@@ -26,18 +26,9 @@ def show() -> None:
                     st.caption(common.words()["areas"][area]["name"])
                     common.show_label(history[0]["levels"][area])
 
-    # The three steps, each with a link to its page.
+    # Every step with its check mark. The one to do now has the strong button.
     st.subheader(text("home.steps"))
-    done = len(rules.REQUIRED) - len(rules.missing_answers(session.profile["answers"]))
-    files = len(session.documents)
-    notes = {"profile": text("home.progress", done=done, total=len(rules.REQUIRED)),
-             "documents": text("home.files", count=files) if files else text("home.no_files"),
-             "assessment": history[0]["when"].strftime("%d %b %Y") if history else text("home.no_result")}
-    for number, (column, (page, note)) in enumerate(zip(st.columns(3), notes.items()), start=1):
-        with column.container(border=True, height="stretch"):
-            st.markdown(f"**{number}. {text(f'home.step_{page}')}**")
-            st.caption(note)
-            st.page_link(session.pages[page], label=text("learning.open", page=text(f"nav.{page}")))
+    steps.checklist()
 
     st.subheader(text("home.other"))
     left, right = st.columns(2)

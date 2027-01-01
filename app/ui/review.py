@@ -17,7 +17,8 @@ def show() -> None:
     st.write(text("review.intro"))
     if not session.case:
         st.info(text("review.first_run"))
-        st.page_link(session.pages["evidence"])
+        if st.button(text("home.open_case_review"), type="primary", key="to_evidence"):
+            st.switch_page(session.pages["evidence"])
         return
     warn_if_changed()
     user = sign_in.gate()
