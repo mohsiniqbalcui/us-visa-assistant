@@ -46,3 +46,24 @@ on_status:         # text on each level label
   partial: "#5a3c00"
   weak: "#7a1c10"
   none: "#3a4263"
+site:              # the opening page, "Find my visa" and the footer
+  ink: "#0e1540"       # the dark panels
+  ink_raised: "#1a2358" # a card on a dark panel
+  ink_line: "#3c4a94"  # thin lines on a dark panel
+  on_ink: "#ffffff"
+  on_ink_soft: "#c5cdf3"
+  mist: "#f1f3fb"
+  rule: "#d5daee"      # thin lines on white
+  soft: "#4a5378"      # second-level text on white
+  stamp: "#b8321c"     # limits and dates that run out
+  stamp_on_ink: "#ffb4a2"
+  gain: "#0f6b3d"      # what a switch would give
+  gain_on_ink: "#8fe3b6"
+band:              # background of each group label on "Find my visa"
+  first: "#d5efe0"
+  check: "#ffedc7"
+  later: "#e4e7f2"
+on_band:
+  first: "#0d4a2b"
+  check: "#5a3c00"
+  later: "#3a4263"

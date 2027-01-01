@@ -5,9 +5,24 @@ primaryColor = "#2342c8"
 backgroundColor = "#ffffff"
 secondaryBackgroundColor = "#f1f3fb"
 textColor = "#121a3a"
+headingFont = "Schibsted"
+
+# The heading font lies in static/fonts, so no visitor's address goes to a font service.
+[[theme.fontFaces]]
+family = "Schibsted"
+url = "app/static/fonts/schibsted-grotesk-latin-wght-normal.woff2"
+weight = "400 900"
+unicodeRange = "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212"
+
+[[theme.fontFaces]]
+family = "Schibsted"
+url = "app/static/fonts/schibsted-grotesk-latin-ext-wght-normal.woff2"
+weight = "400 900"
+unicodeRange = "U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1EFF"
 
 [server]
 maxUploadSize = 10
+enableStaticServing = true
 # The file watcher trips over the model libraries. Restart the app after a code change.
 fileWatcherType = "none"
 

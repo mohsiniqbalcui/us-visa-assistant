@@ -13,7 +13,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database.models import Member, now
-from app.database.repository import MemberRepository, delete_members
+from app.database.repository import SITUATION, MemberRepository, delete_members
 from app.domain.identity import MIN_PASSWORD, fits, scramble
 from app.services.account_service import CLOSED_SECONDS, MAX_TRIES
 
@@ -105,7 +105,8 @@ class Members:
 def bring_along(visit, member: MemberRepository, visas: list[str]) -> None:
     """Copy the answers and results of this visit into a new account, so nobody has to start again."""
     member.save_profile(visit.load_profile())
-    for visa in visas:
+    # The situation travels the same way as the checklists.
+    for visa in [*visas, SITUATION]:
         if answers := visit.load_checklist(visa):
             member.save_checklist(visa, answers)
     member.add_history(visit.history())
