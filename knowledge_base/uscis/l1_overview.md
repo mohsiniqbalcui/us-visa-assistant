@@ -6,7 +6,7 @@ collection: uscis
 url: "https://www.uscis.gov/working-in-the-united-states/temporary-workers/l-1a-intracompany-transferee-executive-or-manager"
 also: ["https://www.uscis.gov/working-in-the-united-states/temporary-workers/l-1b-intracompany-transferee-specialized-knowledge"]
 source_current_as_of: "2026-08-31"
-accessed: "2026-12-24"
+accessed: "2027-01-01"
 status: current
 visas: [l1a, l1b]
 note: "Excerpts from the USCIS L-1A page and the USCIS L-1B page. The wording is kept, but lists are joined into sentences."

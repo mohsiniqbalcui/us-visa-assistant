@@ -4,8 +4,8 @@ short_title: "8 CFR 214.2(o)(2)"
 authority: "Code of Federal Regulations"
 collection: regulations
 url: "https://www.law.cornell.edu/cfr/text/8/214.2"
-source_current_as_of: "2026-12-24"
-accessed: "2026-12-24"
+source_current_as_of: "2027-01-01"
+accessed: "2027-01-01"
 status: current
 visas: [o1a, o1b_arts, o1b_film]
 note: "Excerpts copied word for word from the Cornell Legal Information Institute copy. The official text is at ecfr.gov."
