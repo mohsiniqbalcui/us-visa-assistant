@@ -204,6 +204,13 @@ privacy text checked before real people use it.
 table has four columns: day, event, item and count. Numbers below 5 are not shown exactly. `USAGE_NUMBERS=no` switches it off. Without PostgreSQL,
 the hosted app loses the numbers whenever it is rebuilt.
 
+## The guided steps
+
+- The bar at the top of each page shows seven steps with check marks: account, resume, your visa, questions, proof, result and plan.
+- `app/domain/journey.py` decides which step is done, skipped or next. `app/ui/steps.py` draws the bar and the buttons.
+- Account, resume and proof can be skipped. The step "Account" is left out when the app has no PostgreSQL database.
+- An account keeps which steps are finished, but never the files. The result can be run again with the saved answers.
+
 ## Home and Find my visa
 
 - `app/resources/paths.yaml` holds what each status allows today, what each visa type would give, and the official pages behind it. **The daily rule update

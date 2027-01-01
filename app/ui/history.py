@@ -5,7 +5,7 @@ from app.domain import rules
 from app.domain.identity import MIN_PASSWORD
 from app.resources import text
 from app.services.member_service import MemberError
-from app.ui import common
+from app.ui import common, steps
 from app.ui.dashboard import delete_box
 
 
@@ -19,6 +19,8 @@ def show() -> None:
         if right.button(text("history.sign_out"), key="member_out", width="stretch"):
             common.close_account()
             st.rerun()
+        if st.button(text("front.continue"), type="primary", key="history_on", icon=":material/arrow_forward:"):
+            steps.go_on()
     results = common.repository().history()
     if results:
         progress(results)
@@ -27,7 +29,8 @@ def show() -> None:
         st.page_link(session.pages["assessment"])
     if common.accounts_on() and not session.get("member"):
         st.warning(text("history.not_saved"))
-        account_forms()
+        # Somebody who signs in here wants to see the history, so the page stays.
+        account_forms(lead_on=False)
     elif common.place() == "visit":
         st.caption(text("history.only_visit"))
     delete_box()
@@ -50,19 +53,21 @@ def progress(results: list[dict]) -> None:
                **{areas[a]["name"]: text(f"levels.{r['levels'][a]}") for a in rules.AREAS}} for r in results])
 
 
-def account_forms() -> None:
-    """Sign in, or make an account. What is saved stands there before anybody agrees."""
+def account_forms(new_first: bool = False, lead_on: bool = True) -> None:
+    """Sign in, or make an account. What is saved stands there before anybody agrees. lead_on opens the next step after a sign-in."""
     accounts = common.members()
     if accounts is None:
         st.error(text("history.database_down"))
         return
-    old, new = st.tabs([text("history.sign_in"), text("history.join")])
+    # New visitors see the form for a new account first.
+    names = [text("history.sign_in"), text("history.join")]
+    old, new = reversed(st.tabs(names[::-1])) if new_first else st.tabs(names)
     with old, st.form("member_sign_in"):
         name = st.text_input(text("history.username"), max_chars=30, key="member_name", autocomplete="username")
         password = st.text_input(text("history.password"), type="password", max_chars=200, key="member_password", autocomplete="current-password")
         st.caption(text("history.replaces"))
         if st.form_submit_button(text("history.sign_in"), type="primary"):
-            finish(lambda: accounts.enter(name, password), name, new=False)
+            finish(lambda: accounts.enter(name, password), name, new=False, lead_on=lead_on)
     with new, st.form("member_join"):
         name = st.text_input(text("history.username"), max_chars=30, key="join_name", autocomplete="username", help=text("history.username_help"))
         password = st.text_input(text("history.password_new", count=MIN_PASSWORD), type="password", max_chars=200, key="join_password", autocomplete="new-password")
@@ -79,12 +84,15 @@ def account_forms() -> None:
                 st.error(text("history.must_agree"))
 
 
-def finish(open_it, name: str, new: bool) -> None:
-    """Open the account, or say why that does not work."""
+def finish(open_it, name: str, new: bool, lead_on: bool = True) -> None:
+    """Open the account and lead to the next step, or say why that does not work."""
     try:
         number = open_it()
     except MemberError as error:
         st.error(text(f"history.errors.{error}"))
         return
     common.open_account(number, name.strip().lower(), new)
+    if lead_on:
+        st.session_state.welcome = {"kind": "new" if new else "back"}
+        steps.go_on()
     st.rerun()

@@ -86,3 +86,21 @@
   .rights :is(tbody th, td) { border: 0; padding: 0.2rem 0; }
   .rights td::before { content: attr(data-name) ": "; color: $soft; }
 }
+
+/* ---------- The step bar ---------- */
+.st-key-steps { background: $mist; }
+.st-key-steps [data-testid="stProgressBarTrack"] { background: $rule; }
+.st-key-steps_row { gap: 0.25rem 0.5rem; }
+.st-key-steps_row button { padding: 0.3rem 0.6rem; border-radius: 0.5rem; color: $soft; }
+.st-key-steps_row [class*="st-key-step_done"] button { color: $gain; }
+.st-key-steps_row [class*="st-key-step_next"] button { color: $ink; font-weight: 600; }
+.st-key-steps_row [class*="_here_"] button { background: $on_ink; box-shadow: inset 0 0 0 1px $rule; }
+.st-key-steps_row [class*="_here_"] button p { font-weight: 700; }
+[class*="st-key-list_done"] [data-testid="stIconMaterial"] { color: $gain; }
+
+/* On a phone only the marks stay, with the name of the step that is open. The names are still there for screen readers. */
+@media (max-width: 640px) {
+  .st-key-steps_row { flex-wrap: nowrap !important; gap: 0; justify-content: space-between; }
+  .st-key-steps_row button { padding: 0.3rem 0.35rem; }
+  .st-key-steps_row [class*="_away_"] button p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}

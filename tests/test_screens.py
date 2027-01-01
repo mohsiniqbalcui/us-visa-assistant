@@ -39,6 +39,12 @@ st.navigation([blank])
 """
 
 
+def press(app, key):
+    """Press the button with these words and expect no error."""
+    next(b for b in app.button if b.label == text(key)).click().run()
+    assert not app.exception, app.exception
+
+
 def open_screen(name, answers=None, documents=(), result=None, case=None, function="show", mode="professional"):
     app = AppTest.from_string(SCREEN.format(name=name, function=function), default_timeout=30)
     resume = ResumeIndex(WordMatchEmbedder())
@@ -73,7 +79,7 @@ def test_the_switch_changes_the_menu_and_keeps_the_page():
     assert not app.exception and app.session_state["pages"]["red_team"].visibility == "visible"
     # The choice stays when the opening page leads to the next one.
     app.button(key="hero_start").click().run()
-    assert not app.exception and app.title[0].value == text("start.title") and app.session_state["mode"] == "professional"
+    assert not app.exception and app.title[0].value == text("start.resume_title") and app.session_state["mode"] == "professional"
     setup = text("home.status")
     assert setup not in [e.label for e in open_screen("dashboard", mode="simple").expander]
     assert setup in [e.label for e in open_screen("dashboard").expander]
@@ -84,8 +90,7 @@ def test_simple_mode_hides_details_but_never_warnings():
     results = {}
     for mode in ("simple", "professional"):
         app = open_screen("assessment", WEAK, files, mode=mode)
-        app.button[0].click().run()
-        assert not app.exception
+        press(app, "assessment.run")
         open_screen("plan", WEAK, files, app.session_state["result"], mode=mode)
         results[mode] = app
     simple, full = results["simple"], results["professional"]
@@ -141,8 +146,8 @@ def test_assessment_then_plan(answers):
     files = [{"name": "cv.pdf", "kind": "resume", "text": RESUME, "passages": 2, "claims": [], "quotes": [], "degree": None}]
     open_screen("documents", answers, files)
     app = open_screen("assessment", answers, files)
-    app.button[0].click().run()
-    assert not app.exception and "Profile development recommended" in [s.value for s in app.subheader]
+    press(app, "assessment.run")
+    assert "Profile development recommended" in [s.value for s in app.subheader]
     plan = open_screen("plan", answers, files, app.session_state["result"])
     # Picking a gap runs the rules again.
     plan.multiselect[0].select("record").run()

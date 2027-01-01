@@ -144,16 +144,19 @@ def test_a_new_account_on_this_page_keeps_the_situation(tmp_path, monkeypatch):
     monkeypatch.setattr(common, "settings", lambda s=replace(common.settings(), save_data=False, database_url="postgresql://x/y"): s)
     accounts = Members(make_engine(f"sqlite:///{tmp_path / 'm.db'}"))
     monkeypatch.setattr(common, "members", lambda: accounts)
+    # The page starts with the account. Somebody can look at the visa step first and come back.
     page = open_screen("start")
+    page.button(key="step_open_away_visa").click().run()
     page.pills(key="w_status").set_value("l1").run()
     page.button(key="find").click().run()
+    page.button(key="step_skipped_away_account").click().run()
     for key, value in (("join_name", "ana"), ("join_password", "a long password"), ("join_again", "a long password")):
         page.text_input(key=key).set_value(value)
     page.checkbox(key="join_agree").check()
     next(b for b in page.button if b.label == text("history.join")).click().run()
     assert not page.exception, page.exception
     number = page.session_state["member"]["id"]
-    assert accounts.data(number).load_situation()["status"] == "l1" and page.pills(key="w_status").value == "l1"
+    assert accounts.data(number).load_situation()["status"] == "l1"
     # Deleting the account takes the situation with it.
     accounts.data(number).delete_everything()
     assert accounts.data(number).load_situation() == paths.empty()

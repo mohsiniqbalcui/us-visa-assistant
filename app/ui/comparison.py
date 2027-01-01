@@ -14,7 +14,8 @@ def show() -> None:
     st.write(text("comparison.intro"))
     if not session.case:
         st.info(text("comparison.first_run"))
-        st.page_link(session.pages["evidence"])
+        if st.button(text("home.open_case_review"), type="primary", key="to_evidence"):
+            st.switch_page(session.pages["evidence"])
         return
     warn_if_changed()
     findings = session.case["state"]["findings"]
