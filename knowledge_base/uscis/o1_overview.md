@@ -5,7 +5,7 @@ authority: "U.S. Citizenship and Immigration Services"
 collection: uscis
 url: "https://www.uscis.gov/working-in-the-united-states/temporary-workers/o-1-visa-individuals-with-extraordinary-ability-or-achievement"
 source_current_as_of: "2023-03-03"
-accessed: "2026-12-24"
+accessed: "2027-01-01"
 status: current
 visas: [o1a, o1b_arts, o1b_film]
 note: "Excerpts from the USCIS page. The wording is kept, but some sentences are left out. Open the page for the full text."

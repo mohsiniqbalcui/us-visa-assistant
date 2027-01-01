@@ -4,8 +4,8 @@ short_title: "USCIS Policy Manual 2 M.4"
 authority: "U.S. Citizenship and Immigration Services"
 collection: uscis
 url: "https://www.uscis.gov/policy-manual/volume-2-part-m-chapter-4"
-source_current_as_of: "2026-12-18"
-accessed: "2026-12-24"
+source_current_as_of: "2026-12-30"
+accessed: "2027-01-01"
 status: current
 visas: [o1a, o1b_arts, o1b_film]
 note: "Excerpts from the USCIS page. The wording is kept, but some sentences are left out. Open the page for the full text."

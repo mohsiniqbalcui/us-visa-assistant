@@ -6,7 +6,7 @@ collection: uscis
 url: "https://www.uscis.gov/working-in-the-united-states/h-1b-specialty-occupations"
 also: ["https://www.uscis.gov/working-in-the-united-states/temporary-workers/h-1b-specialty-occupations/h-1b-cap-season"]
 source_current_as_of: "2026-09-21"
-accessed: "2026-12-24"
+accessed: "2027-01-01"
 status: current
 visas: [h1b]
 note: "Excerpts copied word for word from the USCIS H-1B page and the USCIS H-1B Cap Season page. Some sentences are left out."

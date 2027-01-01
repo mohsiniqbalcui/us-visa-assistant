@@ -5,7 +5,7 @@ authority: "U.S. Citizenship and Immigration Services"
 collection: uscis
 url: "https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-first-preference-eb-1"
 source_current_as_of: "2025-01-24"
-accessed: "2026-12-24"
+accessed: "2027-01-01"
 status: current
 visas: [eb1a, eb1b, eb1c]
 note: "Excerpts from the USCIS page. The wording is kept, but some sentences are left out. Open the page for the full text."

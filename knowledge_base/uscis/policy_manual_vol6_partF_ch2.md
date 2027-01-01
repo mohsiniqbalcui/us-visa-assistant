@@ -4,8 +4,8 @@ short_title: "USCIS Policy Manual 6 F.2"
 authority: "U.S. Citizenship and Immigration Services"
 collection: uscis
 url: "https://www.uscis.gov/policy-manual/volume-6-part-f-chapter-2"
-source_current_as_of: "2026-12-18"
-accessed: "2026-12-24"
+source_current_as_of: "2026-12-30"
+accessed: "2027-01-01"
 status: current
 visas: [eb1a]
 note: "Excerpts from the USCIS page. The wording is kept, but some sentences are left out. Open the page for the full text."

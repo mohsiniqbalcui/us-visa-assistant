@@ -5,7 +5,7 @@ authority: "U.S. Citizenship and Immigration Services"
 collection: uscis
 url: "https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-third-preference-eb-3"
 source_current_as_of: "2026-08-20"
-accessed: "2026-12-24"
+accessed: "2027-01-01"
 status: current
 visas: [eb3_skilled, eb3_professional, eb3_other]
 note: "Excerpts from the USCIS page. The wording is kept, but some sentences are left out. Open the page for the full text."
