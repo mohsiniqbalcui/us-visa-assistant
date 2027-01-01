@@ -1,0 +1,331 @@
+{
+  "started": "2027-01-01T13:42:48+00:00",
+  "steps": [
+    {
+      "step": "collect",
+      "state": "passed",
+      "at": "2027-01-01T13:42:48+00:00",
+      "seconds": 20.2,
+      "numbers": {
+        "read": 18,
+        "total": 18
+      }
+    },
+    {
+      "step": "compare",
+      "state": "look",
+      "at": "2027-01-01T13:43:08+00:00",
+      "seconds": 0.9,
+      "numbers": {
+        "same": 19,
+        "changed": 3,
+        "unread": 0,
+        "broken": 0,
+        "dates": 0
+      }
+    },
+    {
+      "step": "quality",
+      "state": "passed",
+      "at": "2027-01-01T13:43:09+00:00",
+      "seconds": 0.0,
+      "numbers": {
+        "checks": 4,
+        "stopped": 0
+      }
+    },
+    {
+      "step": "propose",
+      "state": "passed",
+      "at": "2027-01-01T13:43:09+00:00",
+      "seconds": 0.0,
+      "numbers": {
+        "files": 21
+      }
+    }
+  ],
+  "sources": [
+    {
+      "file": "regulations/8_cfr_204_5_d_g.md",
+      "title": "8 CFR 204.5(d) and (g)",
+      "url": "https://www.law.cornell.edu/cfr/text/8/204.5",
+      "official": "2024-04-01",
+      "state": "same"
+    },
+    {
+      "file": "regulations/8_cfr_204_5_h.md",
+      "title": "8 CFR 204.5(h)",
+      "url": "https://www.law.cornell.edu/cfr/text/8/204.5",
+      "official": "2024-04-01",
+      "state": "same"
+    },
+    {
+      "file": "regulations/8_cfr_204_5_i.md",
+      "title": "8 CFR 204.5(i)",
+      "url": "https://www.law.cornell.edu/cfr/text/8/204.5",
+      "official": "2024-04-01",
+      "state": "same"
+    },
+    {
+      "file": "regulations/8_cfr_204_5_j.md",
+      "title": "8 CFR 204.5(j)",
+      "url": "https://www.law.cornell.edu/cfr/text/8/204.5",
+      "official": "2024-04-01",
+      "state": "same"
+    },
+    {
+      "file": "regulations/8_cfr_204_5_k.md",
+      "title": "8 CFR 204.5(k)",
+      "url": "https://www.law.cornell.edu/cfr/text/8/204.5",
+      "official": "2024-04-01",
+      "state": "same"
+    },
+    {
+      "file": "regulations/8_cfr_204_5_l.md",
+      "title": "8 CFR 204.5(l)",
+      "url": "https://www.law.cornell.edu/cfr/text/8/204.5",
+      "official": "2024-04-01",
+      "state": "same"
+    },
+    {
+      "file": "regulations/8_cfr_214_2_h_4.md",
+      "title": "8 CFR 214.2(h)(4)",
+      "url": "https://www.law.cornell.edu/cfr/text/8/214.2",
+      "official": "2026-12-22",
+      "state": "same"
+    },
+    {
+      "file": "regulations/8_cfr_214_2_l.md",
+      "title": "8 CFR 214.2(l)",
+      "url": "https://www.law.cornell.edu/cfr/text/8/214.2",
+      "official": "2026-12-22",
+      "state": "same"
+    },
+    {
+      "file": "regulations/8_cfr_214_2_o_3_iii.md",
+      "title": "8 CFR 214.2(o)(3)(iii)",
+      "url": "https://www.law.cornell.edu/cfr/text/8/214.2",
+      "official": "2026-12-22",
+      "state": "same"
+    },
+    {
+      "file": "regulations/8_cfr_214_2_o_3_iv.md",
+      "title": "8 CFR 214.2(o)(3)(iv)",
+      "url": "https://www.law.cornell.edu/cfr/text/8/214.2",
+      "official": "2026-12-22",
+      "state": "same"
+    },
+    {
+      "file": "regulations/8_cfr_214_2_o_3_v.md",
+      "title": "8 CFR 214.2(o)(3)(v)",
+      "url": "https://www.law.cornell.edu/cfr/text/8/214.2",
+      "official": "2026-12-22",
+      "state": "same"
+    },
+    {
+      "file": "regulations/8_cfr_214_2_o_filing.md",
+      "title": "8 CFR 214.2(o)(2)",
+      "url": "https://www.law.cornell.edu/cfr/text/8/214.2",
+      "official": "2026-12-22",
+      "state": "same"
+    },
+    {
+      "file": "regulations/8_usc_1153_b_2.md",
+      "title": "INA 203(b)(2)",
+      "url": "https://www.law.cornell.edu/uscode/text/8/1153",
+      "official": "",
+      "state": "same"
+    },
+    {
+      "file": "uscis/eb1_overview.md",
+      "title": "USCIS EB-1 page",
+      "url": "https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-first-preference-eb-1",
+      "official": "2025-01-24",
+      "state": "same"
+    },
+    {
+      "file": "uscis/eb2_overview.md",
+      "title": "USCIS EB-2 page",
+      "url": "https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-second-preference-eb-2",
+      "official": "2025-01-15",
+      "state": "same"
+    },
+    {
+      "file": "uscis/eb3_overview.md",
+      "title": "USCIS EB-3 page",
+      "url": "https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-third-preference-eb-3",
+      "official": "2026-08-20",
+      "state": "same"
+    },
+    {
+      "file": "uscis/h1b_overview.md",
+      "title": "USCIS H-1B pages",
+      "url": "https://www.uscis.gov/working-in-the-united-states/h-1b-specialty-occupations",
+      "official": "2026-09-21",
+      "state": "same"
+    },
+    {
+      "file": "uscis/l1_overview.md",
+      "title": "USCIS L-1 pages",
+      "url": "https://www.uscis.gov/working-in-the-united-states/temporary-workers/l-1a-intracompany-transferee-executive-or-manager",
+      "official": "2026-08-31",
+      "state": "same"
+    },
+    {
+      "file": "uscis/o1_overview.md",
+      "title": "USCIS O-1 page",
+      "url": "https://www.uscis.gov/working-in-the-united-states/temporary-workers/o-1-visa-individuals-with-extraordinary-ability-or-achievement",
+      "official": "2023-03-03",
+      "state": "same"
+    },
+    {
+      "file": "uscis/policy_manual_vol2_partM_ch4.md",
+      "title": "USCIS Policy Manual 2 M.4",
+      "url": "https://www.uscis.gov/policy-manual/volume-2-part-m-chapter-4",
+      "official": "2026-12-30",
+      "state": "newer"
+    },
+    {
+      "file": "uscis/policy_manual_vol6_partF_ch2.md",
+      "title": "USCIS Policy Manual 6 F.2",
+      "url": "https://www.uscis.gov/policy-manual/volume-6-part-f-chapter-2",
+      "official": "2026-12-30",
+      "state": "newer"
+    },
+    {
+      "file": "uscis/policy_manual_vol6_partF_ch5.md",
+      "title": "USCIS Policy Manual 6 F.5",
+      "url": "https://www.uscis.gov/policy-manual/volume-6-part-f-chapter-5",
+      "official": "2026-12-30",
+      "state": "changed"
+    }
+  ],
+  "attention": [
+    {
+      "kind": "wording_changed",
+      "title": "USCIS Policy Manual 6 F.5",
+      "url": "https://www.uscis.gov/policy-manual/volume-6-part-f-chapter-5",
+      "count": 2
+    }
+  ],
+  "changes": [],
+  "quality": [
+    {
+      "check": "links_are_official",
+      "state": "passed",
+      "found": []
+    },
+    {
+      "check": "check_dates_valid",
+      "state": "passed",
+      "found": []
+    },
+    {
+      "check": "visas_have_sources",
+      "state": "passed",
+      "found": []
+    },
+    {
+      "check": "sources_are_fresh",
+      "state": "passed",
+      "found": []
+    }
+  ],
+  "files": [
+    "knowledge_base/regulations/8_cfr_204_5_d_g.md",
+    "knowledge_base/regulations/8_cfr_204_5_h.md",
+    "knowledge_base/regulations/8_cfr_204_5_i.md",
+    "knowledge_base/regulations/8_cfr_204_5_j.md",
+    "knowledge_base/regulations/8_cfr_204_5_k.md",
+    "knowledge_base/regulations/8_cfr_204_5_l.md",
+    "knowledge_base/regulations/8_cfr_214_2_h_4.md",
+    "knowledge_base/regulations/8_cfr_214_2_l.md",
+    "knowledge_base/regulations/8_cfr_214_2_o_3_iii.md",
+    "knowledge_base/regulations/8_cfr_214_2_o_3_iv.md",
+    "knowledge_base/regulations/8_cfr_214_2_o_3_v.md",
+    "knowledge_base/regulations/8_cfr_214_2_o_filing.md",
+    "knowledge_base/regulations/8_usc_1153_b_2.md",
+    "knowledge_base/uscis/eb1_overview.md",
+    "knowledge_base/uscis/eb2_overview.md",
+    "knowledge_base/uscis/eb3_overview.md",
+    "knowledge_base/uscis/h1b_overview.md",
+    "knowledge_base/uscis/l1_overview.md",
+    "knowledge_base/uscis/o1_overview.md",
+    "knowledge_base/uscis/policy_manual_vol2_partM_ch4.md",
+    "knowledge_base/uscis/policy_manual_vol6_partF_ch2.md"
+  ],
+  "bulletin": {
+    "month": "January 2027",
+    "page": "refused"
+  },
+  "finished": "2027-01-01T13:43:09+00:00",
+  "history": [
+    {
+      "started": "2027-01-01T13:42:48+00:00",
+      "states": [
+        "passed",
+        "look",
+        "passed",
+        "passed"
+      ],
+      "files": 21,
+      "attention": 1
+    },
+    {
+      "started": "2026-12-31T13:10:15+00:00",
+      "states": [
+        "passed",
+        "look",
+        "passed",
+        "passed"
+      ],
+      "files": 21,
+      "attention": 1
+    },
+    {
+      "started": "2026-12-27T15:56:36+00:00",
+      "states": [
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "files": 0,
+      "attention": 0
+    },
+    {
+      "started": "2026-12-27T15:54:08+00:00",
+      "states": [
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "files": 22,
+      "attention": 0
+    },
+    {
+      "started": "2026-12-27T15:50:55+00:00",
+      "states": [
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "files": 22,
+      "attention": 0
+    },
+    {
+      "started": "2026-12-27T15:49:58+00:00",
+      "states": [
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "files": 0,
+      "attention": 0
+    }
+  ],
+  "request": "https://github.com/mohsiniqbalcui/us-visa-assistant/pull/12"
+}
