@@ -204,6 +204,22 @@ privacy text checked before real people use it.
 table has four columns: day, event, item and count. Numbers below 5 are not shown exactly. `USAGE_NUMBERS=no` switches it off. Without PostgreSQL,
 the hosted app loses the numbers whenever it is rebuilt.
 
+## Job market insights with Databricks
+
+```
+official Excel files -> raw tables -> clean table -> quality checks -> small summary file -> page in the app
+```
+
+The notebook `databricks/job_market_insights.py` does the heavy work in Databricks. The app reads only the summary, so it needs no Databricks account or key.
+
+1. In Databricks choose Workspace > Import, pick the notebook and choose Run all.
+2. If it says that files are missing, download them with the links it shows and upload them to the volume `job_market.files`. Then choose Run all again.
+3. Download `job_market_summary.json` from the same volume and save it as `app/resources/job_market.json`. The page then appears in the menu.
+
+About every three months the Department of Labor publishes new files. Update the first cell of the notebook, which holds the links and the official totals, and run it again.
+The Free Edition of Databricks is only for non-commercial use. The pay limits and the smallest number of cases for a typical pay are our own guesses.
+An EB-2 NIW needs no labor certification, so these numbers never count in an assessment.
+
 ## Home and Find my visa
 
 - `app/resources/paths.yaml` holds what each status allows today, what each visa type would give, and the official pages behind it. **The daily rule update
@@ -239,10 +255,11 @@ when it is approved. These branches keep each version as it was:
 | `app/agents`, `app/workflows` | The agents and the LangGraph workflow | `commonMain` use cases |
 | `app/rag`, `app/llm`, `app/database`, `app/services` | Search, models, storage, files and the report | data layer |
 | `app/ui` | Streamlit screens | the UI for each platform |
-| `app/resources` | `strings.yaml`, `questionnaire.yaml`, `visas.yaml`, `criteria.yaml`, `guard.yaml`, `bulletin.yaml`, `pipeline.yaml`, `document_types.yaml`, `paths.yaml`, `colors.yaml`, `style.css` | `strings.xml`, `colors.xml` |
+| `app/resources` | `strings.yaml`, `questionnaire.yaml`, `visas.yaml`, `criteria.yaml`, `guard.yaml`, `bulletin.yaml`, `pipeline.yaml`, `document_types.yaml`, `paths.yaml`, `colors.yaml`, `style.css`, and later `job_market.json` | `strings.xml`, `colors.xml` |
 | `app/prompts` | Instructions for the LLM | resources |
 | `.github/workflows` | The daily rule update, and the tests for every pull request | build pipeline |
 | `evaluation` | Made-up candidates with the right answers, and the attacks | test resources |
+| `databricks` | The notebook that prepares the job market numbers | build pipeline |
 | `knowledge_base` | Official sources with their origin | resources |
 | `tests` | Run with `.venv/bin/python -m pytest`. With `TEST_DATABASE_URL`, the account tests use that PostgreSQL database and empty it | `commonTest` |
 

@@ -31,7 +31,7 @@ import streamlit as st
 from app.ui import {name}, common
 common.start_session()
 blank = st.Page(lambda: None, title="x", url_path="x")
-st.session_state.pages = dict.fromkeys(("home", "profile", "documents", "assessment", "plan", "history", "visas", "ask",
+st.session_state.pages = dict.fromkeys(("home", "profile", "documents", "assessment", "plan", "history", "visas", "job_market", "ask",
                                         "evidence", "comparison", "review", "accuracy", "red_team", "pipeline", "usage",
                                         "learn_idea", "learn_problem", "learn_use", "front", "start"), blank)
 st.navigation([blank])
@@ -57,7 +57,7 @@ def open_screen(name, answers=None, documents=(), result=None, case=None, functi
     return app
 
 
-@pytest.mark.parametrize("name", ["home", "start", "footer", "dashboard", "profile", "documents", "assessment", "plan", "history", "visas", "ask", "evidence", "comparison", "review", "accuracy", "red_team", "pipeline", "usage"])
+@pytest.mark.parametrize("name", ["home", "start", "footer", "dashboard", "profile", "documents", "assessment", "plan", "history", "visas", "job_market", "ask", "evidence", "comparison", "review", "accuracy", "red_team", "pipeline", "usage"])
 @pytest.mark.parametrize("mode", ["simple", "professional"])
 def test_empty_screens_open(name, mode):
     open_screen(name, mode=mode)
