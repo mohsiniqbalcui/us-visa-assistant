@@ -5,6 +5,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.database.models import (Applicant, Assessment, Base, Checklist, Member, MemberAssessment, MemberChecklist, MemberProfile,
                                  ReviewEvent)
+from app.domain.paths import empty
 
 
 def make_engine(url: str = "sqlite://") -> Engine:
@@ -31,6 +32,10 @@ def is_postgres(url: str) -> bool:
 def levels_of(state: dict) -> dict:
     """Only the labels of a result. Document text and quotes are not stored."""
     return {area: value["level"] for area, value in state["result"]["areas"].items()}
+
+
+# The situation from "Find my visa" is kept like one more checklist, so existing databases need no new column.
+SITUATION = "my_situation"
 
 
 class Repository:
@@ -70,6 +75,14 @@ class Repository:
         with Session(self.engine) as db:
             db.merge(Checklist(visa=visa, answers=dict(answers)))
             db.commit()
+
+    def load_situation(self) -> dict:
+        """The saved current visa, dates and wishes, or an empty situation. It works for accounts too."""
+        return {**empty(), **self.load_checklist(SITUATION)}
+
+    def save_situation(self, situation: dict) -> None:
+        """Create or replace the situation."""
+        self.save_checklist(SITUATION, situation)
 
     def history(self) -> list[dict]:
         """Earlier results, newest first."""

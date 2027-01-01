@@ -1,0 +1,234 @@
+# paths.yaml: what each status allows today, what each visa type would give, and how to switch. It feeds "Home" and "Find my visa".
+# A person compared every fact with its official page on the day in "checked". The daily rule update does not read this file yet.
+checked: '2027-01-01'
+
+# The rights people look for. "words" are patterns that find a wish in the person's own description.
+# "denial: counts" means that a sentence with "not" still is this wish, such as "I do not want to depend on my employer".
+goals:
+  permanent:
+    label: Live in the US permanently
+    words: ['green card', 'permanent', 'settle', 'forever', 'citizen']
+  self_file:
+    label: Not depend on an employer
+    denial: counts
+    words: ['depend\w* on (my|an|the|one|any) (employer|company|sponsor|boss)', 'tied to', 'without (an? |my )?(employer|sponsor)', 'self[- ]?(petition|sponsor)', 'on my own', 'independent']
+  change_job:
+    label: Change jobs freely
+    words: ['(chang|switch|leav|find|mov)\w* (my |to )?(a |an |another |new |different |other )*(job|employer|company|companies|role)', 'new (job|employer)', 'any (employer|company)', 'job mobility']
+  own_business:
+    label: Start my own company
+    words: ['start[- ]?up', '(own|start|open|launch|build|run)\w* (a |my |my own |an )?(small )?(business|company|firm)', 'founder', 'freelanc', 'self[- ]?employ']
+  spouse_work:
+    label: Let my spouse work
+    words: ['(spouse|wife|husband|partner)\b.{0,60}\b(work|job|career|employ)', '(work|job)\w* .{0,30}\b(spouse|wife|husband|partner)']
+  stay_longer:
+    label: Stay longer than my visa allows
+    words: ['(stay|remain)\w* .{0,20}(longer|beyond|after)', 'extend', 'extension', 'run(s|ning)? out', 'expir', 'six[- ]year', '6[- ]year']
+
+# Facts that the rules need and a resume cannot tell.
+facts:
+  sponsor: A US employer is ready to file for me
+  transfer: In the last 3 years I worked abroad for at least 1 year for a company that is related to a US company
+  i140: I have an approved I-140 petition
+  two_year: My J-1 visa or DS-2019 says that the two-year home residence rule applies to me
+
+# What a person can have today. "now" holds each right as yes, part or no, with a short reason.
+# "grace: true" marks the statuses with up to 60 days after a job ends, 8 CFR 214.1(l)(2).
+statuses:
+  h1b:
+    name: H-1B
+    who: Work visa for a job that needs a degree
+    inside: true
+    grace: true
+    same: h1b
+    problems:
+    - Your status belongs to one job. If it ends, you may have up to 60 days to find another way to stay.
+    - The normal limit is 6 years. More time needs a green card case that has already started.
+    - Your spouse can only ask for a work permit once your green card case has reached a certain point.
+    now:
+      permanent: ["no", "Temporary, although you may have a green card case at the same time"]
+      self_file: ["no", An employer has to file]
+      change_job: [part, "A new employer has to file a petition first. You may start once it is properly filed"]
+      own_business: [part, "Only through a company that files for you, with extra conditions"]
+      spouse_work: [part, "With a work permit, usually after your I-140 is approved"]
+      stay_longer: [part, "Normally 6 years, longer with a green card case"]
+    sources:
+    - [USCIS H-1B page, "https://www.uscis.gov/working-in-the-united-states/h-1b-specialty-occupations"]
+    - [USCIS questions and answers for H-1B workers, "https://www.uscis.gov/working-in-the-united-states/temporary-workers/h-1b-specialty-occupations/faqs-for-individuals-in-h-1b-nonimmigrant-status"]
+    - [USCIS page for H-4 spouses, "https://www.uscis.gov/working-in-the-united-states/temporary-workers/h-1b-specialty-occupations/employment-authorization-for-certain-h-4-dependent-spouses"]
+  f1:
+    name: F-1 or OPT
+    who: Student, or working after the degree
+    inside: true
+    grace: false
+    problems:
+    - Work after the degree normally ends after 12 months. Only some science and technology degrees add 24 months.
+    - The usual next step is H-1B. Most employers must first win a place for you in a yearly selection.
+    - Your spouse cannot work on F-2.
+    now:
+      permanent: ["no", Temporary]
+      self_file: ["no", Your school and your program decide]
+      change_job: [part, "On OPT, if the job fits your field of study"]
+      own_business: [part, "Possible on the first 12 months of OPT, if it fits your field"]
+      spouse_work: ["no", F-2 does not allow work]
+      stay_longer: [part, "12 months of OPT, and 24 more for some degrees"]
+    sources:
+    - [USCIS page about OPT, "https://www.uscis.gov/working-in-the-united-states/students-and-exchange-visitors/optional-practical-training-opt-for-f-1-students"]
+    - [USCIS page about the gap before H-1B, "https://www.uscis.gov/working-in-the-united-states/temporary-workers/h-1b-specialty-occupations/extension-of-post-completion-optional-practical-training-opt-and-f-1-status-for-eligible-students"]
+  l1:
+    name: L-1
+    who: Moved to the US office of my company
+    inside: true
+    grace: true
+    problems:
+    - You can only work for the company group that moved you.
+    - Time ends after 7 years for managers and after 5 years for specialists.
+    - If the job ends, you may have up to 60 days to find another way to stay.
+    now:
+      permanent: ["no", "Temporary, although you may have a green card case at the same time"]
+      self_file: ["no", Your company has to file]
+      change_job: ["no", Only inside the same company group]
+      own_business: ["no", You work for the company that moved you]
+      spouse_work: ["yes", An L-2 spouse may work]
+      stay_longer: [part, "7 years for L-1A, 5 years for L-1B"]
+    sources:
+    - [USCIS L-1A page, "https://www.uscis.gov/working-in-the-united-states/temporary-workers/l-1a-intracompany-transferee-executive-or-manager"]
+    - [8 CFR 214.1, "https://www.law.cornell.edu/cfr/text/8/214.1"]
+  o1:
+    name: O-1
+    who: Extraordinary ability in my field
+    inside: true
+    grace: true
+    same: o1a
+    problems:
+    - A new employer or agent must file before you can work for them.
+    - Your spouse cannot work on O-3.
+    - You cannot file for yourself, although a company that you own may file for you.
+    now:
+      permanent: ["no", Temporary]
+      self_file: ["no", An employer or agent has to file]
+      change_job: [part, The new employer or agent has to file first]
+      own_business: [part, A separate company that you own may file for you]
+      spouse_work: ["no", O-3 does not allow work]
+      stay_longer: ["yes", Extensions are possible while the work continues]
+    sources:
+    - [USCIS O-1 page, "https://www.uscis.gov/working-in-the-united-states/temporary-workers/o-1-visa-individuals-with-extraordinary-ability-or-achievement"]
+    - [USCIS Policy Manual on who may file for O-1, "https://www.uscis.gov/policy-manual/volume-2-part-m-chapter-3"]
+  j1:
+    name: J-1
+    who: "Exchange visitor, such as a researcher or trainee"
+    inside: true
+    grace: false
+    problems:
+    - Some people must first live in their home country for two years, or get a waiver, before H-1B, L-1 or a green card.
+    - You can only do the activity that your program sponsor approved.
+    - Your time ends with the program.
+    now:
+      permanent: ["no", Temporary]
+      self_file: ["no", Your program sponsor decides]
+      change_job: ["no", Only what the program sponsor approves]
+      own_business: ["no", Only what the program sponsor approves]
+      spouse_work: [part, A J-2 spouse can ask for a work permit]
+      stay_longer: ["no", Your time ends with the program]
+    sources:
+    - [USCIS page for exchange visitors, "https://www.uscis.gov/working-in-the-united-states/students-and-exchange-visitors/exchange-visitors"]
+    - [8 CFR 248.2, "https://www.law.cornell.edu/cfr/text/8/248.2"]
+  h4:
+    name: H-4
+    who: Spouse of an H-1B worker
+    inside: true
+    grace: false
+    problems:
+    - Your status depends on your spouse's H-1B job.
+    - You can only ask for a work permit after your spouse's green card case has reached a certain point.
+    - When your spouse's status ends, yours ends too.
+    now:
+      permanent: ["no", Temporary]
+      self_file: ["no", It depends on your spouse's status]
+      change_job: [part, "With a work permit, for any employer"]
+      own_business: [part, With a work permit]
+      spouse_work: ["yes", Your spouse works on H-1B]
+      stay_longer: [part, As long as your spouse's H-1B]
+    sources:
+    - [USCIS page for H-4 spouses, "https://www.uscis.gov/working-in-the-united-states/temporary-workers/h-1b-specialty-occupations/employment-authorization-for-certain-h-4-dependent-spouses"]
+  tn:
+    name: TN
+    who: Professional from Canada or Mexico
+    inside: true
+    grace: true
+    problems:
+    - It only covers the jobs on a fixed list.
+    - Your spouse cannot work on TD.
+    - It is temporary, so a green card case needs careful timing.
+    now:
+      permanent: ["no", Temporary]
+      self_file: ["no", You need a job with a US employer]
+      change_job: [part, You need approval for each new employer]
+      own_business: ["no", It does not cover self-employment]
+      spouse_work: ["no", TD does not allow work]
+      stay_longer: ["yes", It can be renewed while the work stays temporary]
+    sources:
+    - [USCIS TN page, "https://www.uscis.gov/working-in-the-united-states/temporary-workers/tn-usmca-professionals"]
+  b:
+    name: B-1 or B-2
+    who: Visitor
+    inside: true
+    grace: false
+    problems:
+    - You cannot take a job in the US.
+    - You must ask for another status before the date on your I-94, and wait for the approval before you change what you do.
+    - People who came without a visa, under the Visa Waiver Program, cannot change to another temporary status from inside the US.
+    now:
+      permanent: ["no", Temporary]
+      self_file: ["no", Visitors may not work]
+      change_job: ["no", Visitors may not work]
+      own_business: ["no", Visitors may not work]
+      spouse_work: ["no", Visitors may not work]
+      stay_longer: [part, You can ask for an extension before the date on your I-94]
+    sources:
+    - [USCIS page about changing status, "https://www.uscis.gov/visit-the-united-states/change-my-nonimmigrant-status"]
+    - [8 CFR 248.2, "https://www.law.cornell.edu/cfr/text/8/248.2"]
+  outside:
+    name: Outside the US
+    who: I have no US status yet
+    inside: false
+    grace: false
+    problems:
+    - Most work visas need a US employer who files first.
+    - Embassies decide on the visa itself after USCIS approves a petition.
+    - Citizens of some countries face a travel ban or a pause of immigrant visas.
+    sources:
+    - ["State Department, entry limits for some countries", "https://travel.state.gov/content/travel/en/News/visas-news/suspension-of-visa-issuance-to-foreign-nationals-to-protect-the-security-of-the-united-states.html"]
+    - ["State Department, pause of some immigrant visas", "https://travel.state.gov/content/travel/en/News/visas-news/immigrant-visa-processing-updates-for-nationalities-at-high-risk-of-public-benefits-usage.html"]
+  other:
+    name: Another status
+    who: Something that is not on this list
+    inside: true
+    grace: false
+    problems:
+    - Every status has its own limits, and some cannot be changed from inside the US.
+    - Ask an attorney how yours ends and what you may do until then.
+    sources:
+    - [USCIS page about changing status, "https://www.uscis.gov/visit-the-united-states/change-my-nonimmigrant-status"]
+
+# What each visa type would give. "basis" names the rule in app/domain/paths.py that compares it with the resume.
+# "needs" are the facts that must be true. "gives" works like "now" above.
+visas:
+  eb2_niw: {basis: advanced, needs: [], gives: &self_green {permanent: "yes", self_file: "yes", change_job: "yes", own_business: "yes", spouse_work: "yes", stay_longer: "yes"}}
+  eb1a: {basis: eb1a, needs: [], gives: *self_green}
+  eb1b: {basis: research, needs: [sponsor], gives: &green {permanent: "yes", self_file: "no", change_job: part, own_business: part, spouse_work: "yes", stay_longer: "yes"}}
+  eb1c: {basis: none, needs: [transfer, sponsor], gives: *green}
+  eb2_perm: {basis: advanced, needs: [sponsor], gives: *green}
+  eb3_professional: {basis: degree, needs: [sponsor], gives: *green}
+  eb3_skilled: {basis: two_years, needs: [sponsor], gives: *green}
+  o1a: {basis: o1a, needs: [sponsor], gives: {permanent: "no", self_file: "no", change_job: part, own_business: part, spouse_work: "no", stay_longer: "yes"}}
+  h1b: {basis: degree, needs: [sponsor], gives: {permanent: "no", self_file: "no", change_job: part, own_business: part, spouse_work: part, stay_longer: part}}
+  l1a: {basis: none, needs: [transfer, sponsor], gives: &transfer {permanent: "no", self_file: "no", change_job: "no", own_business: "no", spouse_work: "yes", stay_longer: part}}
+  l1b: {basis: none, needs: [transfer, sponsor], gives: *transfer}
+
+# The pages behind "How to switch".
+switch_sources:
+- [USCIS page about changing status, "https://www.uscis.gov/visit-the-united-states/change-my-nonimmigrant-status"]
+- [8 CFR 248.1, "https://www.law.cornell.edu/cfr/text/8/248.1"]
+- ["USCIS Policy Manual, decisions on green cards inside the US", "https://www.uscis.gov/policy-manual/volume-7-part-a-chapter-10"]
+- ["USCIS Policy Manual, changing jobs during a green card case", "https://www.uscis.gov/policy-manual/volume-7-part-e-chapter-5"]

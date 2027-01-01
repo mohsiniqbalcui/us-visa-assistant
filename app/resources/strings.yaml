@@ -4,6 +4,8 @@ app:
   name: US visa assistant
   disclaimer: This is information, not legal advice. It cannot predict or promise a decision by USCIS or an embassy. Check important steps with a US immigration attorney.
 nav:
+  front: Home
+  start: Find my visa
   home: Overview
   profile: Your profile
   documents: Your documents
@@ -173,8 +175,10 @@ learning:
     data_account: Your answers, checklists and results are saved in your account until you delete it on the page Your history. Documents are never saved. This is a public test app, so use made-up details.
     data_visit: Everything is forgotten when you close or reload the page, so download your report before you leave. This is a public test app, so use made-up details.
     data_usage: The app counts how often each visa type is checked and which evidence is missing. These numbers hold nothing about you.
-    data_ai: Nothing is sent to a hosted AI service unless you tick the agreement in the menu on the left.
+    data_ai: Nothing is sent to a hosted AI service unless you open AI help at the top of a page and tick the agreement.
 consent:
+  is_on: "AI help: on"
+  is_off: "AI help: off"
   label: "I agree to send text to {name}"
   help: "The AI features send your answers, the description of your work and document text to Groq, a hosted service. Your contact details, address, birth date and ID numbers are replaced with markers first. Your name, employers, schools and job details are not. Open Your documents to see the exact text. Without your agreement nothing is sent."
   local: "The AI model runs inside this app. Nothing is sent to another AI service."
@@ -895,7 +899,7 @@ history:
   replaces: The saved answers replace the ones of this visit.
   keeps: The answers and results of this visit move into the new account.
   what_title: What is saved
-  what: "Your user name, a scrambled form of your password, your answers, the description of your planned work, your checklists and the level of each result. Never saved: your documents, their text, your real name and your e-mail address. You can delete everything at any time, and an account that nobody opens for a year is deleted."
+  what: "Your user name, a scrambled form of your password, your answers, the description of your planned work, your current visa with its dates and your wishes from Find my visa, your checklists and the level of each result. Never saved: your documents, their text, your real name and your e-mail address. You can delete everything at any time, and an account that nobody opens for a year is deleted."
   no_reset: There is no way to reset a lost password, because the app does not know your e-mail address. Write it down.
   agree: I agree that the app saves these details in its database.
   must_agree: Tick the agreement first.
@@ -924,3 +928,180 @@ usage:
   missing: Claims without a document in the evidence check
   result: Results of the EB-2 NIW assessment
   few: "Fewer than {least}"
+# ---------- Home: the story for new visitors ----------
+front:
+  title: Find the US visa that gives you room to move
+  intro: Upload your resume and say where you stand today. You see which US visas fit better, what you would gain and how to switch.
+  start: Start with my resume
+  example:
+    label: Made-up example
+    today: Today
+    status: H-1B, software engineer
+    limits: One employer. Ends in 140 days.
+    wish: '"I want to change jobs freely, and my wife wants to work."'
+    options: Worth a look
+    first: EB-2 NIW
+    first_text: No employer needed
+    second: EB-2 with a job offer
+    second_text: Needs a US employer
+  problems_title: The limits that come with a US visa
+  problems_intro: A good job and a clean record do not remove them. Knowing them early gives you time to choose.
+  problems:
+    - mark: 60 days
+      title: The job ends, and the clock starts
+      text: People on H-1B, L-1, O-1 or TN may have up to 60 days to find a new employer, change status or leave. The government proposed in September 2026 to end this period.
+      answer: The app works out your own last day and shows what can still be filed.
+    - mark: 6 years
+      title: H-1B has an end, even in a good job
+      text: The normal limit is 6 years. Only a green card case that started in time gives you more.
+      answer: The app shows how much time is left and which green card path can start now.
+    - mark: "{date}"
+      title: The waiting line depends on where you were born
+      text: "This is the EB-2 date for people born in India in the {month} Visa Bulletin. Only cases filed before it can be finished now."
+      answer: The app shows the line for your country of birth next to each green card path.
+    - mark: 1 employer
+      title: Your status belongs to somebody else
+      text: On most work visas an employer has to file, and a new employer has to file again. Your own plans come second.
+      answer: The app marks the paths where you can file for yourself.
+  pick_title: Which visa do you have today?
+  pick_intro: Choose one to see its limits. You can take the choice with you to the next step.
+  pick_label: Current visa
+  pick_start: "Find my options from {name}"
+  pick_start_outside: Find my options from abroad
+  gain_title: What you have now and what you could have
+  gain_intro: The same six rights on three kinds of status. A green card gives them only after it is approved.
+  gain_h1b: H-1B today
+  gain_o1a: O-1A
+  gain_green: Green card
+  gain_self: Yes with EB-2 NIW or EB-1A
+  how_title: From your resume to a next step
+  how:
+    - title: Add your resume
+      text: The app reads your degree, your years of work and your achievements. The file is never saved.
+    - title: Say what you have and what you want
+      text: Your current visa, its end date, and in your own words what it stops you from doing.
+    - title: See your options and the switch
+      text: Each visa comes with reasons, the rights you would gain, the steps and the official page.
+  now_title: Start now
+  now_resume: Upload your resume
+  now_resume_text: It stays in this visit only. No account is needed.
+  now_account: Keep your results
+  now_account_text: An account keeps your answers, so you can come back when something changes.
+  now_account_off: Accounts are not switched on in this app yet. You can use everything without one, and download your results before you leave.
+  now_member: "You are signed in as {name}. Your answers are saved."
+  now_open: Open Find my visa
+footer:
+  about: Helps people on US visas see their limits, their strong points and a better path.
+  people: For you
+  learn: Learn
+  firms: For employers and law firms
+  checked: "Visa facts on this site compared with the official pages on {date}."
+# ---------- Find my visa ----------
+start:
+  title: Find my visa
+  intro: Three short steps. You can change every answer later.
+  privacy: Use made-up details in this public test app, and leave out passport and case numbers.
+  step_account: Account
+  step_resume: Resume
+  step_now: Where you stand
+  account_title: 1. Keep your answers, or go on without an account
+  account_open: Sign in or make an account
+  account_skip: You do not need an account. Without one, everything is forgotten when you close or reload the page.
+  account_off: Accounts are not switched on in this app yet, so everything is forgotten when you close or reload the page. You can go straight on.
+  signed_in: "Signed in as {name}. Your answers are saved. Documents never are."
+  resume_title: 2. Add your resume
+  resume_upload: "Choose a PDF, Word or text file, a scan or a photo"
+  resume_add: Read my resume
+  resume_none: Without a resume you still see your options, but not which ones fit your background.
+  resume_read: "Your resume speaks about: {points}."
+  resume_years: "Years of work found: {years}."
+  resume_nothing: The app found no degree or achievement in your resume. Check that it names them in plain words.
+  resume_note: This is what your resume says. It is not proof yet.
+  now_title: 3. Where you stand and what you want
+  status: Which visa do you have today?
+  expiry: When does your stay end?
+  expiry_help: Use the date on your I-94, and not the date on the visa sticker. Students use the end date of their program or work permit. Leave it empty if you do not know.
+  job_ended: My job has ended, or has a last day
+  job_end: Last day of work
+  birth: Where were you born?
+  birth_help: Green card waiting lines depend on the country of birth, and not on the passport.
+  facts: Tick what is true
+  wish: What do you want, and what does your visa stop you from doing?
+  wish_example: "For example: I want to change jobs without asking my employer, and my wife wants to work."
+  goals: The rights you want
+  goals_help: The app adds the ones it finds in your own words.
+  find: Show my options
+  found: "Added from your own words: {goals}. You can take them out above."
+  choose_status: Choose your current visa first.
+  clock:
+    unknown: Add the end date of your stay to see how much time you have.
+    past: "This date has passed: {date}. Talk to an immigration attorney now, before you file or travel. A switch from inside the US usually needs a status that is still valid."
+    urgent: "{days} days left, until {date}. File or get help before this day. A green card alone usually takes longer, so first look for a way to keep a valid status."
+    soon: "{days} days left, until {date}. Start now, because an employer needs time to prepare a petition."
+    time: "{days} days left, until {date}. You have time to choose the better path and not only the fastest."
+    by_job: "This counts up to 60 days from your last day of work. An officer can shorten it, and the government has proposed to end it. Check the rule before you rely on it."
+  limits_title: "What {name} means for you"
+  limits_sources: Official pages
+  options_title: Your options
+  options_note: The groups follow fixed rules on what you told us. They are our own guess, not a decision and not a chance of approval.
+  no_goals: Choose the rights you want to see which visa gives them.
+  bands:
+    first: Look at this first
+    check: Worth checking
+    later: Not now
+  band_help:
+    first: Your resume names the starting point, and it gives every right you chose, at least in part.
+    check: Something is open, or it does not give every right you chose.
+    later: Something that is required is missing today.
+  band_none: None for now. See below what is open or missing.
+  basis:
+    yes_advanced: Your resume names an advanced degree, or a bachelor's degree with 5 years of work.
+    no_advanced: Your resume does not name an advanced degree, or a bachelor's degree with 5 years of work. Exceptional ability is another way in.
+    yes_degree: Your resume names a degree.
+    no_degree: Your resume does not name a bachelor's degree.
+    yes_two_years: "Your resume shows {years} years of work. At least 2 are needed."
+    no_two_years: "Your resume shows fewer than 2 years of work."
+    yes_eb1a: "Your resume speaks about {count} of the 10 points. At least {need} are needed, and then the officer judges everything together."
+    part_eb1a: "Your resume speaks about {count} of the 10 points. At least {need} are needed."
+    no_eb1a: "Your resume speaks about none of the 10 points. At least {need} are needed."
+    yes_o1a: "Your resume speaks about {count} of the 8 points. At least {need} are needed, and then the officer judges everything together."
+    part_o1a: "Your resume speaks about {count} of the 8 points. At least {need} are needed."
+    no_o1a: "Your resume speaks about none of the 8 points. At least {need} are needed."
+    yes_research: "Your resume speaks about {count} of the 6 points for researchers. At least {need} are needed, with a permanent research job."
+    part_research: "Your resume speaks about {count} of the 6 points for researchers. At least {need} are needed, with a permanent research job."
+    no_research: "Your resume speaks about none of the 6 points for researchers. At least {need} are needed."
+    unknown: Add your resume to see whether your background fits.
+  niw_note: The degree is only the start. The full check looks at why your work matters to the US.
+  missing:
+    sponsor: You need a US employer who files for you. For O-1, a US agent can do it too.
+    transfer: You need 1 year of work abroad for a related company in the last 3 years.
+  held: The two-year home residence rule has to be met or waived first.
+  gains: What you would gain
+  gives_all: Nothing you chose is missing here.
+  given: {"yes": "Yes", part: In part, "no": "No"}
+  after_green: These rights begin when the green card is approved, not when you file.
+  line: "Waiting line for your country of birth: {date}."
+  line_none: There is no waiting line for your country of birth this month.
+  line_closed: No visas are available for your country of birth this month.
+  line_unknown: Choose your country of birth above to see the waiting line.
+  how: How to switch
+  steps:
+    cap: Most employers register you for the yearly H-1B selection first. Universities and some others do not have to. If you were counted before, you may not need it.
+    petition_change: The US employer or agent files Form I-129 before the end date of your stay, and asks to change your status.
+    petition: The US employer or agent files Form I-129 with USCIS.
+    wait: Keep your present status until USCIS approves. Filing alone does not let you start the new work.
+    embassy: After the approval you apply for the visa at a US embassy or consulate.
+    labor: The employer first tests the job market and gets a labor certification from the Department of Labor.
+    i140_self: You file Form I-140 for yourself. No employer has to sign.
+    i140: The employer files Form I-140 for you.
+    line: Wait until the Visa Bulletin reaches your date. The line depends on your country of birth.
+    inside_or_embassy: Then file Form I-485 inside the US, or apply at a US embassy. Since May 2026 USCIS looks more strictly at cases inside the US, so ask an attorney which way is safer for you.
+    embassy_green: Then apply for the immigrant visa at a US embassy or consulate. Some nationalities face a pause at the moment.
+    keep_status: Filing Form I-140 does not give you a status. Keep a valid one until your Form I-485 is filed.
+  i140_tip: Your approved I-140 is worth a lot. It can allow H-1B extensions after year 6, and its date in the line usually stays yours for a new petition.
+  same_h1b: "The easiest move may be to stay on H-1B with a new employer. You may start as soon as the new employer has properly filed, if your H-1B is still valid."
+  full_check: Open the full EB-2 NIW check
+  checklist: "Open the checklist"
+  recheck: These facts were compared with the official pages more than 45 days ago. Open the official page before you decide.
+  download: Download my options
+  report: My US visa options

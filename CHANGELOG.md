@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.8.0
+
+A new front door for people who already live with a US visa. Version 1.7.0 is the job market page, which has its own pull request.
+
+- **Home:** a page that tells the story while people scroll: the limits of US visas, what each status allows, and the first step at the end.
+- **Find my visa:** account, resume, current visa with its end date, and what the person wants in their own words. The app shows the time
+  that is left, groups the visa types with reasons, compares the rights and lists the steps of a switch. The options can be downloaded.
+- **Header and footer:** the menu moved from the left side to the top, and every page ends with the same bottom bar. The agreement for the AI is now the
+  button "AI help" at the top of each page.
+- The overview of the EB-2 NIW check moved from the first page to "For applicants".
+
 ## 1.6.0
 
 The data pipeline, from the official pages to the numbers about its use.

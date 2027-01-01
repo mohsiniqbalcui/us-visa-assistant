@@ -3,17 +3,22 @@ import streamlit as st
 from sqlalchemy.exc import InterfaceError, OperationalError
 
 from app.resources import text
-from app.ui import accuracy, assessment, ask, common, comparison, dashboard, documents, evidence, history, learning, pipeline, plan, profile, red_team, review, usage, visas
+from app.ui import accuracy, assessment, ask, common, comparison, dashboard, documents, evidence, footer, history, home, learning, pipeline, plan, profile, red_team, review, start, usage, visas
 
 
 def main() -> None:
     """Streamlit runs this from top to bottom after every click."""
     st.set_page_config(page_title=text("app.name"), page_icon=":material/fact_check:", layout="wide")
     common.start_session()
-    # The switch comes before the menu, because it decides which pages the menu shows.
-    common.mode_switch()
+    common.page_style()
+    common.logo()
+    # The story for new visitors and the way in stand alone in the header.
+    front = [
+        st.Page(home.show, title=text("nav.front"), icon=":material/travel_explore:", url_path="welcome", default=True),
+        st.Page(start.show, title=text("nav.start"), icon=":material/explore:", url_path="find-my-visa"),
+    ]
     pages = [
-        st.Page(dashboard.show, title=text("nav.home"), icon=":material/home:", url_path="home", default=True),
+        st.Page(dashboard.show, title=text("nav.home"), icon=":material/dashboard:", url_path="overview"),
         st.Page(profile.show, title=text("nav.profile"), icon=":material/person:", url_path="profile"),
         st.Page(documents.show, title=text("nav.documents"), icon=":material/description:", url_path="documents"),
         st.Page(assessment.show, title=text("nav.assessment"), icon=":material/fact_check:", url_path="assessment"),
@@ -45,14 +50,19 @@ def main() -> None:
     # Pages link to each other through this list.
     st.session_state.pages = dict(zip(("home", "profile", "documents", "assessment", "plan", "history", "visas", "ask",
                                        "evidence", "comparison", "review", "accuracy", "red_team", "pipeline", "usage",
-                                       "learn_idea", "learn_problem", "learn_use"), pages + case_pages + test_pages + learning_pages))
-    chosen = st.navigation({text("nav.learning"): learning_pages, text("nav.applicants"): pages, text("nav.reviewers"): case_pages,
-                            text("nav.tests"): test_pages})
-    common.consent_box()
+                                       "learn_idea", "learn_problem", "learn_use", "front", "start"),
+                                      pages + case_pages + test_pages + learning_pages + front))
+    # The menu is the header bar. On a phone Streamlit folds it into a side menu.
+    chosen = st.navigation({"": front, text("nav.applicants"): pages, text("nav.reviewers"): case_pages, text("nav.learning"): learning_pages,
+                            text("nav.tests"): test_pages}, position="top")
+    # The switch stands above every page except the opening page, where it would push the story down.
+    if chosen != front[0]:
+        common.top_row()
     try:
         chosen.run()
     except (OperationalError, InterfaceError):
         # The database of the accounts can be asleep or offline. The message holds no technical details.
         st.error(text("history.database_down"))
-    st.divider()
-    st.caption(text("app.disclaimer"))
+    if chosen == front[0]:
+        common.top_row()
+    footer.show()

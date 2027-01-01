@@ -1,0 +1,88 @@
+/* style.css: the look of the opening page, "Find my visa" and the footer.
+   Every word with a dollar sign is a color from colors.yaml, filled in by common.page_style. Streamlit adds the class st-key-NAME to a container with that key. */
+
+/* ---------- Every page ---------- */
+.st-key-footer { margin-top: 4rem; padding: 2.5rem clamp(1.25rem, 4vw, 3.5rem); background: $ink; border-radius: 1rem; }
+.st-key-footer :is(p, li, span, a) { color: $on_ink_soft; }
+.st-key-footer strong { color: $on_ink; }
+.st-key-footer a:hover span, .st-key-footer a:hover p { color: $on_ink; text-decoration: underline; }
+.st-key-footer hr { border-color: $ink_line; }
+
+.st-key-footer [data-testid="stPageLink"] :is(a, p, span) { white-space: normal; overflow: visible; }
+
+/* ---------- Opening page ---------- */
+/* Streamlit gives its heading font only to its own titles, and every list an indent. */
+:is(.st-key-hero h1, .part h2, .section-title, .limits h3, .how h3) { font-family: "Schibsted", sans-serif; }
+:is(.limits ol, ul.pains, ol.how) { padding-left: 0 !important; margin-left: 0 !important; }
+:is(.limits, .pains, .how) li { margin-left: 0 !important; padding-left: 0 !important; }
+.st-key-hero { padding: clamp(2rem, 5vw, 4.5rem) clamp(1.25rem, 5vw, 4.5rem); border-radius: 1rem; background-color: $ink; background-repeat: no-repeat; background-position: right -6rem center; }
+.st-key-hero h1 { color: $on_ink; font-size: clamp(2.3rem, 5.2vw, 4.25rem); line-height: 1.03; letter-spacing: -0.025em; font-weight: 700; text-wrap: balance; padding: 0; }
+.st-key-hero .lead { color: $on_ink_soft; font-size: 1.2rem; line-height: 1.55; max-width: 34rem; margin: 1.25rem 0 0.75rem; }
+.st-key-hero button { background: $on_ink; border-color: $on_ink; color: $ink; font-weight: 600; padding: 0.65rem 1.4rem; }
+.st-key-hero button:hover { background: $on_ink_soft; border-color: $on_ink_soft; color: $ink; }
+
+/* The made-up example next to the title */
+.card { background: $ink_raised; border: 1px solid $ink_line; border-radius: 0.9rem; padding: 1.4rem 1.5rem; color: $on_ink; }
+.card .tag { color: $on_ink_soft; font-size: 0.85rem; margin: 0 0 1rem; }
+.card .have { font-size: 1.15rem; font-weight: 600; margin: 0; }
+.card .limit { color: $stamp_on_ink; margin: 0.15rem 0 0.9rem; }
+.card .wish { color: $on_ink_soft; margin: 0; padding-bottom: 1.1rem; }
+.card .row { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; border-top: 1px solid $ink_line; padding: 0.8rem 0; }
+.card .row b { color: $gain_on_ink; font-weight: 600; }
+.card .row span { color: $on_ink_soft; }
+.card .row:last-child { padding-bottom: 0; }
+
+.part { padding: clamp(2.5rem, 6vw, 5rem) 0 0; }
+.part h2, .section-title { font-size: clamp(1.7rem, 3.2vw, 2.5rem); line-height: 1.12; letter-spacing: -0.02em; font-weight: 700; text-wrap: balance; padding: 0; margin: 0; }
+.part .lead { color: $soft; font-size: 1.1rem; line-height: 1.55; max-width: 38rem; margin: 0.9rem 0 0; }
+
+/* The heading stays while the limits scroll past it */
+.limits { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.5rem, 5vw, 5rem); align-items: start; }
+.limits header { position: sticky; top: 6rem; }
+.limits ol { list-style: none; margin: 0; padding: 0; }
+.limits li { border-top: 1px solid $rule; padding: 1.75rem 0 2.5rem; margin: 0; }
+.limits .mark { color: $stamp; font-family: "Schibsted", sans-serif; font-size: clamp(2.4rem, 5.5vw, 4.2rem); line-height: 1; letter-spacing: -0.03em; font-weight: 700; margin: 0 0 1rem; }
+.limits h3 { font-size: 1.3rem; padding: 0; margin: 0 0 0.5rem; }
+.limits p { line-height: 1.6; margin: 0 0 0.75rem; max-width: 36rem; }
+.limits .answer { color: $gain; font-weight: 600; margin: 0; }
+
+.st-key-pick { margin-top: clamp(2.5rem, 6vw, 5rem); background: $mist; border-radius: 1rem; padding: clamp(1.5rem, 4vw, 3.5rem); }
+.pains { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.5rem; }
+.pains li { border-top: 3px solid $stamp; padding-top: 0.9rem; margin: 0; line-height: 1.55; }
+
+/* Rights side by side */
+.rights { overflow-x: auto; margin-top: 1.75rem; }
+.rights table { width: 100%; border-collapse: collapse; }
+.rights :is(th, td) { text-align: left; vertical-align: top; border: 0; border-bottom: 1px solid $rule; padding: 0.95rem 1rem 0.95rem 0; line-height: 1.45; }
+.rights thead th { color: $soft; font-weight: 600; }
+.rights tbody th { font-weight: 600; min-width: 9rem; }
+.rights .yes { color: $gain; font-weight: 600; }
+.rights .part-word { font-weight: 600; }
+.rights .no { color: $stamp; font-weight: 600; }
+.rights small { display: block; color: $soft; font-weight: 400; font-size: 0.9rem; max-width: 20rem; }
+
+.how { list-style: none; counter-reset: step; margin: 2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 2rem; }
+.how li { counter-increment: step; margin: 0; }
+.how li::before { content: counter(step); display: block; color: $soft; font-family: "Schibsted", sans-serif; font-size: 1.1rem; font-weight: 700; border-bottom: 1px solid $rule; padding-bottom: 0.6rem; margin-bottom: 0.9rem; }
+.how h3 { font-size: 1.2rem; padding: 0; margin: 0 0 0.4rem; }
+.how p { line-height: 1.55; margin: 0; }
+
+.st-key-now { margin-top: clamp(2.5rem, 6vw, 5rem); }
+
+/* Each part rises a little when it scrolls into view. Browsers without this feature, and people who ask for less motion, see it at once. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .limits li, .pains li, .rights tr, .how li { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    @keyframes rise { from { opacity: 0.15; transform: translateY(1.75rem); } to { opacity: 1; transform: none; } }
+  }
+}
+@media (max-width: 800px) {
+  .st-key-hero { background-position: center bottom -14rem; }
+  .limits { grid-template-columns: 1fr; }
+  .limits header { position: static; }
+  .rights table, .rights tbody, .rights tr, .rights td, .rights tbody th { display: block; }
+  .rights thead { display: none; }
+  .rights tr { border-bottom: 1px solid $rule; padding: 1rem 0; }
+  .rights :is(tbody th, td) { border: 0; padding: 0.2rem 0; }
+  .rights td::before { content: attr(data-name) ": "; color: $soft; }
+}

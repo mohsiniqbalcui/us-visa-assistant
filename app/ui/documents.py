@@ -52,8 +52,8 @@ def upload_form() -> None:
             add_upload(file.name, file.getvalue(), kind)
 
 
-def add_upload(name: str, data: bytes, kind: str) -> None:
-    """Read one file, skip it when it is here already, sort it and add it. Each result is said on screen."""
+def add_upload(name: str, data: bytes, kind: str) -> bool:
+    """Read one file, skip it when it is here already, sort it and add it. Each result is said on screen. True when it was added."""
     shown = common.safe(name)
     try:
         # Text that a person cannot see is left out here, before the rules or the AI read anything.
@@ -61,12 +61,12 @@ def add_upload(name: str, data: bytes, kind: str) -> None:
         content, alerts = read_upload(name, data)
     except DocumentError as error:
         st.error(f"{shown}: {text(f'document_errors.{error.kind}')}")
-        return
+        return False
     alike, other = twin(name, content, st.session_state.documents)
     if alike == "same":
         # The same proof twice would look like more evidence than there is.
         st.warning(text("documents.same", name=shown, other=common.safe(other)))
-        return
+        return False
     found, part = sort_document(name, content, common.candidate_names())
     count = add_document(name, part if kind == "auto" else kind, content, alerts, type=found)
     done = text("documents.added", name=shown)
@@ -75,6 +75,7 @@ def add_upload(name: str, data: bytes, kind: str) -> None:
     st.success(f"{done} {text('documents.passages', count=count)}" if common.professional() else done)
     if alike == "nearly":
         st.warning(text("documents.nearly", name=shown, other=common.safe(other)))
+    return True
 
 
 def add_document(name: str, kind: str, content: str, hidden: list[dict] | None = None, **more) -> int:

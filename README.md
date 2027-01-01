@@ -15,7 +15,8 @@ Shows applicants their strong points, what is missing, and whether to prepare a 
 
 It is information, not legal advice, and it never predicts a decision.
 
-New users start with **Learning** in the left menu. The switch at the top of every page changes between **Simple**, which shows
+New users start on **Home**, which explains the limits of US visas, and go on to **Find my visa**. The menu is the bar at the top. The switch at the
+top of every page (on Home it is at the end) changes between **Simple**, which shows
 only the result and the next step, and **Professional**, which shows every detail. The switch is in `app/ui/common.py`.
 
 ## Run it on your Mac
@@ -192,7 +193,7 @@ Without a database, the hosted app forgets everything after the visit. With one,
 
 3. Do not add `SAVE_DATA` there. The tables are made at the next start.
 
-Saved are the user name, a scrambled password, the answers, the description of the planned work, the checklists and the level of each result. Documents and
+Saved are the user name, a scrambled password, the answers, the description of the planned work, the current visa with its dates and the wishes from "Find my visa", the checklists and the level of each result. Documents and
 their text are never saved. "Delete my data" removes the account with everything in it, and an account that nobody opens for a year is deleted. A lost
 password cannot be reset, because the app does not know who the person is. The service that runs the database can read what is saved, so have the
 privacy text checked before real people use it.
@@ -202,6 +203,16 @@ privacy text checked before real people use it.
 `app/services/usage_service.py` adds one to a daily counter for each visa type that is checked, each gap and each missing document, once per visit. The
 table has four columns: day, event, item and count. Numbers below 5 are not shown exactly. `USAGE_NUMBERS=no` switches it off. Without PostgreSQL,
 the hosted app loses the numbers whenever it is rebuilt.
+
+## Home and Find my visa
+
+- `app/resources/paths.yaml` holds what each status allows today, what each visa type would give, and the official pages behind it. **The daily rule update
+  does not read this file.** Compare it with the official pages every month and change the date in `checked`. The page warns after 45 days.
+- Three points are likely to change soon: the 60 days after a job ends (the government proposed to end them), the stricter view on green cards from
+  inside the US since May 2026, and the travel and visa limits for some countries.
+- `app/domain/paths.py` puts each visa type into one of three groups. No AI is involved, there is no score, and the groups are our own guess.
+- Wishes are found in the description with fixed patterns, so nothing is sent anywhere. They can miss one, and the person can change them.
+- The look is in `app/resources/style.css`, with the colors from `colors.yaml`. The heading font Schibsted Grotesk (SIL Open Font License) is in `static/fonts`.
 
 ## Visa types
 
@@ -228,7 +239,7 @@ when it is approved. These branches keep each version as it was:
 | `app/agents`, `app/workflows` | The agents and the LangGraph workflow | `commonMain` use cases |
 | `app/rag`, `app/llm`, `app/database`, `app/services` | Search, models, storage, files and the report | data layer |
 | `app/ui` | Streamlit screens | the UI for each platform |
-| `app/resources` | `strings.yaml`, `questionnaire.yaml`, `visas.yaml`, `criteria.yaml`, `guard.yaml`, `bulletin.yaml`, `pipeline.yaml`, `document_types.yaml`, `colors.yaml` | `strings.xml`, `colors.xml` |
+| `app/resources` | `strings.yaml`, `questionnaire.yaml`, `visas.yaml`, `criteria.yaml`, `guard.yaml`, `bulletin.yaml`, `pipeline.yaml`, `document_types.yaml`, `paths.yaml`, `colors.yaml`, `style.css` | `strings.xml`, `colors.xml` |
 | `app/prompts` | Instructions for the LLM | resources |
 | `.github/workflows` | The daily rule update, and the tests for every pull request | build pipeline |
 | `evaluation` | Made-up candidates with the right answers, and the attacks | test resources |
