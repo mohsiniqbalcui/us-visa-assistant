@@ -69,8 +69,11 @@ def test_the_switch_changes_the_menu_and_keeps_the_page():
     assert not app.exception and app.session_state["mode"] == "simple"
     hidden = app.session_state["pages"]["red_team"]
     assert hidden.visibility == "hidden"
-    app.segmented_control(key="mode").set_value("professional").run()
+    app.segmented_control(key="mode_box").set_value("professional").run()
     assert not app.exception and app.session_state["pages"]["red_team"].visibility == "visible"
+    # The choice stays when the opening page leads to the next one.
+    app.button(key="hero_start").click().run()
+    assert not app.exception and app.title[0].value == text("start.title") and app.session_state["mode"] == "professional"
     setup = text("home.status")
     assert setup not in [e.label for e in open_screen("dashboard", mode="simple").expander]
     assert setup in [e.label for e in open_screen("dashboard").expander]

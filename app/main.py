@@ -55,14 +55,18 @@ def main() -> None:
     # The menu is the header bar. On a phone Streamlit folds it into a side menu.
     chosen = st.navigation({"": front, text("nav.applicants"): pages, text("nav.reviewers"): case_pages, text("nav.learning"): learning_pages,
                             text("nav.tests"): test_pages}, position="top")
-    # The switch stands above every page except the opening page, where it would push the story down.
-    if chosen != front[0]:
-        common.top_row()
+    # The switch stands above every page. On the opening page it comes after the story, where it does not push it down.
+    page, below = st.container(), st.container()
+    if chosen == front[0]:
+        with below:
+            common.top_row()
+    else:
+        with page:
+            common.top_row()
     try:
-        chosen.run()
+        with page:
+            chosen.run()
     except (OperationalError, InterfaceError):
         # The database of the accounts can be asleep or offline. The message holds no technical details.
         st.error(text("history.database_down"))
-    if chosen == front[0]:
-        common.top_row()
     footer.show()

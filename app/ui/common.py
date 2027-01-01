@@ -210,9 +210,16 @@ def top_row() -> None:
     """The switch between Simple and Professional, and the agreement for the AI. Main puts it above or below the page."""
     with st.container(horizontal=True, horizontal_alignment="right", vertical_alignment="center", key="top_row"):
         st.caption(text("mode.professional_help" if professional() else "mode.simple_help"), width="content")
-        st.segmented_control(text("mode.label"), ["simple", "professional"], default="simple", required=True, key="mode",
+        # The choice is kept under its own name, because Streamlit can forget a widget when the page changes.
+        st.session_state.setdefault("mode_box", st.session_state.setdefault("mode", "simple"))
+        st.segmented_control(text("mode.label"), ["simple", "professional"], required=True, key="mode_box", on_change=keep_mode,
                              format_func=lambda m: text(f"mode.{m}"), label_visibility="collapsed")
         consent_box()
+
+
+def keep_mode() -> None:
+    """Runs right after a click on the switch, before the page is drawn."""
+    st.session_state.mode = st.session_state.mode_box
 
 
 def professional() -> bool:
