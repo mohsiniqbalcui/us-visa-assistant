@@ -30,11 +30,11 @@ SCREEN = """
 import streamlit as st
 from app.ui import {name}, common
 common.start_session()
-home = st.Page(lambda: None, title="x", url_path="x")
+blank = st.Page(lambda: None, title="x", url_path="x")
 st.session_state.pages = dict.fromkeys(("home", "profile", "documents", "assessment", "plan", "history", "visas", "job_market", "ask",
                                         "evidence", "comparison", "review", "accuracy", "red_team", "pipeline", "usage",
-                                        "learn_idea", "learn_problem", "learn_use"), home)
-st.navigation([home])
+                                        "learn_idea", "learn_problem", "learn_use", "front", "start"), blank)
+st.navigation([blank])
 {name}.{function}()
 """
 
@@ -45,6 +45,7 @@ def open_screen(name, answers=None, documents=(), result=None, case=None, functi
     for document in documents:
         resume.add(document["name"], document["text"])
     app.session_state["profile"] = {"answers": dict(answers or {}), "occupation": "", "endeavor": ""}
+    app.session_state["situation"] = common.repository().load_situation()
     app.session_state["documents"] = list(documents)
     app.session_state["resume"] = resume
     app.session_state["result"] = result
@@ -56,7 +57,7 @@ def open_screen(name, answers=None, documents=(), result=None, case=None, functi
     return app
 
 
-@pytest.mark.parametrize("name", ["dashboard", "profile", "documents", "assessment", "plan", "history", "visas", "job_market", "ask", "evidence", "comparison", "review", "accuracy", "red_team", "pipeline", "usage"])
+@pytest.mark.parametrize("name", ["home", "start", "footer", "dashboard", "profile", "documents", "assessment", "plan", "history", "visas", "job_market", "ask", "evidence", "comparison", "review", "accuracy", "red_team", "pipeline", "usage"])
 @pytest.mark.parametrize("mode", ["simple", "professional"])
 def test_empty_screens_open(name, mode):
     open_screen(name, mode=mode)
@@ -66,10 +67,16 @@ def test_the_switch_changes_the_menu_and_keeps_the_page():
     app = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=30).run()
     # New users start in Simple mode, without the technical part of the overview.
     assert not app.exception and app.session_state["mode"] == "simple"
+    hidden = app.session_state["pages"]["red_team"]
+    assert hidden.visibility == "hidden"
+    app.segmented_control(key="mode_box").set_value("professional").run()
+    assert not app.exception and app.session_state["pages"]["red_team"].visibility == "visible"
+    # The choice stays when the opening page leads to the next one.
+    app.button(key="hero_start").click().run()
+    assert not app.exception and app.title[0].value == text("start.title") and app.session_state["mode"] == "professional"
     setup = text("home.status")
-    assert setup not in [e.label for e in app.expander]
-    app.segmented_control(key="mode").set_value("professional").run()
-    assert not app.exception and setup in [e.label for e in app.expander]
+    assert setup not in [e.label for e in open_screen("dashboard", mode="simple").expander]
+    assert setup in [e.label for e in open_screen("dashboard").expander]
 
 
 def test_simple_mode_hides_details_but_never_warnings():
